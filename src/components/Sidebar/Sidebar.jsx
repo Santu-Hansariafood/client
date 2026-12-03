@@ -133,6 +133,12 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
                 }
 
                 if (userRole === "Employee" && user?.allowedPermissions && user.allowedPermissions.length > 0) {
+                  if (
+                    action.link === "/expense/list" &&
+                    user.expenseApprovalAuthority === true
+                  ) {
+                    return true;
+                  }
                   return user.allowedPermissions.some(p => {
                     const normalizedP = p.startsWith("/") ? p : `/${p}`;
                     const normalizedLink = action.link.startsWith("/") ? action.link : `/${action.link}`;

@@ -52,7 +52,11 @@ const RoleBasedRoute = ({ children, allowedRoles, path }) => {
       );
     });
 
-    if (!hasPermission) {
+    const hasExpenseApprovalView =
+      normalizedPath === "/expense/list" &&
+      user.expenseApprovalAuthority === true;
+
+    if (!hasPermission && !hasExpenseApprovalView) {
       return <Navigate to="/employee/dashboard" replace />;
     }
   }

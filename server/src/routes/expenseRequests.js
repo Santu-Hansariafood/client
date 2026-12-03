@@ -8,6 +8,7 @@ import authJwt from "../middleware/authJwt.js";
 import {
   adminOnly,
   employeeOrAdmin,
+  expenseViewer,
   expenseManager,
   hasExpenseManagementPermission,
   hasExpenseApprovalAuthority,
@@ -120,7 +121,7 @@ const prepareExpenseData = async (expense) => {
   };
 };
 
-router.get("/employees", authJwt, expenseManager, async (req, res) => {
+router.get("/employees", authJwt, expenseViewer, async (req, res) => {
   try {
     const adminIds = await ExpenseRequest.distinct("employee", {
       employeeModel: "User",
@@ -168,7 +169,9 @@ router.get("/analytics", authJwt, employeeOrAdmin, async (req, res) => {
         $lt: new Date(Date.UTC(year + 1, 0, 1) - INDIA_OFFSET_MS),
       },
     };
-    if (req.user.role !== "Admin") {
+    const canViewAllExpenses =
+      req.user.role === "Admin" || hasExpenseApprovalAuthority(req);
+    if (!canViewAllExpenses) {
       query.employee = new mongoose.Types.ObjectId(req.user.sub);
     } else if (req.query.employeeId) {
       if (!mongoose.isValidObjectId(req.query.employeeId)) {
@@ -425,7 +428,7 @@ router.get("/", authJwt, employeeOrAdmin, async (req, res) => {
         { $group: { _id: null, totalAmount: { $sum: "$amount" } } },
       ]),
       ExpenseRequest.findOne(
-        req.user.role === "Admin" && !employeeId
+        canViewAllExpenses && !employeeId
           ? {}
           : { employee: query.employee },
       )

@@ -119,7 +119,8 @@ const ExpenseRequestsPanel = ({
 
   const renderActions = (request, mobile = false) => {
     const canEdit =
-      (canManageExpenses || request.status === "pending");
+      canManageExpenses ||
+      (!expenseApprovalAuthority && request.status === "pending");
     const canApprove = isAdmin || expenseApprovalAuthority;
     const buttonClass =
       "inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 transition-colors hover:bg-slate-100";

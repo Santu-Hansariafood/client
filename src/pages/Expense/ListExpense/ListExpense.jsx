@@ -15,6 +15,8 @@ const ListExpense = () => {
   const navigate = useNavigate();
   const { userRole, user } = useAuth();
   const isAdmin = userRole === "Admin";
+  const expenseApprovalAuthority =
+    isAdmin || user?.expenseApprovalAuthority === true;
   const canManageExpenses =
     isAdmin ||
     (user?.allowedPermissions || []).some((permission) =>
@@ -37,13 +39,22 @@ const ListExpense = () => {
     requests,
     total,
     trackedAmount,
-  } = useExpenseData({ canManageExpenses, page, limit, filters });
+  } = useExpenseData({
+    canManageExpenses: canManageExpenses || expenseApprovalAuthority,
+    page,
+    limit,
+    filters,
+  });
   const {
     downloadExpenseVoucher,
     exportExcel,
     exportPdf,
     shareExpenseVoucher,
-  } = useExpenseDocuments({ canManageExpenses, filters, employees });
+  } = useExpenseDocuments({
+    canManageExpenses: canManageExpenses || expenseApprovalAuthority,
+    filters,
+    employees,
+  });
 
   const handleEdit = (request) => {
     navigate("/expense/add", { state: { expenseRequest: request } });
@@ -52,7 +63,7 @@ const ListExpense = () => {
   return (
     <AdminPageShell title="Expense Requests" icon={FaMoneyBillWave}>
       <ExpenseRequestsPanel
-        isAdmin={isAdmin}
+        isAdmin={expenseApprovalAuthority}
         canManageExpenses={canManageExpenses}
         employees={employees}
         financialYears={(Array.isArray(financialYears) ? financialYears : []).map((year) => ({
@@ -73,9 +84,7 @@ const ListExpense = () => {
         onDownloadVoucher={downloadExpenseVoucher}
         onShareVoucher={shareExpenseVoucher}
         onStatusUpdate={handleStatusUpdate}
-        expenseApprovalAuthority={
-          isAdmin || user?.expenseApprovalAuthority === true
-        }
+        expenseApprovalAuthority={expenseApprovalAuthority}
         currentUserId={user?._id || user?.id}
       />
     </AdminPageShell>

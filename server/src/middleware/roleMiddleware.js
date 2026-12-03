@@ -44,9 +44,21 @@ const expenseManager = (req, res, next) => {
   }
 };
 
+const expenseViewer = (req, res, next) => {
+  if (
+    hasExpenseManagementPermission(req) ||
+    hasExpenseApprovalAuthority(req)
+  ) {
+    next();
+  } else {
+    res.status(403).json({ message: "Expense viewing permission required." });
+  }
+};
+
 export {
   adminOnly,
   employeeOrAdmin,
+  expenseViewer,
   expenseManager,
   hasExpenseManagementPermission,
   hasExpenseApprovalAuthority,
