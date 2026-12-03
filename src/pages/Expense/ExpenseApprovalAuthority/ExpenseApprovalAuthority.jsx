@@ -4,30 +4,68 @@ import { toast } from "react-toastify";
 import AdminPageShell from "../../../common/AdminPageShell/AdminPageShell";
 import Tables from "../../../common/Tables/Tables";
 import Loading from "../../../common/Loading/Loading";
+import SearchBox from "../../../common/SearchBox/SearchBox";
+import Pagination from "../../../common/Paginations/Paginations";
 import api, { clearApiCache } from "../../../utils/apiClient/apiClient";
 
 const ExpenseApprovalAuthority = () => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState("");
+  const [allEmployeeNames, setAllEmployeeNames] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const fetchEmployees = useCallback(async () => {
     setLoading(true);
     try {
       const response = await api.get("/employees", {
-        params: { page: 1, limit: 1000 },
+        params: {
+          page: currentPage,
+          limit: itemsPerPage,
+          search: searchQuery,
+        },
       });
       setEmployees(response.data?.data || []);
+      setTotalItems(response.data?.total || 0);
     } catch {
       toast.error("Failed to fetch employees");
     } finally {
       setLoading(false);
+    }
+  }, [currentPage, itemsPerPage, searchQuery]);
+
+  const fetchAllNames = useCallback(async () => {
+    try {
+      const response = await api.get("/employees", {
+        params: { page: 1, limit: 0 },
+      });
+      const data = response.data?.data || response.data || [];
+      setAllEmployeeNames(data.map((employee) => employee.name).filter(Boolean));
+    } catch {
+      setAllEmployeeNames([]);
     }
   }, []);
 
   useEffect(() => {
     fetchEmployees();
   }, [fetchEmployees]);
+
+  useEffect(() => {
+    fetchAllNames();
+  }, [fetchAllNames]);
+
+  const handleSearch = useCallback((query) => {
+    setSearchQuery(query || "");
+    setCurrentPage(1);
+  }, []);
+
+  const handlePageSizeChange = useCallback((size) => {
+    setItemsPerPage(size);
+    setCurrentPage(1);
+  }, []);
 
   const updateAuthority = async (employee, isAuthorized) => {
     setUpdatingId(employee._id);
@@ -67,7 +105,7 @@ const ExpenseApprovalAuthority = () => {
     "Approval Authority",
   ];
   const rows = employees.map((employee, index) => [
-    index + 1,
+    (currentPage - 1) * itemsPerPage + index + 1,
     <div key={`name-${employee._id}`}>
       <div className="font-bold text-lux-ink">{employee.name}</div>
       {employee.mobile && (
@@ -123,10 +161,31 @@ const ExpenseApprovalAuthority = () => {
       showRefresh
       showBack
     >
+      <div className="mb-6">
+        <SearchBox
+          items={allEmployeeNames}
+          onSearch={handleSearch}
+          placeholder="Search by name, email, mobile or employee ID..."
+          returnQuery
+        />
+      </div>
       {loading ? (
         <Loading />
       ) : (
-        <Tables headers={headers} rows={rows} />
+        <>
+          <Tables headers={headers} rows={rows} />
+          {totalItems > 0 && (
+            <div className="mt-6">
+              <Pagination
+                currentPage={currentPage}
+                totalItems={totalItems}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={handlePageSizeChange}
+              />
+            </div>
+          )}
+        </>
       )}
     </AdminPageShell>
   );

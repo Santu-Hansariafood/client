@@ -98,22 +98,37 @@ router.get("/", async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
-    const skip = (page - 1) * limit;
+    const search = String(req.query.search || "").trim();
+    const query = search
+      ? {
+          $or: [
+            { name: { $regex: search, $options: "i" } },
+            { email: { $regex: search, $options: "i" } },
+            { mobile: { $regex: search, $options: "i" } },
+            { employeeId: { $regex: search, $options: "i" } },
+          ],
+        }
+      : {};
+    const skip = limit > 0 ? (page - 1) * limit : 0;
 
-    const employees = await Employee.find()
+    const employeeQuery = Employee.find(query)
       .select("name employeeId email mobile sex status allowedPermissions expenseApprovalAuthority")
       .sort({ name: 1 })
-      .skip(skip)
-      .limit(limit);
+      .skip(skip);
 
-    const total = await Employee.countDocuments();
+    if (limit > 0) employeeQuery.limit(limit);
+
+    const [employees, total] = await Promise.all([
+      employeeQuery,
+      Employee.countDocuments(query),
+    ]);
 
     res.json({
       data: employees,
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit),
+      totalPages: limit > 0 ? Math.ceil(total / limit) : 1,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
