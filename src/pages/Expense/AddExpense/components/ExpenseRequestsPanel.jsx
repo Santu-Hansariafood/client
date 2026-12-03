@@ -187,7 +187,7 @@ const ExpenseRequestsPanel = ({
   const headers = [
     "Date",
     "Voucher No.",
-    ...(canManageExpenses ? ["Employee"] : []),
+    ...(isAdmin ? ["Employee"] : []),
     "Seller / Company",
     "Received From",
     "Items",
@@ -200,7 +200,7 @@ const ExpenseRequestsPanel = ({
   const rows = safeRequests.map((request) => [
     new Date(request.createdAt).toLocaleDateString(),
     request.voucherNumber || "-",
-    ...(canManageExpenses
+    ...(isAdmin
       ? [
           <div key={`employee-${request._id}`} className="flex min-w-32 flex-col">
             <span className="font-bold">{request.employee?.name || "N/A"}</span>
@@ -240,7 +240,7 @@ const ExpenseRequestsPanel = ({
     <section className="space-y-6 rounded-2xl border border-[#ece4d2] bg-lux-ivory p-4 sm:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <h2 className="font-serif text-lg font-semibold text-lux-ink">
-          {canManageExpenses ? "Recent Expense Requests" : "Your Expense History"}
+          {isAdmin ? "Recent Expense Requests" : "Your Expense History"}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -276,7 +276,7 @@ const ExpenseRequestsPanel = ({
             })
           }
         />
-        {canManageExpenses && (
+        {isAdmin && (
           <DataDropdown
             label="Employee"
             options={employeeOptions}
@@ -318,9 +318,9 @@ const ExpenseRequestsPanel = ({
 
       <div className="flex flex-col gap-1 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-sm font-semibold text-lux-ink">
-          {canManageExpenses && filters.employeeId
+          {isAdmin && filters.employeeId
             ? `Expense tracker: ${safeEmployees.find((employee) => employee._id === filters.employeeId)?.name || "Selected employee"}`
-            : canManageExpenses
+            : isAdmin
               ? "Expense tracker: all employees"
               : "Your expense tracker"}
         </span>

@@ -177,7 +177,7 @@ router.get("/analytics", authJwt, employeeOrAdmin, async (req, res) => {
         $lt: new Date(Date.UTC(year + 1, 0, 1) - INDIA_OFFSET_MS),
       },
     };
-    if (!hasExpenseManagementPermission(req)) {
+    if (req.user.role !== "Admin") {
       query.employee = new mongoose.Types.ObjectId(req.user.sub);
     } else if (req.query.employeeId) {
       if (!mongoose.isValidObjectId(req.query.employeeId)) {
@@ -364,7 +364,7 @@ router.get("/", authJwt, employeeOrAdmin, async (req, res) => {
       status,
     } = req.query;
     let query = {};
-    if (!hasExpenseManagementPermission(req)) {
+    if (req.user.role !== "Admin") {
       query.employee = new mongoose.Types.ObjectId(req.user.sub);
     } else if (employeeId) {
       if (!mongoose.isValidObjectId(employeeId)) {
