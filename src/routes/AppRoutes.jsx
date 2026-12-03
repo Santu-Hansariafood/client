@@ -36,8 +36,7 @@ const RoleBasedRoute = ({ children, allowedRoles, path }) => {
 
     if (
       normalizedPath === "/dashboard" ||
-      normalizedPath === "/employee/dashboard" ||
-      normalizedPath === "/expense/list"
+      normalizedPath === "/employee/dashboard"
     ) {
       return children;
     }

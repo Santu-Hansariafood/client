@@ -273,10 +273,9 @@ const AddExpense = () => {
           />
         )}
         <ExpenseEntryForm
-          isAdmin={isAdmin}
+          isAdmin={canManageExpenses}
           user={user}
           categories={categories}
-          onRefreshCategories={fetchCategories}
           sellers={sellers}
           employees={employees}
           approvers={approvers}

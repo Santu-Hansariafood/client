@@ -19,10 +19,8 @@ const useExpenseData = ({ canManageExpenses, page, limit, filters }) => {
         throw new Error("Expense categories response is not a list");
       }
       setCategories(response.data);
-      return response.data;
     } catch {
       toast.error("Failed to fetch categories");
-      return null;
     }
   }, []);
 
