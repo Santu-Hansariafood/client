@@ -1,12 +1,81 @@
-import React from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { FaMoneyBillWave } from "react-icons/fa";
+import AdminPageShell from "../../../common/AdminPageShell/AdminPageShell";
+import { useAuth } from "../../../context/AuthContext/AuthContext";
+import ExpenseRequestsPanel from "../AddExpense/components/ExpenseRequestsPanel";
+import useExpenseData from "../AddExpense/hooks/useExpenseData";
+import useExpenseDocuments from "../AddExpense/hooks/useExpenseDocuments";
+import {
+  formatFinancialYear,
+  getCurrentFinancialYear,
+} from "../AddExpense/utils/financialYear";
 
 const ListExpense = () => {
+  const navigate = useNavigate();
+  const { userRole, user } = useAuth();
+  const isAdmin = userRole === "Admin";
+  const canManageExpenses =
+    isAdmin ||
+    (user?.allowedPermissions || []).some((permission) =>
+      String(permission).replace(/^\/?/, "/") === "/expense/list" ||
+      String(permission).replace(/^\/?/, "/") === "/expense/add"
+    );
+  const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState({
+    employeeId: "",
+    startDate: "",
+    endDate: "",
+    status: "",
+    financialYear: String(getCurrentFinancialYear()),
+  });
+  const limit = 10;
+  const {
+    employees,
+    financialYears,
+    handleStatusUpdate,
+    requests,
+    total,
+    trackedAmount,
+  } = useExpenseData({ canManageExpenses, page, limit, filters });
+  const {
+    downloadExpenseVoucher,
+    exportExcel,
+    exportPdf,
+    shareExpenseVoucher,
+  } = useExpenseDocuments({ canManageExpenses, filters, employees });
+
+  const handleEdit = (request) => {
+    navigate("/expense/add", { state: { expenseRequest: request } });
+  };
+
   return (
-    <div className="lux-canvas min-h-[calc(100vh-5rem)] w-full px-4 py-6 sm:px-6 sm:py-10">
-      <div className="lux-card lux-gold-top mx-auto w-full max-w-5xl p-4 font-serif text-lg font-semibold text-lux-ink sm:p-6 lg:p-8">
-        ListExpense
-      </div>
-    </div>
+    <AdminPageShell title="Expense Requests" icon={FaMoneyBillWave}>
+      <ExpenseRequestsPanel
+        isAdmin={isAdmin}
+        canManageExpenses={canManageExpenses}
+        employees={employees}
+        financialYears={(Array.isArray(financialYears) ? financialYears : []).map((year) => ({
+          value: String(year),
+          label: formatFinancialYear(year),
+        }))}
+        filters={filters}
+        setFilters={setFilters}
+        requests={requests}
+        total={total}
+        trackedAmount={trackedAmount}
+        page={page}
+        limit={limit}
+        setPage={setPage}
+        onExportExcel={exportExcel}
+        onExportPdf={exportPdf}
+        onEdit={handleEdit}
+        onDownloadVoucher={downloadExpenseVoucher}
+        onShareVoucher={shareExpenseVoucher}
+        onStatusUpdate={handleStatusUpdate}
+        currentUserId={user?._id || user?.id}
+      />
+    </AdminPageShell>
   );
 };
 

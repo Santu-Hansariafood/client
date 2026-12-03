@@ -1,18 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import AdminPageShell from "../../../common/AdminPageShell/AdminPageShell";
 import { FaMoneyBillWave } from "react-icons/fa";
 import api from "../../../utils/apiClient/apiClient";
 import { useAuth } from "../../../context/AuthContext/AuthContext";
-import ExpenseCategoryManager from "./components/ExpenseCategoryManager";
 import ExpenseEntryForm from "./components/ExpenseEntryForm";
-import ExpenseRequestsPanel from "./components/ExpenseRequestsPanel";
 import useExpenseData from "./hooks/useExpenseData";
-import useExpenseDocuments from "./hooks/useExpenseDocuments";
-import {
-  formatFinancialYear,
-  getCurrentFinancialYear,
-} from "./utils/financialYear";
+import { getCurrentFinancialYear } from "./utils/financialYear";
 
 const createEmptyExpense = () => ({
   seller: "",
@@ -33,6 +28,7 @@ const createEmptyExpense = () => ({
 });
 
 const AddExpense = () => {
+  const location = useLocation();
   const { userRole, user } = useAuth();
   const isAdmin = userRole === "Admin";
   const canManageExpenses =
@@ -45,8 +41,8 @@ const AddExpense = () => {
           : `/${permission}`;
         return normalizedPermission === "/expense/add";
       }));
-  const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({
+  const page = 1;
+  const [filters] = useState({
     employeeId: "",
     startDate: "",
     endDate: "",
@@ -64,19 +60,9 @@ const AddExpense = () => {
     employees,
     fetchCategories,
     fetchRequests,
-    financialYears,
-    handleStatusUpdate,
     requests,
     sellers,
-    total,
-    trackedAmount,
   } = useExpenseData({ canManageExpenses, page, limit, filters });
-  const {
-    downloadExpenseVoucher,
-    exportExcel,
-    exportPdf,
-    shareExpenseVoucher,
-  } = useExpenseDocuments({ canManageExpenses, filters, employees });
 
   const addExpenseItem = () => {
     setExpenseItems((current) => [...current, createEmptyExpense()]);
@@ -259,15 +245,15 @@ const AddExpense = () => {
     setExpenseItems([createEmptyExpense()]);
   };
 
+  useEffect(() => {
+    if (location.state?.expenseRequest) {
+      handleEditExpense(location.state.expenseRequest);
+    }
+  }, [location.state]);
+
   return (
     <AdminPageShell title="Expense Management" icon={FaMoneyBillWave}>
       <div className="space-y-8">
-        {isAdmin && (
-          <ExpenseCategoryManager
-            categories={categories}
-            refreshCategories={fetchCategories}
-          />
-        )}
         <ExpenseEntryForm
           isAdmin={isAdmin}
           user={user}
@@ -287,30 +273,6 @@ const AddExpense = () => {
           onLineItemChange={handleLineItemChange}
           onAddLineItem={addLineItem}
           onRemoveLineItem={removeLineItem}
-        />
-        <ExpenseRequestsPanel
-          isAdmin={isAdmin}
-          canManageExpenses={canManageExpenses}
-          employees={employees}
-          financialYears={(Array.isArray(financialYears) ? financialYears : []).map((year) => ({
-            value: String(year),
-            label: formatFinancialYear(year),
-          }))}
-          filters={filters}
-          setFilters={setFilters}
-          requests={requests}
-          total={total}
-          trackedAmount={trackedAmount}
-          page={page}
-          limit={limit}
-          setPage={setPage}
-          onExportExcel={exportExcel}
-          onExportPdf={exportPdf}
-          onEdit={handleEditExpense}
-          onDownloadVoucher={downloadExpenseVoucher}
-          onShareVoucher={shareExpenseVoucher}
-          onStatusUpdate={handleStatusUpdate}
-          currentUserId={user?._id || user?.id}
         />
       </div>
     </AdminPageShell>

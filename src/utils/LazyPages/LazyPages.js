@@ -100,6 +100,8 @@ const loaders = {
     import("../../pages/VendorCode/ListVendorCode/ListVendorCode"),
   AddExpense: () => import("../../pages/Expense/AddExpense/AddExpense"),
   ListExpense: () => import("../../pages/Expense/ListExpense/ListExpense"),
+  ExpenseCategories: () =>
+    import("../../pages/Expense/ExpenseCategories/ExpenseCategories"),
   ListPayment: () => import("../../pages/Payments/PaymentList/PaymentList"),
   AddPaymentReceived: () =>
     import("../../pages/Payments/PaymentReceived/AddPaymentReceived"),
@@ -190,6 +192,7 @@ const pathToKey = {
   "/buyer/bid-history": "BuyerBidHistory",
   "/expense/add": "AddExpense",
   "/expense/list": "ListExpense",
+  "/expense/categories": "ExpenseCategories",
   "/payments/list": "ListPayment",
   "/payments/received/add": "AddPaymentReceived",
   "/payments/received/list": "ListPaymentReceived",
@@ -303,6 +306,7 @@ const LazyPages = {
   ListVendorCode: lazy(loaders.ListVendorCode),
   AddExpense: lazy(loaders.AddExpense),
   ListExpense: lazy(loaders.ListExpense),
+  ExpenseCategories: lazy(loaders.ExpenseCategories),
   ListPayment: lazy(loaders.ListPayment),
   AddPaymentReceived: lazy(loaders.AddPaymentReceived),
   ListPaymentReceived: lazy(loaders.ListPaymentReceived),

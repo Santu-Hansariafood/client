@@ -401,6 +401,12 @@
           "link": "/expense/list",
           "icon": "FaList",
           "roles": ["Admin", "Employee"]
+        },
+        {
+          "name": "Create Expense Category",
+          "link": "/expense/categories",
+          "icon": "FaTags",
+          "roles": ["Admin"]
         }
       ]
     }

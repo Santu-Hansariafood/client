@@ -110,13 +110,12 @@ const ExpenseRequestsPanel = ({
     const canEdit =
       (canManageExpenses || request.status === "pending");
     const canApprove = isAdmin;
-    const buttonClass = `inline-flex min-h-11 ${
-      mobile ? "flex-none" : "min-w-0 flex-1 md:flex-none"
-    } items-center justify-center gap-1.5 rounded-xl bg-slate-50 px-2 py-2 text-xs font-semibold transition-colors hover:bg-slate-100 sm:gap-2 sm:text-sm md:p-2`;
+    const buttonClass =
+      "inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 transition-colors hover:bg-slate-100";
     return (
       <div className={mobile
-        ? "flex w-full flex-nowrap gap-2 overflow-x-auto pb-1"
-        : "grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end"}>
+        ? "flex w-full flex-nowrap justify-start gap-2"
+        : "flex w-max flex-nowrap gap-2"}>
         {canEdit && (
           <button
             type="button"
@@ -126,7 +125,6 @@ const ExpenseRequestsPanel = ({
             aria-label="Edit expense"
           >
             <FaEdit size={14} />
-            <span>Edit</span>
           </button>
         )}
         <button
@@ -137,7 +135,6 @@ const ExpenseRequestsPanel = ({
           aria-label="Download expense voucher PDF"
         >
           <FaDownload size={14} />
-          <span>PDF</span>
         </button>
         <button
           type="button"
@@ -147,7 +144,6 @@ const ExpenseRequestsPanel = ({
           aria-label="Share voucher PDF on WhatsApp"
         >
           <FaWhatsapp size={15} />
-          <span>Share</span>
         </button>
         {canApprove && request.status === "pending" && (
           <>
@@ -159,7 +155,6 @@ const ExpenseRequestsPanel = ({
               aria-label="Approve expense"
             >
               <FaCheck size={14} />
-              <span>Approve</span>
             </button>
             <button
               type="button"
@@ -169,7 +164,6 @@ const ExpenseRequestsPanel = ({
               aria-label="Reject expense"
             >
               <FaTimes size={14} />
-              <span>Reject</span>
             </button>
           </>
         )}
