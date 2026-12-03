@@ -7,6 +7,7 @@ import { downloadFile } from "../../../../utils/fileDownloader";
 import generateExcel from "../../../../common/GenerateExcel/GenerateExcel";
 import { calculateLineTotal } from "../utils/expenseCalculations";
 import { extractUploadUrl } from "../../../../utils/saudaPdf/resolveUploadUrl";
+import hansLogo from "../../../../assets/Hans.png";
 
 const toTitleCase = (value) =>
   String(value ?? "")
@@ -69,6 +70,22 @@ const amountInWords = (amount) => {
   return `Rupees ${numberToIndianWords(rupees)}${paise ? ` And ${numberToIndianWords(paise)} Paise` : ""} Only`;
 };
 
+const loadLogoAsDataUrl = async () => {
+  try {
+    const response = await fetch(hansLogo);
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+};
+
 const createExpenseVoucherPdf = async (request) => {
   const employee = request.employee || {};
   const doc = new jsPDF();
@@ -97,18 +114,26 @@ const createExpenseVoucherPdf = async (request) => {
     fontSize: 7,
   };
 
+  const logo = await loadLogoAsDataUrl();
+  if (logo) {
+    doc.addImage(logo, "PNG", margin, 3.5, 16, 16);
+  }
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(0);
-  doc.text("HANSARIA FOOD PRIVATE LIMITED", margin, 12);
+  doc.text("HANSARIA FOOD PRIVATE LIMITED", margin + 20, 10);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7);
+  doc.text("Farm 2 Factory", margin + 20, 14);
   doc.setFontSize(10);
-  doc.text("EXPENSE VOUCHER", pageWidth - margin, 12, { align: "right" });
+  doc.setFont("helvetica", "bold");
+  doc.text("EXPENSE VOUCHER", pageWidth - margin, 11, { align: "right" });
   doc.setDrawColor(0);
   doc.setLineWidth(0.35);
-  doc.line(margin, 15, pageWidth - margin, 15);
+  doc.line(margin, 20, pageWidth - margin, 20);
 
   autoTable(doc, {
-    startY: 18,
+    startY: 23,
     theme: "grid",
     head: [["Voucher Number", "Date", "Status"]],
     body: [[

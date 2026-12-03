@@ -252,7 +252,14 @@ const AddExpense = () => {
   }, [location.state]);
 
   return (
-    <AdminPageShell title="Expense Management" icon={FaMoneyBillWave}>
+    <AdminPageShell
+      title="Expense Management"
+      subtitle="Create and submit expense vouchers"
+      icon={FaMoneyBillWave}
+      noContentCard
+      showRefresh={false}
+      contentClassName="max-w-6xl"
+    >
       <div className="space-y-8">
         <ExpenseEntryForm
           isAdmin={isAdmin}

@@ -57,8 +57,8 @@ const ExpenseEntryForm = ({
   );
 
   return (
-    <section className="space-y-6 rounded-2xl border border-[#ece4d2] bg-lux-ivory p-4 sm:p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <section className="overflow-hidden rounded-[1.5rem] border border-[#e7dec9] bg-white shadow-[0_18px_45px_rgba(41,77,65,0.08)]">
+      <div className="flex flex-col justify-between gap-3 border-b border-[#eee6d4] bg-gradient-to-r from-lux-ivory to-lux-cream px-4 py-5 sm:flex-row sm:items-center sm:px-6">
         <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-lux-ink">
           <FaPaperPlane className="text-sm text-lux-emerald" />{" "}
           {editingExpenseId ? "Edit Expense Voucher" : "Create Expenses"}
@@ -78,7 +78,7 @@ const ExpenseEntryForm = ({
               onClick={onAddExpense}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e4dbc6] bg-lux-cream px-4 py-2 text-xs font-bold uppercase tracking-widest text-lux-emerald shadow-sm transition hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
             >
-              <FaPlus size={12} /> Add Another Expense
+              <FaPlus size={12} /> Add Expense
             </button>
           )}
         </div>
@@ -87,7 +87,7 @@ const ExpenseEntryForm = ({
       <form
         ref={expenseFormRef}
         onSubmit={onSubmit}
-        className="space-y-6"
+        className="space-y-5 p-4 sm:p-6"
       >
         {safeExpenseItems.map((expense, index) => {
           const expenseLineItems = Array.isArray(expense.items)
@@ -104,7 +104,7 @@ const ExpenseEntryForm = ({
           return (
             <section
               key={index}
-              className="relative space-y-4 rounded-2xl border border-[#ece4d2] bg-lux-cream p-4 sm:p-5"
+              className="relative space-y-5 rounded-2xl border border-[#e7dfcd] bg-[#fdfbf6] p-4 sm:p-5"
             >
               {safeExpenseItems.length > 1 && (
                 <button
@@ -116,10 +116,18 @@ const ExpenseEntryForm = ({
                   <FaTimes size={10} />
                 </button>
               )}
-              <h3 className="font-serif font-semibold text-lux-ink">
-                Expense {index + 1}
-              </h3>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="flex items-center gap-3 pr-10">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lux-emerald text-sm font-black text-white shadow-md shadow-lux-emerald/15">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="font-serif text-base font-semibold text-lux-ink">
+                    Expense Details
+                  </h3>
+                  <p className="text-xs text-lux-muted">Seller, source and basic voucher information</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#eee6d4] bg-white p-3 md:grid-cols-2 lg:grid-cols-3 sm:p-4">
                 <DataDropdown
                   label="Seller Name"
                   options={sellerOptions}
@@ -213,11 +221,12 @@ const ExpenseEntryForm = ({
                 />
               </div>
 
-              <div className="space-y-3">
-                <h4 className="font-serif text-sm font-semibold text-lux-ink">
-                  Additional Details <span className="font-normal text-lux-muted">(Optional)</span>
-                </h4>
-                <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-3 rounded-xl border border-[#eee6d4] bg-white p-3 sm:p-4">
+                <div>
+                  <h4 className="font-serif text-sm font-semibold text-lux-ink">Additional Details</h4>
+                  <p className="mt-0.5 text-xs text-lux-muted">Optional transport and weight information</p>
+                </div>
+                <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
                   {[
                     ["rejectedLorryNo", "Reject Lorry No"],
                     ["loading", "Loading"],
@@ -242,15 +251,16 @@ const ExpenseEntryForm = ({
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-serif text-sm font-semibold text-lux-ink">
-                    Expense Items
-                  </h4>
+              <div className="space-y-3 rounded-xl border border-[#eee6d4] bg-white p-3 sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h4 className="font-serif text-sm font-semibold text-lux-ink">Expense Items</h4>
+                    <p className="mt-0.5 text-xs text-lux-muted">Category, quantity and amount</p>
+                  </div>
                   <button
                     type="button"
                     onClick={() => onAddLineItem(index)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#e4dbc6] bg-white px-3 py-2 text-xs font-bold uppercase tracking-widest text-lux-emerald"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-lux-emerald/20 bg-lux-emerald/5 px-3 py-2 text-xs font-bold uppercase tracking-widest text-lux-emerald transition hover:bg-lux-emerald/10"
                   >
                     <FaPlus size={10} /> Add Item
                   </button>
@@ -258,13 +268,16 @@ const ExpenseEntryForm = ({
                 {expenseLineItems.map((item, itemIndex) => (
                   <div
                     key={itemIndex}
-                    className="relative grid grid-cols-1 items-end gap-3 rounded-xl border border-[#ece4d2] bg-white p-3 sm:grid-cols-2 lg:grid-cols-5"
+                    className="relative grid grid-cols-1 items-end gap-3 rounded-xl border border-[#eee6d4] bg-lux-ivory/40 p-3 pt-10 sm:grid-cols-2 sm:pt-3 lg:grid-cols-5"
                   >
+                    <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-widest text-lux-muted sm:hidden">
+                      Item {itemIndex + 1}
+                    </span>
                     {expenseLineItems.length > 1 && (
                       <button
                         type="button"
                         onClick={() => onRemoveLineItem(index, itemIndex)}
-                        className="absolute right-2 top-2 text-rose-500"
+                        className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-rose-500 transition hover:bg-rose-100"
                         aria-label={`Remove item ${itemIndex + 1}`}
                       >
                         <FaTimes size={12} />
@@ -358,8 +371,8 @@ const ExpenseEntryForm = ({
           );
         })}
 
-        <div className="flex flex-col items-end gap-3 pt-2">
-          <div className="w-full sm:w-64">
+        <div className="sticky bottom-3 z-10 flex flex-col items-stretch gap-3 rounded-2xl border border-[#e7dfcd] bg-white/95 p-3 shadow-[0_12px_30px_rgba(41,77,65,0.12)] backdrop-blur sm:flex-row sm:items-end sm:justify-end">
+          <div className="w-full sm:w-56">
             <DataInput
               label="Overall Total Amount (Rs.)"
               inputType="number"
