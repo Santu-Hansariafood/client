@@ -73,6 +73,9 @@ const ListExpense = () => {
         onDownloadVoucher={downloadExpenseVoucher}
         onShareVoucher={shareExpenseVoucher}
         onStatusUpdate={handleStatusUpdate}
+        expenseApprovalAuthority={
+          isAdmin || user?.expenseApprovalAuthority === true
+        }
         currentUserId={user?._id || user?.id}
       />
     </AdminPageShell>

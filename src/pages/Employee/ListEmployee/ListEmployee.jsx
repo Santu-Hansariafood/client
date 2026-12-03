@@ -112,7 +112,7 @@ const ListEmployee = () => {
     setCurrentPage(1);
   };
 
-  const headers = ["Sl No", "Name", "Emp ID", "Email", "Mobile", "Sex", "Status", "Actions"];
+  const headers = ["Sl No", "Name", "Emp ID", "Email", "Mobile", "Sex", "Status", "Expense Approval", "Actions"];
   
   const rows = useMemo(() => {
     const startSlNo = (currentPage - 1) * itemsPerPage;
@@ -125,6 +125,9 @@ const ListEmployee = () => {
       emp.sex || "N/A",
       <span key={emp._id} className={`inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${emp.status === "Active" ? "border-emerald-200 bg-emerald-100 text-emerald-700" : "border-[#e6dcc4] bg-[#f2eee2] text-lux-muted"}`}>
         {emp.status}
+      </span>,
+      <span key={`approval-${emp._id}`} className={`inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${emp.expenseApprovalAuthority ? "border-lux-gold/40 bg-lux-gold/10 text-lux-emerald" : "border-[#e6dcc4] bg-[#f2eee2] text-lux-muted"}`}>
+        {emp.expenseApprovalAuthority ? "Yes" : "No"}
       </span>,
       <div key={`actions-${emp._id}`} className="flex flex-wrap gap-2">
         <button 

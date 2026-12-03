@@ -9,6 +9,7 @@ import { calculateLineTotal } from "../utils/expenseCalculations";
 const ExpenseRequestsPanel = ({
   isAdmin,
   canManageExpenses,
+  expenseApprovalAuthority = false,
   currentUserId,
   employees = [],
   financialYears = [],
@@ -91,6 +92,16 @@ const ExpenseRequestsPanel = ({
       {request.status === "approved" && request.approvedBy?.name && (
         <span className="text-[10px] text-lux-muted">
           <span className="font-semibold">Approved By:</span> {request.approvedBy.name}
+          {request.updatedAt && (
+            <span className="block">
+              {new Date(request.updatedAt).toLocaleDateString()}
+              {" "} 
+              {new Date(request.updatedAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
         </span>
       )}
       {request.status === "rejected" && request.rejectedBy?.name && (
@@ -109,7 +120,7 @@ const ExpenseRequestsPanel = ({
   const renderActions = (request, mobile = false) => {
     const canEdit =
       (canManageExpenses || request.status === "pending");
-    const canApprove = isAdmin;
+    const canApprove = isAdmin || expenseApprovalAuthority;
     const buttonClass =
       "inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 transition-colors hover:bg-slate-100";
     return (
@@ -181,6 +192,7 @@ const ExpenseRequestsPanel = ({
     "Total Amount",
     "Description",
     "Status",
+    "Approved By",
     "Actions",
   ];
 
@@ -220,6 +232,22 @@ const ExpenseRequestsPanel = ({
     </span>,
     request.description || "-",
     renderStatus(request),
+    request.status === "approved"
+      ? <div key={`approved-by-${request._id}`} className="min-w-32">
+          <div className="font-medium text-lux-ink">
+            {request.approvedBy?.name || "N/A"}
+          </div>
+          {request.updatedAt && (
+            <div className="text-xs text-lux-muted">
+              {new Date(request.updatedAt).toLocaleDateString()}{" "}
+              {new Date(request.updatedAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </div>
+          )}
+        </div>
+      : <span key={`approved-by-${request._id}`} className="text-lux-muted">—</span>,
     renderActions(request),
   ]);
 

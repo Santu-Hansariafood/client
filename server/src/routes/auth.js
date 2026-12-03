@@ -717,6 +717,7 @@ router.post("/employees/login", async (req, res) => {
         sex: employee.sex || "",
         status: employee.status || "Active",
         allowedPermissions: employee.allowedPermissions || [],
+        expenseApprovalAuthority: employee.expenseApprovalAuthority === true,
       },
       token,
       refreshToken,

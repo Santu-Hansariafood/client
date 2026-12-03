@@ -10,6 +10,7 @@ import {
   employeeOrAdmin,
   expenseManager,
   hasExpenseManagementPermission,
+  hasExpenseApprovalAuthority,
 } from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
@@ -594,11 +595,16 @@ router.put("/:id", authJwt, employeeOrAdmin, async (req, res) => {
   }
 });
 
-router.put("/:id/status", authJwt, adminOnly, async (req, res) => {
+router.put("/:id/status", authJwt, employeeOrAdmin, async (req, res) => {
   const { status, rejectionReason } = req.body;
 
   if (!["approved", "rejected"].includes(status)) {
     return res.status(400).json({ message: "Invalid status" });
+  }
+  if (!hasExpenseApprovalAuthority(req)) {
+    return res.status(403).json({
+      message: "Expense approval authority is required",
+    });
   }
 
   try {
@@ -608,11 +614,15 @@ router.put("/:id/status", authJwt, adminOnly, async (req, res) => {
       request.status = status;
       if (status === "approved") {
         request.approvedBy = req.user.sub;
+        request.approvedByModel = req.user.role === "Admin" ? "User" : "Employee";
         request.rejectedBy = undefined;
+        request.rejectedByModel = undefined;
         request.rejectionReason = undefined;
       } else {
         request.rejectedBy = req.user.sub;
+        request.rejectedByModel = req.user.role === "Admin" ? "User" : "Employee";
         request.approvedBy = undefined;
+        request.approvedByModel = undefined;
         request.rejectionReason = rejectionReason;
       }
       const updatedRequest = await request.save();

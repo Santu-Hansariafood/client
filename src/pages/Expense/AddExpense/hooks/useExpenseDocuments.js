@@ -135,21 +135,25 @@ const createExpenseVoucherPdf = async (request) => {
   autoTable(doc, {
     startY: 23,
     theme: "grid",
-    head: [["Voucher Number", "Date", "Status"]],
+    head: [["Voucher Number", "Date", "Status", "Authorized Signatory"]],
     body: [[
       request.voucherNumber || "N/A",
       request.createdAt
         ? new Date(request.createdAt).toLocaleDateString()
         : "N/A",
       status,
+      isApprovedCopy
+        ? toTitleCase(request.approvedBy?.name || "Authorized Signatory")
+        : "UnAuthorized PDF Signatory",
     ]],
     margin: { left: margin, right: margin },
     styles: tableStyles,
     headStyles: tableHeadStyles,
     columnStyles: {
-      0: { cellWidth: contentWidth * 0.42 },
-      1: { cellWidth: contentWidth * 0.29 },
-      2: { cellWidth: contentWidth * 0.29 },
+      0: { cellWidth: contentWidth * 0.28 },
+      1: { cellWidth: contentWidth * 0.20 },
+      2: { cellWidth: contentWidth * 0.18 },
+      3: { cellWidth: contentWidth * 0.34 },
     },
   });
 
@@ -243,6 +247,9 @@ const createExpenseVoucherPdf = async (request) => {
       : request.status === "rejected"
         ? request.rejectedBy?.name
         : "";
+  const authorizedSignatory = isApprovedCopy
+    ? toTitleCase(request.approvedBy?.name || "Authorized Signatory")
+    : "UnAuthorized PDF Signatory";
   const notes = [];
   if (decidedBy) {
     notes.push(
@@ -299,16 +306,37 @@ const createExpenseVoucherPdf = async (request) => {
   doc.text(amountLines, margin + 30, footerStartY + 12);
 
   const signatureY = footerStartY + 25;
-  doc.setDrawColor(0);
-  doc.setLineWidth(0.2);
-  doc.line(margin, signatureY, margin + 42, signatureY);
-  doc.line(pageWidth - margin - 42, signatureY, pageWidth - margin, signatureY);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7);
+  doc.text(authorizedSignatory, pageWidth - margin - 21, signatureY - 3, {
+    align: "center",
+  });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6);
-  doc.text("Prepared By", margin + 21, signatureY + 3, { align: "center" });
   doc.text("Authorized Signatory", pageWidth - margin - 21, signatureY + 3, {
     align: "center",
   });
+  doc.text(
+    "This is a system-generated file. No physical signature is required.",
+    pageWidth / 2,
+    signatureY + 10,
+    { align: "center" },
+  );
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7);
+  doc.text(
+    "Internal Purpose Only",
+    pageWidth / 2,
+    signatureY + 15,
+    { align: "center" },
+  );
+  doc.setFontSize(9);
+  doc.text(
+    isApprovedCopy ? "ORIGINAL COPY" : "UNAUTHORIZED PDF SIGNATORY",
+    pageWidth / 2,
+    signatureY + 21,
+    { align: "center" },
+  );
 
   for (let page = 1; page <= doc.internal.getNumberOfPages(); page += 1) {
     doc.setPage(page);

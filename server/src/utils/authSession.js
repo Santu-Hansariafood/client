@@ -33,7 +33,7 @@ export const getAuthUserFromTokenPayload = async (decoded) => {
 
   const selectedFields =
     decoded.role === "Employee"
-      ? "_id passwordChangedAt allowedPermissions"
+      ? "_id passwordChangedAt allowedPermissions expenseApprovalAuthority"
       : "_id passwordChangedAt";
   return Model.findById(decoded.sub).select(selectedFields);
 };

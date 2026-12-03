@@ -30,6 +30,12 @@ const hasExpenseManagementPermission = (req) => {
   });
 };
 
+const hasExpenseApprovalAuthority = (req) => {
+  if (req.user?.role === "Admin") return true;
+  if (req.user?.role !== "Employee") return false;
+  return req.authUser?.expenseApprovalAuthority === true;
+};
+
 const expenseManager = (req, res, next) => {
   if (hasExpenseManagementPermission(req)) {
     next();
@@ -43,4 +49,5 @@ export {
   employeeOrAdmin,
   expenseManager,
   hasExpenseManagementPermission,
+  hasExpenseApprovalAuthority,
 };

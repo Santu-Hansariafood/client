@@ -40,6 +40,11 @@ const EditEmployeePopup = ({ employee, isOpen, onClose, onUpdate }) => {
     { value: "Inactive", label: "Inactive" },
   ];
 
+  const approvalAuthorityOptions = [
+    { value: true, label: "Yes" },
+    { value: false, label: "No" },
+  ];
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -139,6 +144,18 @@ const EditEmployeePopup = ({ employee, isOpen, onClose, onUpdate }) => {
                 options={statusOptions}
                 selectedOptions={statusOptions.find(
                   (o) => o.value === formData.status,
+                )}
+                onChange={handleDropdownChange}
+                required
+              />
+              <DataDropdown
+                label="Expense Approval Authority"
+                name="expenseApprovalAuthority"
+                options={approvalAuthorityOptions}
+                selectedOptions={approvalAuthorityOptions.find(
+                  (option) =>
+                    option.value ===
+                    (formData.expenseApprovalAuthority === true),
                 )}
                 onChange={handleDropdownChange}
                 required

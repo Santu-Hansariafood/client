@@ -17,6 +17,7 @@ const AddEmployee = () => {
     sex: "",
     password: "",
     status: "Active",
+    expenseApprovalAuthority: false,
     profileImage: "",
   });
 
@@ -29,6 +30,11 @@ const AddEmployee = () => {
   const statusOptions = [
     { value: "Active", label: "Active" },
     { value: "Inactive", label: "Inactive" },
+  ];
+
+  const approvalAuthorityOptions = [
+    { value: true, label: "Yes" },
+    { value: false, label: "No" },
   ];
 
   const handleChange = (e) => {
@@ -99,6 +105,7 @@ const AddEmployee = () => {
         sex: "",
         password: "",
         status: "Active",
+        expenseApprovalAuthority: false,
         profileImage: "",
       });
     } catch (error) {
@@ -160,6 +167,16 @@ const AddEmployee = () => {
             options={statusOptions}
             selectedOptions={statusOptions.find(
               (o) => o.value === formData.status,
+            )}
+            onChange={handleDropdownChange}
+            required
+          />
+          <DataDropdown
+            label="Expense Approval Authority"
+            name="expenseApprovalAuthority"
+            options={approvalAuthorityOptions}
+            selectedOptions={approvalAuthorityOptions.find(
+              (option) => option.value === formData.expenseApprovalAuthority,
             )}
             onChange={handleDropdownChange}
             required
