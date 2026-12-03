@@ -94,6 +94,7 @@ const createExpenseVoucherPdf = async (request) => {
   const margin = 10;
   const contentWidth = pageWidth - margin * 2;
   const status = toTitleCase(request.status || "Pending");
+  const isApprovedCopy = request.status === "approved";
   const lineItems = Array.isArray(request.lineItems) ? request.lineItems : [];
 
   const tableStyles = {
