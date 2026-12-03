@@ -1,4 +1,5 @@
-import { FaCheck, FaDownload, FaEdit, FaFileExcel, FaFilePdf, FaTimes, FaWhatsapp } from "react-icons/fa";
+import { useState } from "react";
+import { FaCheck, FaChevronDown, FaDownload, FaEdit, FaFileExcel, FaFilePdf, FaTimes, FaWhatsapp } from "react-icons/fa";
 import DataDropdown from "../../../../common/DataDropdown/DataDropdown";
 import DataInput from "../../../../common/DataInput/DataInput";
 import Paginations from "../../../../common/Paginations/Paginations";
@@ -29,6 +30,7 @@ const ExpenseRequestsPanel = ({
   const safeEmployees = Array.isArray(employees) ? employees : [];
   const safeFinancialYears = Array.isArray(financialYears) ? financialYears : [];
   const safeRequests = Array.isArray(requests) ? requests : [];
+  const [expandedRequests, setExpandedRequests] = useState(() => new Set());
   const employeeOptions = [
     { value: "", label: "All Employees" },
     ...safeEmployees.map((employee) => ({
@@ -88,7 +90,7 @@ const ExpenseRequestsPanel = ({
       </span>
       {request.status === "approved" && request.approvedBy?.name && (
         <span className="text-[10px] text-lux-muted">
-          Approved by: {request.approvedBy.name}
+          <span className="font-semibold">Approved By:</span> {request.approvedBy.name}
         </span>
       )}
       {request.status === "rejected" && request.rejectedBy?.name && (
@@ -109,7 +111,7 @@ const ExpenseRequestsPanel = ({
     </div>
   );
 
-  const renderActions = (request) => {
+  const renderActions = (request, mobile = false) => {
     const assignedApproverId =
       typeof request.assignedApprover === "object"
         ? request.assignedApprover?._id
@@ -120,10 +122,13 @@ const ExpenseRequestsPanel = ({
     const canApprove =
       isAdmin &&
       (!assignedApproverId || assignedApproverId === currentUserId);
-    const buttonClass =
-      "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-50 px-2 py-2 text-xs font-semibold transition-colors hover:bg-slate-100 sm:gap-2 sm:text-sm md:flex-none md:p-2";
+    const buttonClass = `inline-flex min-h-11 ${
+      mobile ? "flex-none" : "min-w-0 flex-1 md:flex-none"
+    } items-center justify-center gap-1.5 rounded-xl bg-slate-50 px-2 py-2 text-xs font-semibold transition-colors hover:bg-slate-100 sm:gap-2 sm:text-sm md:p-2`;
     return (
-      <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+      <div className={mobile
+        ? "flex w-full flex-nowrap gap-2 overflow-x-auto pb-1"
+        : "grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end"}>
         {canEdit && (
           <button
             type="button"
@@ -329,7 +334,137 @@ const ExpenseRequestsPanel = ({
         </span>
       </div>
 
-      <Tables headers={headers} rows={rows} />
+      <div className="space-y-3 md:hidden">
+        {safeRequests.length > 0 ? (
+          safeRequests.map((request) => {
+            const isExpanded = expandedRequests.has(request._id);
+            const toggleExpanded = () =>
+              setExpandedRequests((current) => {
+                const next = new Set(current);
+                if (next.has(request._id)) next.delete(request._id);
+                else next.add(request._id);
+                return next;
+              });
+
+            return (
+              <article
+                key={request._id}
+                className="overflow-hidden rounded-2xl border border-[#e9e2d3] bg-lux-cream shadow-sm"
+              >
+                <div className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-lux-muted">
+                        {new Date(request.createdAt).toLocaleDateString()}
+                        <span className="px-1.5">·</span>
+                        {request.voucherNumber || "No voucher number"}
+                      </p>
+                      {isAdmin && (
+                        <p className="mt-1 truncate text-sm font-bold text-lux-ink">
+                          {request.employee?.name || "N/A"}
+                        </p>
+                      )}
+                    </div>
+                    <span className="whitespace-nowrap text-sm font-bold text-lux-emerald">
+                      Rs. {Number(request.amount || 0).toFixed(2)}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span
+                      className={`inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${
+                        request.status === "approved"
+                          ? "border-emerald-200 bg-emerald-100 text-emerald-700"
+                          : request.status === "rejected"
+                            ? "border-rose-200 bg-rose-100 text-rose-700"
+                            : "border-amber-200 bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {request.status}
+                    </span>
+                    {request.status === "approved" && request.approvedBy?.name && (
+                      <span className="text-xs text-lux-muted">
+                        <span className="font-semibold">Approved By:</span>{" "}
+                        {request.approvedBy.name}
+                      </span>
+                    )}
+                  </div>
+
+                  {renderActions(request, true)}
+
+                  <button
+                    type="button"
+                    onClick={toggleExpanded}
+                    aria-expanded={isExpanded}
+                    className="flex w-full items-center justify-between border-t border-[#ece4d2] pt-3 text-xs font-semibold text-lux-emerald"
+                  >
+                    {isExpanded ? "Hide details" : "View details"}
+                    <FaChevronDown
+                      size={13}
+                      className={`transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                </div>
+
+                {isExpanded && (
+                  <div className="space-y-3 border-t border-[#ece4d2] bg-white/50 p-4 text-sm">
+                    {isAdmin && (
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Employee</p>
+                        <p className="font-medium text-lux-ink">{request.employee?.name || "N/A"}</p>
+                        {request.employee?.email && (
+                          <p className="text-xs text-lux-muted">{request.employee.email}</p>
+                        )}
+                        <p className="text-xs text-lux-muted">
+                          Added by: {request.createdBy?.name || request.employee?.name || "N/A"}
+                        </p>
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Seller / Company</p>
+                      <p className="font-medium text-lux-ink">
+                        {request.sellerName || request.seller?.sellerName || "-"}
+                        {request.sellerCompany ? ` · ${request.sellerCompany}` : ""}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Received From</p>
+                      <p className="text-lux-ink">{request.receivedFrom || "-"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Items</p>
+                      <div className="mt-1 space-y-2 text-lux-ink">{renderItems(request)}</div>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Description</p>
+                      <p className="break-words text-lux-ink">{request.description || "-"}</p>
+                    </div>
+                    {request.status === "rejected" && request.rejectionReason && (
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Rejection Reason</p>
+                        <p className="break-words text-rose-600">{request.rejectionReason}</p>
+                      </div>
+                    )}
+                    {canManageExpenses && (
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Approving Admin</p>
+                        <p className="text-lux-ink">{request.assignedApprover?.name || "Any Admin"}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[#e6dcc4] p-8 text-center text-sm text-lux-muted">
+            No expense requests available
+          </div>
+        )}
+      </div>
+      <div className="hidden md:block">
+        <Tables headers={headers} rows={rows} desktopOnly />
+      </div>
 
       <div className="flex justify-center pt-2">
         <Paginations
