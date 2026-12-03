@@ -1,5 +1,12 @@
-import { useId } from "react";
-import { FaPaperPlane, FaPlus, FaSpinner, FaTimes } from "react-icons/fa";
+import { useId, useState } from "react";
+import { toast } from "react-toastify";
+import {
+  FaPaperPlane,
+  FaPlus,
+  FaSpinner,
+  FaTimes,
+} from "react-icons/fa";
+import api from "../../../../utils/apiClient/apiClient";
 import {
   calculateLineTotal,
   calculateTotalAmount,
@@ -98,10 +105,119 @@ const ExpenseSelect = ({
   );
 };
 
+const ExpenseCategoryField = ({
+  options,
+  value,
+  onChange,
+  onRefreshCategories,
+  canCreateCategory,
+}) => {
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [categoryName, setCategoryName] = useState("");
+  const [isSavingCategory, setIsSavingCategory] = useState(false);
+  const [createdCategory, setCreatedCategory] = useState(null);
+  const selectOptions =
+    createdCategory &&
+    !options.some((option) => option.value === createdCategory._id)
+      ? sortOptions([
+          ...options,
+          { value: createdCategory._id, label: createdCategory.name },
+        ])
+      : options;
+
+  const addCategory = async () => {
+    const name = categoryName.trim();
+    if (!name || isSavingCategory) return;
+
+    setIsSavingCategory(true);
+    try {
+      const response = await api.post("/expense-categories", { name });
+      const refreshedCategories = await onRefreshCategories?.();
+      setCreatedCategory(refreshedCategories ? null : response.data);
+      if (response.data?._id) onChange(response.data._id);
+      setCategoryName("");
+      setIsAddingCategory(false);
+      toast.success("Category added and selected");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to add category");
+    } finally {
+      setIsSavingCategory(false);
+    }
+  };
+
+  return (
+    <div className="min-w-0 space-y-2">
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <ExpenseSelect
+            label="Expense Category"
+            options={selectOptions}
+            value={value}
+            onChange={onChange}
+            required
+          />
+        </div>
+        {canCreateCategory && (
+          <button
+            type="button"
+            onClick={() => setIsAddingCategory((current) => !current)}
+            aria-expanded={isAddingCategory}
+            aria-label={isAddingCategory ? "Cancel adding category" : "Add a category"}
+            className="mb-0.5 inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-lux-emerald/20 bg-lux-emerald/5 px-3 text-xs font-bold text-lux-emerald transition duration-200 hover:bg-lux-emerald/10 focus:outline-none focus:ring-4 focus:ring-lux-gold/15"
+          >
+            {isAddingCategory ? <FaTimes size={12} /> : <FaPlus size={12} />}
+            <span className="sm:hidden">{isAddingCategory ? "Cancel" : "Add"}</span>
+            <span className="hidden sm:inline">
+              {isAddingCategory ? "Cancel" : "Add category"}
+            </span>
+          </button>
+        )}
+      </div>
+      {isAddingCategory && (
+        <div
+          className="animate-fade-in rounded-xl border border-lux-emerald/15 bg-white p-3"
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              addCategory();
+            }
+          }}
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1">
+              <ExpenseField
+                label="New category name"
+                value={categoryName}
+                onChange={(event) => setCategoryName(event.target.value)}
+                placeholder="e.g. Fuel"
+                maxLength={60}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={addCategory}
+              disabled={!categoryName.trim() || isSavingCategory}
+              className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-lux-emerald px-4 text-xs font-bold uppercase tracking-wider text-white transition duration-200 hover:bg-lux-deep focus:outline-none focus:ring-4 focus:ring-lux-gold/20 disabled:cursor-not-allowed disabled:opacity-50 sm:mb-0.5 sm:w-auto"
+            >
+              {isSavingCategory ? (
+                <FaSpinner className="animate-spin" />
+              ) : (
+                <FaPlus size={12} />
+              )}
+              Add Category
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const ExpenseEntryForm = ({
   isAdmin,
   user,
   categories = [],
+  onRefreshCategories,
   sellers = [],
   employees = [],
   approvers = [],
@@ -393,14 +509,14 @@ const ExpenseEntryForm = ({
                       )}
                     </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-                      <ExpenseSelect
-                        label="Expense Category"
+                      <ExpenseCategoryField
                         options={categoryOptions}
                         value={item.category}
                         onChange={(value) =>
                           onLineItemChange(index, itemIndex, "category", value)
                         }
-                        required
+                        onRefreshCategories={onRefreshCategories}
+                        canCreateCategory={isAdmin}
                       />
                       <ExpenseField
                         label="Quantity"

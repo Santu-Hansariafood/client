@@ -136,6 +136,10 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
                   return true;
                 }
 
+                if (action.link === "/expense/list") {
+                  return true;
+                }
+
                 if (userRole === "Employee" && user?.allowedPermissions && user.allowedPermissions.length > 0) {
                   return user.allowedPermissions.some(p => {
                     const normalizedP = p.startsWith("/") ? p : `/${p}`;
