@@ -464,7 +464,7 @@ router.get("/", authJwt, employeeOrAdmin, async (req, res) => {
   }
 });
 
-router.post("/", authJwt, adminOnly, async (req, res) => {
+router.post("/", authJwt, employeeOrAdmin, async (req, res) => {
   try {
     const userId = req.user.sub;
     const userRole = req.user.role;

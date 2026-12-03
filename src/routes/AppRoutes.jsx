@@ -344,7 +344,7 @@ const privateRoutes = [
   {
     path: "expense/add",
     component: LazyPages.AddExpense,
-    roles: ["Admin"],
+    roles: ["Admin", "Employee"],
   },
   {
     path: "expense/list",
@@ -399,7 +399,7 @@ const privateRoutes = [
   {
     path: "/expense/add",
     component: LazyPages.AddExpense,
-    roles: ["Admin"],
+    roles: ["Admin", "Employee"],
   },
   {
     path: "/expense/list",

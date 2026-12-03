@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
 import { toast } from "react-toastify";
 import AdminPageShell from "../../../common/AdminPageShell/AdminPageShell";
 import { FaMoneyBillWave } from "react-icons/fa";
@@ -7,8 +6,13 @@ import api from "../../../utils/apiClient/apiClient";
 import { useAuth } from "../../../context/AuthContext/AuthContext";
 import ExpenseCategoryManager from "./components/ExpenseCategoryManager";
 import ExpenseEntryForm from "./components/ExpenseEntryForm";
+import ExpenseRequestsPanel from "./components/ExpenseRequestsPanel";
 import useExpenseData from "./hooks/useExpenseData";
-import { getCurrentFinancialYear } from "./utils/financialYear";
+import useExpenseDocuments from "./hooks/useExpenseDocuments";
+import {
+  formatFinancialYear,
+  getCurrentFinancialYear,
+} from "./utils/financialYear";
 
 const createEmptyExpense = () => ({
   seller: "",
@@ -31,8 +35,6 @@ const createEmptyExpense = () => ({
 
 const AddExpense = () => {
   const { userRole, user } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
   const isAdmin = userRole === "Admin";
   const canManageExpenses =
     isAdmin ||
@@ -44,8 +46,8 @@ const AddExpense = () => {
           : `/${permission}`;
         return normalizedPermission === "/expense/add";
       }));
-  const [page] = useState(1);
-  const [filters] = useState({
+  const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState({
     employeeId: "",
     startDate: "",
     endDate: "",
@@ -64,9 +66,19 @@ const AddExpense = () => {
     employees,
     fetchCategories,
     fetchRequests,
+    financialYears,
+    handleStatusUpdate,
     requests,
     sellers,
+    total,
+    trackedAmount,
   } = useExpenseData({ canManageExpenses, page, limit, filters });
+  const {
+    downloadExpenseVoucher,
+    exportExcel,
+    exportPdf,
+    shareExpenseVoucher,
+  } = useExpenseDocuments({ canManageExpenses, filters, employees });
 
   const addExpenseItem = () => {
     setExpenseItems((current) => [...current, createEmptyExpense()]);
@@ -189,7 +201,7 @@ const AddExpense = () => {
     }
   };
 
-  const handleEditExpense = useCallback((request) => {
+  const handleEditExpense = (request) => {
     const requestSellerId =
       typeof request.seller === "object" ? request.seller?._id : request.seller;
     const items =
@@ -248,15 +260,7 @@ const AddExpense = () => {
         block: "start",
       }),
     );
-  }, []);
-
-  useEffect(() => {
-    const request = location.state?.expenseRequest;
-    if (!request) return;
-
-    handleEditExpense(request);
-    navigate(location.pathname, { replace: true, state: null });
-  }, [handleEditExpense, location.pathname, location.state, navigate]);
+  };
 
   const cancelEdit = () => {
     setEditingExpenseId("");
@@ -264,7 +268,7 @@ const AddExpense = () => {
   };
 
   return (
-    <AdminPageShell title="Create Expense" icon={FaMoneyBillWave}>
+    <AdminPageShell title="Expense Management" icon={FaMoneyBillWave}>
       <div className="space-y-8">
         {isAdmin && (
           <ExpenseCategoryManager
@@ -292,6 +296,30 @@ const AddExpense = () => {
           onLineItemChange={handleLineItemChange}
           onAddLineItem={addLineItem}
           onRemoveLineItem={removeLineItem}
+        />
+        <ExpenseRequestsPanel
+          isAdmin={isAdmin}
+          canManageExpenses={canManageExpenses}
+          employees={employees}
+          financialYears={(Array.isArray(financialYears) ? financialYears : []).map((year) => ({
+            value: String(year),
+            label: formatFinancialYear(year),
+          }))}
+          filters={filters}
+          setFilters={setFilters}
+          requests={requests}
+          total={total}
+          trackedAmount={trackedAmount}
+          page={page}
+          limit={limit}
+          setPage={setPage}
+          onExportExcel={exportExcel}
+          onExportPdf={exportPdf}
+          onEdit={handleEditExpense}
+          onDownloadVoucher={downloadExpenseVoucher}
+          onShareVoucher={shareExpenseVoucher}
+          onStatusUpdate={handleStatusUpdate}
+          currentUserId={user?._id || user?.id}
         />
       </div>
     </AdminPageShell>
