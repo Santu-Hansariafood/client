@@ -102,6 +102,8 @@ const loaders = {
   ListExpense: () => import("../../pages/Expense/ListExpense/ListExpense"),
   ExpenseCategories: () =>
     import("../../pages/Expense/ExpenseCategories/ExpenseCategories"),
+  ExpenseApprovalAuthority: () =>
+    import("../../pages/Expense/ExpenseApprovalAuthority/ExpenseApprovalAuthority"),
   ListPayment: () => import("../../pages/Payments/PaymentList/PaymentList"),
   AddPaymentReceived: () =>
     import("../../pages/Payments/PaymentReceived/AddPaymentReceived"),
@@ -193,6 +195,7 @@ const pathToKey = {
   "/expense/add": "AddExpense",
   "/expense/list": "ListExpense",
   "/expense/categories": "ExpenseCategories",
+  "/expense/approval-authority": "ExpenseApprovalAuthority",
   "/payments/list": "ListPayment",
   "/payments/received/add": "AddPaymentReceived",
   "/payments/received/list": "ListPaymentReceived",
@@ -307,6 +310,7 @@ const LazyPages = {
   AddExpense: lazy(loaders.AddExpense),
   ListExpense: lazy(loaders.ListExpense),
   ExpenseCategories: lazy(loaders.ExpenseCategories),
+  ExpenseApprovalAuthority: lazy(loaders.ExpenseApprovalAuthority),
   ListPayment: lazy(loaders.ListPayment),
   AddPaymentReceived: lazy(loaders.AddPaymentReceived),
   ListPaymentReceived: lazy(loaders.ListPaymentReceived),

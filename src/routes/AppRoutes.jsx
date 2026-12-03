@@ -357,6 +357,11 @@ const privateRoutes = [
     roles: ["Admin"],
   },
   {
+    path: "expense/approval-authority",
+    component: LazyPages.ExpenseApprovalAuthority,
+    roles: ["Admin"],
+  },
+  {
     path: "payments/list",
     component: LazyPages.ListPayment,
     roles: ["Admin", "Employee"],

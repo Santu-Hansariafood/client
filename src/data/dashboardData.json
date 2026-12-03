@@ -407,6 +407,12 @@
           "link": "/expense/categories",
           "icon": "FaTags",
           "roles": ["Admin"]
+        },
+        {
+          "name": "Expense Approval Authority",
+          "link": "/expense/approval-authority",
+          "icon": "FaUserCheck",
+          "roles": ["Admin"]
         }
       ]
     }
