@@ -148,16 +148,6 @@ router.get("/approvers", authJwt, expenseManager, async (req, res) => {
   }
 });
 
-const getAssignedApprover = async (approverId) => {
-  if (!mongoose.isValidObjectId(approverId)) {
-    throw new Error("Select an Admin approver for every expense");
-  }
-  const approver = await User.findOne({ _id: approverId, role: "Admin" }).select("_id");
-  if (!approver) {
-    throw new Error("Selected approver is not an Admin or was not found");
-  }
-  return approver._id;
-};
 
 router.get("/analytics", authJwt, employeeOrAdmin, async (req, res) => {
   try {
@@ -482,7 +472,7 @@ router.post("/", authJwt, employeeOrAdmin, async (req, res) => {
           let assignedEmployeeId = userId;
           let assignedEmployeeModel = employeeModel;
 
-          if (canManageExpenses) {
+          if (userRole === "Admin") {
             if (!expense.employeeId) {
               throw new Error("Select an employee for every expense");
             }
@@ -498,9 +488,6 @@ router.post("/", authJwt, employeeOrAdmin, async (req, res) => {
           }
           return {
             ...expenseData,
-            ...(canManageExpenses
-              ? { assignedApprover: await getAssignedApprover(expense.assignedApproverId) }
-              : {}),
             employee: assignedEmployeeId,
             employeeModel: assignedEmployeeModel,
             createdBy: userId,
@@ -525,13 +512,6 @@ router.post("/", authJwt, employeeOrAdmin, async (req, res) => {
         category,
         amount,
         description,
-        ...(canManageExpenses
-          ? {
-              assignedApprover: await getAssignedApprover(
-                req.body.assignedApproverId,
-              ),
-            }
-          : {}),
         employee: userId,
         employeeModel,
         createdBy: userId,
@@ -547,13 +527,6 @@ router.post("/", authJwt, employeeOrAdmin, async (req, res) => {
         }
         return await ExpenseRequest.create({
           ...item,
-          ...(canManageExpenses
-            ? {
-                assignedApprover: await getAssignedApprover(
-                  item.assignedApproverId,
-                ),
-              }
-            : {}),
           employee: userId,
           employeeModel,
           createdBy: userId,
@@ -596,7 +569,7 @@ router.put("/:id", authJwt, employeeOrAdmin, async (req, res) => {
     }
 
     const expenseData = await prepareExpenseData(expense);
-    if (canManageExpenses) {
+    if (req.user.role === "Admin") {
       if (!expense.employeeId) {
         return res.status(400).json({ message: "Select an employee" });
       }
@@ -611,19 +584,6 @@ router.put("/:id", authJwt, employeeOrAdmin, async (req, res) => {
       }
       request.employee = assignedEmployee._id;
       request.employeeModel = "Employee";
-      const selectedApprover = await getAssignedApprover(
-        expense.assignedApproverId,
-      );
-      if (
-        request.assignedApprover &&
-        String(request.assignedApprover) !== String(selectedApprover) &&
-        String(request.assignedApprover) !== String(req.user.sub)
-      ) {
-        return res.status(403).json({
-          message: "Only the assigned Admin can reassign this expense",
-        });
-      }
-      request.assignedApprover = selectedApprover;
     }
 
     request.set(expenseData);
@@ -645,14 +605,6 @@ router.put("/:id/status", authJwt, adminOnly, async (req, res) => {
     const request = await ExpenseRequest.findById(req.params.id);
 
     if (request) {
-      if (
-        request.assignedApprover &&
-        String(request.assignedApprover) !== String(req.user.sub)
-      ) {
-        return res.status(403).json({
-          message: "Only the assigned Admin can approve or reject this expense",
-        });
-      }
       request.status = status;
       if (status === "approved") {
         request.approvedBy = req.user.sub;

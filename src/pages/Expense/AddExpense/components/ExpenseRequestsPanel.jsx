@@ -103,25 +103,13 @@ const ExpenseRequestsPanel = ({
           {request.rejectionReason}
         </span>
       )}
-      {canManageExpenses && (
-        <span className="text-[10px] text-lux-muted">
-          Approving Admin: {request.assignedApprover?.name || "Any Admin"}
-        </span>
-      )}
     </div>
   );
 
   const renderActions = (request, mobile = false) => {
-    const assignedApproverId =
-      typeof request.assignedApprover === "object"
-        ? request.assignedApprover?._id
-        : request.assignedApprover;
     const canEdit =
-      (canManageExpenses || request.status === "pending") &&
-      (!assignedApproverId || assignedApproverId === currentUserId);
-    const canApprove =
-      isAdmin &&
-      (!assignedApproverId || assignedApproverId === currentUserId);
+      (canManageExpenses || request.status === "pending");
+    const canApprove = isAdmin;
     const buttonClass = `inline-flex min-h-11 ${
       mobile ? "flex-none" : "min-w-0 flex-1 md:flex-none"
     } items-center justify-center gap-1.5 rounded-xl bg-slate-50 px-2 py-2 text-xs font-semibold transition-colors hover:bg-slate-100 sm:gap-2 sm:text-sm md:p-2`;
@@ -443,12 +431,6 @@ const ExpenseRequestsPanel = ({
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Rejection Reason</p>
                         <p className="break-words text-rose-600">{request.rejectionReason}</p>
-                      </div>
-                    )}
-                    {canManageExpenses && (
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Approving Admin</p>
-                        <p className="text-lux-ink">{request.assignedApprover?.name || "Any Admin"}</p>
                       </div>
                     )}
                   </div>

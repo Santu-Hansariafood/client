@@ -5,7 +5,6 @@ import api from "../../../../utils/apiClient/apiClient";
 const useExpenseData = ({ canManageExpenses, page, limit, filters }) => {
   const [categories, setCategories] = useState([]);
   const [employees, setEmployees] = useState([]);
-  const [approvers, setApprovers] = useState([]);
   const [requests, setRequests] = useState([]);
   const [sellers, setSellers] = useState([]);
   const [total, setTotal] = useState(0);
@@ -33,18 +32,6 @@ const useExpenseData = ({ canManageExpenses, page, limit, filters }) => {
       setEmployees(response.data || []);
     } catch {
       toast.error("Failed to fetch employees");
-    }
-  }, []);
-
-  const fetchApprovers = useCallback(async () => {
-    try {
-      const response = await api.get("/expense-requests/approvers");
-      if (!Array.isArray(response.data)) {
-        throw new Error("Approver response is not a list");
-      }
-      setApprovers(response.data);
-    } catch {
-      toast.error("Failed to fetch Admin approvers");
     }
   }, []);
 
@@ -104,9 +91,8 @@ const useExpenseData = ({ canManageExpenses, page, limit, filters }) => {
   useEffect(() => {
     if (canManageExpenses) {
       fetchEmployees();
-      fetchApprovers();
     }
-  }, [canManageExpenses, fetchApprovers, fetchEmployees]);
+  }, [canManageExpenses, fetchEmployees]);
 
   useEffect(() => {
     fetchRequests();
@@ -114,7 +100,6 @@ const useExpenseData = ({ canManageExpenses, page, limit, filters }) => {
 
   return {
     categories,
-    approvers,
     employees,
     fetchCategories,
     fetchRequests,

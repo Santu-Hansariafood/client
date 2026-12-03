@@ -28,7 +28,6 @@ const createEmptyExpense = () => ({
   newWeight: "",
   challanWeight: "",
   employeeId: "",
-  assignedApproverId: "",
   createdByName: "",
   items: [{ category: "", description: "", quantity: "1", amount: "" }],
 });
@@ -62,7 +61,6 @@ const AddExpense = () => {
 
   const {
     categories,
-    approvers,
     employees,
     fetchCategories,
     fetchRequests,
@@ -149,8 +147,7 @@ const AddExpense = () => {
         expense.seller &&
         expense.sellerCompany &&
         expense.receivedFrom &&
-        (!canManageExpenses || expense.employeeId) &&
-        (!canManageExpenses || expense.assignedApproverId) &&
+        (!isAdmin || expense.employeeId) &&
         expense.items.length > 0 &&
         expense.items.every(
           (item) =>
@@ -163,8 +160,8 @@ const AddExpense = () => {
     );
     if (!isValid) {
       toast.error(
-        canManageExpenses
-          ? "Select an employee and approving Admin, then complete all expense fields"
+        isAdmin
+          ? "Select an employee, then complete all expense fields"
           : "Complete seller details and all expense item fields",
       );
       return;
@@ -245,11 +242,6 @@ const AddExpense = () => {
         employeeId:
           request.employee?._id ||
           (typeof request.employee === "string" ? request.employee : ""),
-        assignedApproverId:
-          request.assignedApprover?._id ||
-          (typeof request.assignedApprover === "string"
-            ? request.assignedApprover
-            : ""),
         items,
       },
     ]);
@@ -277,12 +269,11 @@ const AddExpense = () => {
           />
         )}
         <ExpenseEntryForm
-          isAdmin={canManageExpenses}
+          isAdmin={isAdmin}
           user={user}
           categories={categories}
           sellers={sellers}
           employees={employees}
-          approvers={approvers}
           requests={requests}
           expenseItems={expenseItems}
           isSubmittingRequest={isSubmittingRequest}
