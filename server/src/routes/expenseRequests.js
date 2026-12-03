@@ -358,7 +358,9 @@ router.get("/", authJwt, employeeOrAdmin, async (req, res) => {
       status,
     } = req.query;
     let query = {};
-    if (req.user.role !== "Admin") {
+    const canViewAllExpenses =
+      req.user.role === "Admin" || hasExpenseApprovalAuthority(req);
+    if (!canViewAllExpenses) {
       query.employee = new mongoose.Types.ObjectId(req.user.sub);
     } else if (employeeId) {
       if (!mongoose.isValidObjectId(employeeId)) {

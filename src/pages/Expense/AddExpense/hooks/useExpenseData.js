@@ -65,8 +65,10 @@ const useExpenseData = ({ canManageExpenses, page, limit, filters }) => {
       setTotal(response.data.total);
       setTrackedAmount(response.data.totalAmount || 0);
       setFinancialYears(response.data.financialYears || []);
-    } catch {
-      toast.error("Failed to fetch expense requests");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to fetch expense requests",
+      );
     }
   }, [filters, limit, page]);
 
