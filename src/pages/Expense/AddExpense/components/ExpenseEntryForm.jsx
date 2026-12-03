@@ -1,11 +1,102 @@
-import { FaPaperPlane, FaPlus, FaTimes } from "react-icons/fa";
-import Buttons from "../../../../common/Buttons/Buttons";
-import DataDropdown from "../../../../common/DataDropdown/DataDropdown";
-import DataInput from "../../../../common/DataInput/DataInput";
+import { useId } from "react";
+import { FaPaperPlane, FaPlus, FaSpinner, FaTimes } from "react-icons/fa";
 import {
   calculateLineTotal,
   calculateTotalAmount,
 } from "../utils/expenseCalculations";
+
+const controlClassName =
+  "block min-h-12 w-full rounded-xl border border-[#e6dcc4] bg-white px-3.5 py-3 text-sm font-medium text-lux-ink outline-none transition duration-200 placeholder:text-lux-muted/80 hover:border-[#dccfa8] focus:border-lux-gold focus:ring-4 focus:ring-lux-gold/15 disabled:cursor-not-allowed disabled:bg-lux-ivory disabled:opacity-60 read-only:bg-lux-ivory/70 read-only:text-lux-muted";
+
+const sortOptions = (options) =>
+  options.sort((left, right) =>
+    String(left.label || "").localeCompare(String(right.label || "")),
+  );
+
+const ExpenseField = ({
+  label,
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+  required = false,
+  disabled = false,
+  readOnly = false,
+  min,
+  max,
+  step,
+  maxLength,
+}) => {
+  const id = useId();
+
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <label
+        htmlFor={id}
+        className="block text-xs font-bold uppercase tracking-wider text-lux-muted"
+      >
+        {label}
+        {required && <span className="ml-1 text-rose-500">*</span>}
+      </label>
+      <input
+        id={id}
+        type={type}
+        value={value ?? ""}
+        onChange={onChange}
+        placeholder={placeholder}
+        required={required}
+        disabled={disabled}
+        readOnly={readOnly}
+        min={min}
+        max={max}
+        step={step}
+        maxLength={maxLength}
+        className={controlClassName}
+      />
+    </div>
+  );
+};
+
+const ExpenseSelect = ({
+  label,
+  value,
+  options,
+  onChange,
+  placeholder = "Select...",
+  required = false,
+  disabled = false,
+}) => {
+  const id = useId();
+
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <label
+        htmlFor={id}
+        className="block text-xs font-bold uppercase tracking-wider text-lux-muted"
+      >
+        {label}
+        {required && <span className="ml-1 text-rose-500">*</span>}
+      </label>
+      <select
+        id={id}
+        value={value || ""}
+        onChange={(event) => onChange(event.target.value)}
+        required={required}
+        disabled={disabled}
+        className={controlClassName}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+};
 
 const ExpenseEntryForm = ({
   isAdmin,
@@ -34,28 +125,36 @@ const ExpenseEntryForm = ({
   const safeApprovers = Array.isArray(approvers) ? approvers : [];
   const safeRequests = Array.isArray(requests) ? requests : [];
   const safeExpenseItems = Array.isArray(expenseItems) ? expenseItems : [];
-  const categoryOptions = safeCategories.map((category) => ({
-    value: category._id,
-    label: category.name,
-  }));
-  const sellerOptions = safeSellers.map((seller) => ({
-    value: seller._id,
-    label: seller.sellerName,
-  }));
-  const receivedFromOptions = [
+  const categoryOptions = sortOptions(
+    safeCategories.map((category) => ({
+      value: category._id,
+      label: category.name,
+    })),
+  );
+  const sellerOptions = sortOptions(
+    safeSellers.map((seller) => ({
+      value: seller._id,
+      label: seller.sellerName,
+    })),
+  );
+  const receivedFromOptions = sortOptions([
     { value: "Seller", label: "Seller" },
     { value: "Office", label: "Office" },
-  ];
-  const assignableEmployeeOptions = safeEmployees
-    .filter((employee) => employee.status === "Active")
-    .map((employee) => ({
-      value: employee._id,
-      label: `${employee.name}${employee.employeeId ? ` (${employee.employeeId})` : ""}`,
-    }));
-  const approverOptions = safeApprovers.map((approver) => ({
-    value: approver._id,
-    label: `${approver.name}${approver.email ? ` (${approver.email})` : ""}`,
-  }));
+  ]);
+  const assignableEmployeeOptions = sortOptions(
+    safeEmployees
+      .filter((employee) => employee.status === "Active")
+      .map((employee) => ({
+        value: employee._id,
+        label: `${employee.name}${employee.employeeId ? ` (${employee.employeeId})` : ""}`,
+      })),
+  );
+  const approverOptions = sortOptions(
+    safeApprovers.map((approver) => ({
+      value: approver._id,
+      label: `${approver.name}${approver.email ? ` (${approver.email})` : ""}`,
+    })),
+  );
   const allExpensesTotal = calculateTotalAmount(
     safeExpenseItems.flatMap((expense) =>
       Array.isArray(expense.items) ? expense.items : [],
@@ -63,18 +162,18 @@ const ExpenseEntryForm = ({
   );
 
   return (
-    <section className="space-y-6 rounded-2xl border border-[#ece4d2] bg-lux-ivory p-4 sm:p-6">
+    <section className="space-y-5 rounded-2xl border border-[#ece4d2] bg-lux-ivory p-3.5 sm:space-y-6 sm:p-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-lux-ink">
+        <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-lux-ink sm:text-xl">
           <FaPaperPlane className="text-sm text-lux-emerald" />{" "}
-          {editingExpenseId ? "Edit Expense Voucher" : "Create Expenses"}
+          {editingExpenseId ? "Edit Expense Voucher" : "Create Expense"}
         </h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
           {editingExpenseId ? (
             <button
               type="button"
               onClick={onCancelEdit}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e4dbc6] bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-lux-muted"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e4dbc6] bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-lux-muted transition duration-200 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-500/15"
             >
               Cancel Edit
             </button>
@@ -82,7 +181,7 @@ const ExpenseEntryForm = ({
             <button
               type="button"
               onClick={onAddExpense}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e4dbc6] bg-lux-cream px-4 py-2 text-xs font-bold uppercase tracking-widest text-lux-emerald shadow-sm transition hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e4dbc6] bg-lux-cream px-4 py-2 text-xs font-bold uppercase tracking-widest text-lux-emerald shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-lux-gold/15"
             >
               <FaPlus size={12} /> Add Another Expense
             </button>
@@ -93,7 +192,7 @@ const ExpenseEntryForm = ({
       <form
         ref={expenseFormRef}
         onSubmit={onSubmit}
-        className="space-y-6"
+        className="space-y-4 sm:space-y-6"
       >
         {safeExpenseItems.map((expense, index) => {
           const expenseLineItems = Array.isArray(expense.items)
@@ -102,21 +201,24 @@ const ExpenseEntryForm = ({
           const selectedSeller = safeSellers.find(
             (seller) => seller._id === expense.seller,
           );
-          const companyOptions = (selectedSeller?.companies || []).map(
-            (company) => ({ value: company, label: company }),
+          const companyOptions = sortOptions(
+            (selectedSeller?.companies || []).map((company) => ({
+              value: company,
+              label: company,
+            })),
           );
           const expenseTotal = calculateTotalAmount(expenseLineItems);
 
           return (
             <section
               key={index}
-              className="relative space-y-4 rounded-2xl border border-[#ece4d2] bg-lux-cream p-4 sm:p-5"
+              className="animate-fade-in relative space-y-4 rounded-2xl border border-[#ece4d2] bg-lux-cream p-3.5 transition-shadow duration-300 hover:shadow-md sm:space-y-5 sm:p-5"
             >
               {safeExpenseItems.length > 1 && (
                 <button
                   type="button"
                   onClick={() => onRemoveExpense(index)}
-                  className="absolute right-3 top-3 rounded-full border border-rose-100 bg-rose-50 p-1.5 text-rose-500 shadow-sm transition-colors hover:bg-rose-100"
+                  className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-rose-100 bg-rose-50 text-rose-500 shadow-sm transition duration-200 hover:rotate-90 hover:bg-rose-100 focus:outline-none focus:ring-4 focus:ring-rose-500/15"
                   aria-label={`Remove expense ${index + 1}`}
                 >
                   <FaTimes size={10} />
@@ -125,53 +227,47 @@ const ExpenseEntryForm = ({
               <h3 className="font-serif font-semibold text-lux-ink">
                 Expense {index + 1}
               </h3>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <DataDropdown
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <ExpenseSelect
                   label="Seller Name"
                   options={sellerOptions}
-                  selectedOptions={sellerOptions.find(
-                    (option) => option.value === expense.seller,
-                  )}
-                  onChange={(option) => {
-                    onExpenseChange(index, "seller", option?.value || "");
+                  value={expense.seller}
+                  onChange={(value) => {
+                    onExpenseChange(index, "seller", value);
                     onExpenseChange(index, "sellerCompany", "");
                   }}
                   required
                   placeholder="Select seller..."
                 />
-                <DataDropdown
+                <ExpenseSelect
                   label="Seller Company"
                   options={companyOptions}
-                  selectedOptions={companyOptions.find(
-                    (option) => option.value === expense.sellerCompany,
-                  )}
-                  onChange={(option) =>
+                  value={expense.sellerCompany}
+                  onChange={(value) =>
                     onExpenseChange(
                       index,
                       "sellerCompany",
-                      option?.value || "",
+                      value,
                     )
                   }
                   required
                   disabled={!expense.seller}
                   placeholder="Select company..."
                 />
-                <DataDropdown
+                <ExpenseSelect
                   label="Received From"
                   options={receivedFromOptions}
-                  selectedOptions={receivedFromOptions.find(
-                    (option) => option.value === expense.receivedFrom,
-                  )}
-                  onChange={(option) =>
+                  value={expense.receivedFrom}
+                  onChange={(value) =>
                     onExpenseChange(
                       index,
                       "receivedFrom",
-                      option?.value || "",
+                      value,
                     )
                   }
                   required
                 />
-                <DataInput
+                <ExpenseField
                   label="Added By"
                   value={
                     editingExpenseId
@@ -181,17 +277,15 @@ const ExpenseEntryForm = ({
                   readOnly
                 />
                 {isAdmin && (
-                  <DataDropdown
+                  <ExpenseSelect
                     label="Assign to Employee"
                     options={assignableEmployeeOptions}
-                    selectedOptions={assignableEmployeeOptions.find(
-                      (option) => option.value === expense.employeeId,
-                    )}
-                    onChange={(option) =>
+                    value={expense.employeeId}
+                    onChange={(value) =>
                       onExpenseChange(
                         index,
                         "employeeId",
-                        option?.value || "",
+                        value,
                       )
                     }
                     required
@@ -199,24 +293,22 @@ const ExpenseEntryForm = ({
                   />
                 )}
                 {isAdmin && (
-                  <DataDropdown
+                  <ExpenseSelect
                     label="Approving Admin"
                     options={approverOptions}
-                    selectedOptions={approverOptions.find(
-                      (option) => option.value === expense.assignedApproverId,
-                    )}
-                    onChange={(option) =>
+                    value={expense.assignedApproverId}
+                    onChange={(value) =>
                       onExpenseChange(
                         index,
                         "assignedApproverId",
-                        option?.value || "",
+                        value,
                       )
                     }
                     required
                     placeholder="Select approving Admin..."
                   />
                 )}
-                <DataInput
+                <ExpenseField
                   label="Voucher No."
                   value={
                     editingExpenseId
@@ -227,7 +319,7 @@ const ExpenseEntryForm = ({
                   }
                   readOnly
                 />
-                <DataInput
+                <ExpenseField
                   label="Expense Description"
                   value={expense.description}
                   onChange={(event) =>
@@ -241,7 +333,7 @@ const ExpenseEntryForm = ({
                 <h4 className="font-serif text-sm font-semibold text-lux-ink">
                   Additional Details <span className="font-normal text-lux-muted">(Optional)</span>
                 </h4>
-                <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   {[
                     ["rejectedLorryNo", "Reject Lorry No"],
                     ["loading", "Loading"],
@@ -252,7 +344,7 @@ const ExpenseEntryForm = ({
                     ["newWeight", "New Weight"],
                     ["challanWeight", "Challan Weight"],
                   ].map(([field, label]) => (
-                    <DataInput
+                    <ExpenseField
                       key={field}
                       label={label}
                       value={expense[field] || ""}
@@ -267,14 +359,14 @@ const ExpenseEntryForm = ({
               </div>
 
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <h4 className="font-serif text-sm font-semibold text-lux-ink">
                     Expense Items
                   </h4>
                   <button
                     type="button"
                     onClick={() => onAddLineItem(index)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#e4dbc6] bg-white px-3 py-2 text-xs font-bold uppercase tracking-widest text-lux-emerald"
+                    className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#e4dbc6] bg-white px-3 py-2 text-xs font-bold uppercase tracking-widest text-lux-emerald transition duration-200 hover:border-lux-emerald/30 hover:bg-lux-emerald/5 focus:outline-none focus:ring-4 focus:ring-lux-gold/15 sm:w-auto"
                   >
                     <FaPlus size={10} /> Add Item
                   </button>
@@ -282,97 +374,96 @@ const ExpenseEntryForm = ({
                 {expenseLineItems.map((item, itemIndex) => (
                   <div
                     key={itemIndex}
-                    className="relative grid grid-cols-1 items-end gap-3 rounded-xl border border-[#ece4d2] bg-white p-3 sm:grid-cols-2 lg:grid-cols-5"
+                    className="space-y-3 rounded-xl border border-[#ece4d2] bg-white p-3 transition-shadow duration-200 hover:shadow-sm sm:p-4"
                   >
-                    {expenseLineItems.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => onRemoveLineItem(index, itemIndex)}
-                        className="absolute right-2 top-2 text-rose-500"
-                        aria-label={`Remove item ${itemIndex + 1}`}
-                      >
-                        <FaTimes size={12} />
-                      </button>
-                    )}
-                    <DataDropdown
-                      label="Expense Category"
-                      options={categoryOptions}
-                      selectedOptions={categoryOptions.find(
-                        (option) => option.value === item.category,
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-xs font-bold uppercase tracking-wider text-lux-muted">
+                        Item {itemIndex + 1}
+                      </p>
+                      {expenseLineItems.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveLineItem(index, itemIndex)}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-rose-600 transition duration-200 hover:bg-rose-50 focus:outline-none focus:ring-4 focus:ring-rose-500/15"
+                          aria-label={`Remove item ${itemIndex + 1}`}
+                        >
+                          <FaTimes size={12} />
+                          Remove
+                        </button>
                       )}
-                      onChange={(option) =>
-                        onLineItemChange(
-                          index,
-                          itemIndex,
-                          "category",
-                          option?.value || "",
-                        )
-                      }
-                      required
-                    />
-                    <DataInput
-                      label="Quantity"
-                      inputType="number"
-                      min="0.01"
-                      step="any"
-                      value={item.quantity ?? "1"}
-                      onChange={(event) =>
-                        onLineItemChange(
-                          index,
-                          itemIndex,
-                          "quantity",
-                          event.target.value,
-                        )
-                      }
-                      required
-                    />
-                    <DataInput
-                      label="Amount per Unit (Rs.)"
-                      inputType="number"
-                      min="0.01"
-                      step="0.01"
-                      value={item.amount}
-                      onChange={(event) =>
-                        onLineItemChange(
-                          index,
-                          itemIndex,
-                          "amount",
-                          event.target.value,
-                        )
-                      }
-                      required
-                    />
-                    <div className="lg:col-span-2">
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <DataInput
-                          label="Item Description"
-                          value={item.description}
-                          onChange={(event) =>
-                            onLineItemChange(
-                              index,
-                              itemIndex,
-                              "description",
-                              event.target.value,
-                            )
-                          }
-                          placeholder="Optional item details..."
-                        />
-                        <DataInput
-                          label="Line Total (Rs.)"
-                          inputType="number"
-                          value={calculateLineTotal(item)}
-                          readOnly
-                        />
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                      <ExpenseSelect
+                        label="Expense Category"
+                        options={categoryOptions}
+                        value={item.category}
+                        onChange={(value) =>
+                          onLineItemChange(index, itemIndex, "category", value)
+                        }
+                        required
+                      />
+                      <ExpenseField
+                        label="Quantity"
+                        type="number"
+                        min="0.01"
+                        step="any"
+                        value={item.quantity ?? "1"}
+                        onChange={(event) =>
+                          onLineItemChange(
+                            index,
+                            itemIndex,
+                            "quantity",
+                            event.target.value,
+                          )
+                        }
+                        required
+                      />
+                      <ExpenseField
+                        label="Amount per Unit (Rs.)"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={item.amount}
+                        onChange={(event) =>
+                          onLineItemChange(
+                            index,
+                            itemIndex,
+                            "amount",
+                            event.target.value,
+                          )
+                        }
+                        required
+                      />
+                      <div className="xl:col-span-2">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <ExpenseField
+                            label="Item Description"
+                            value={item.description}
+                            onChange={(event) =>
+                              onLineItemChange(
+                                index,
+                                itemIndex,
+                                "description",
+                                event.target.value,
+                              )
+                            }
+                            placeholder="Optional item details..."
+                          />
+                          <ExpenseField
+                            label="Line Total (Rs.)"
+                            value={calculateLineTotal(item)}
+                            readOnly
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
               <div className="flex justify-end">
-                <div className="w-full sm:w-64">
-                  <DataInput
+                <div className="w-full sm:max-w-xs">
+                  <ExpenseField
                     label="Total Amount (Rs.)"
-                    inputType="number"
                     value={expenseTotal.toFixed(2)}
                     readOnly
                   />
@@ -382,29 +473,34 @@ const ExpenseEntryForm = ({
           );
         })}
 
-        <div className="flex flex-col items-end gap-3 pt-2">
-          <div className="w-full sm:w-64">
-            <DataInput
+        <div className="flex flex-col gap-3 border-t border-[#ece4d2] pt-4 sm:items-end">
+          <div className="w-full sm:max-w-xs">
+            <ExpenseField
               label="Overall Total Amount (Rs.)"
-              inputType="number"
               value={allExpensesTotal.toFixed(2)}
               readOnly
             />
           </div>
-          <Buttons
+          <button
             type="submit"
-            label={
-              isSubmittingRequest
+            disabled={isSubmittingRequest}
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-lux-emerald to-lux-deep px-5 py-3 text-sm font-bold text-lux-cream shadow-[0_10px_24px_-10px_rgba(6,95,70,0.5)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-lux-gold/25 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-52"
+          >
+            {isSubmittingRequest ? (
+              <FaSpinner className="animate-spin" />
+            ) : (
+              <FaPaperPlane />
+            )}
+            <span>
+              {isSubmittingRequest
                 ? editingExpenseId
                   ? "Saving..."
                   : "Submitting..."
                 : editingExpenseId
                   ? "Save Changes"
-                  : "Send for Approval"
-            }
-            variant="primary"
-            disabled={isSubmittingRequest}
-          />
+                  : "Send for Approval"}
+            </span>
+          </button>
         </div>
       </form>
     </section>

@@ -128,6 +128,10 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
           {dashboardData.sections
             .map((section) => {
               const filteredActions = section.actions.filter((action) => {
+                if (action.roles && !action.roles.includes(userRole)) {
+                  return false;
+                }
+
                 if (action.link === "/dashboard" || action.link === "/employee/dashboard") {
                   return true;
                 }
@@ -140,8 +144,7 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
                   });
                 }
 
-                if (!action.roles) return true;
-                return action.roles.includes(userRole);
+                return true;
               });
               return { ...section, actions: filteredActions };
             })

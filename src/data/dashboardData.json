@@ -391,13 +391,13 @@
       "icon": "FaMoneyBillWave",
       "actions": [
         {
-          "name": "Add Expense",
+          "name": "Create Expense",
           "link": "/expense/add",
           "icon": "FaPlus",
-          "roles": ["Admin", "Employee"]
+          "roles": ["Admin"]
         },
         {
-          "name": "List Expense",
+          "name": "Expense List",
           "link": "/expense/list",
           "icon": "FaList",
           "roles": ["Admin", "Employee"]

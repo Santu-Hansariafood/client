@@ -151,16 +151,18 @@ const ExpenseRequestsPanel = ({
           <FaDownload size={14} />
           <span>PDF</span>
         </button>
-        <button
-          type="button"
-          onClick={() => onShareVoucher(request)}
-          className={`${buttonClass} bg-emerald-50 text-emerald-700 hover:bg-emerald-100`}
-          title="Share voucher PDF on WhatsApp"
-          aria-label="Share voucher PDF on WhatsApp"
-        >
-          <FaWhatsapp size={15} />
-          <span>Share</span>
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => onShareVoucher(request)}
+            className={`${buttonClass} bg-emerald-50 text-emerald-700 hover:bg-emerald-100`}
+            title="Share voucher PDF on WhatsApp"
+            aria-label="Share voucher PDF on WhatsApp"
+          >
+            <FaWhatsapp size={15} />
+            <span>Share</span>
+          </button>
+        )}
         {canApprove && request.status === "pending" && (
           <>
             <button
