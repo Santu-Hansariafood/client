@@ -1,6 +1,13 @@
 import PropTypes from "prop-types";
 
 const OrderDetails = ({ item, qualityParameters = [], commodities = [] }) => {
+  const formatDate = (value) => {
+    if (value === undefined || value === null || value === "") return "N/A";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? "N/A"
+      : date.toLocaleDateString("en-GB");
+  };
   const parameterNames = new Map(
     qualityParameters.map((parameter) => [
       String(parameter._id),
@@ -76,13 +83,13 @@ const OrderDetails = ({ item, qualityParameters = [], commodities = [] }) => {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
       <div className="space-y-2 text-lux-ink">
         <p>
-          <strong className="font-serif font-semibold text-lux-ink">Buyer:</strong> {item.buyer}
-        </p>
-        <p>
           <strong className="font-serif font-semibold text-lux-ink">Buyer Company:</strong> {item.buyerCompany}
         </p>
         <p>
           <strong className="font-serif font-semibold text-lux-ink">Consignee:</strong> {item.consignee}
+        </p>
+        <p>
+          <strong className="font-serif font-semibold text-lux-ink">Buyer P.O. Number:</strong> {item.poNumber || "N/A"}
         </p>
         <p>
           <strong className="font-serif font-semibold text-lux-ink">Commodity:</strong> {item.commodity}
@@ -106,35 +113,28 @@ const OrderDetails = ({ item, qualityParameters = [], commodities = [] }) => {
           <strong className="font-serif font-semibold text-lux-ink">Quantity:</strong> {item.quantity} Tons
         </p>
         <p>
-          <strong className="font-serif font-semibold text-lux-ink">Pending Quantity:</strong> {item.pendingQuantity} Tons
-        </p>
-        <p>
           <strong className="font-serif font-semibold text-lux-ink">Rate:</strong> ₹{item.rate}
         </p>
         <p>
           <strong className="font-serif font-semibold text-lux-ink">State:</strong> {item.state}
         </p>
-        <p>
-          <strong className="font-serif font-semibold text-lux-ink">Location:</strong> {item.location}
-        </p>
       </div>
       <div className="space-y-2 text-lux-ink">
         <p>
-          <strong className="font-serif font-semibold text-lux-ink">Broker:</strong> Hansaria Food Private Limited
+          <strong className="font-serif font-semibold text-lux-ink">Seller Billing Name:</strong>{" "}
+          {item.supplier?.sellerName || item.supplierCompany || "N/A"}
         </p>
         <p>
           <strong className="font-serif font-semibold text-lux-ink">Agent Name:</strong> {item.agentName}
         </p>
         <p>
-          <strong className="font-serif font-semibold text-lux-ink">PO Date:</strong> {new Date(item.poDate).toLocaleDateString()}
+          <strong className="font-serif font-semibold text-lux-ink">PO Date:</strong> {formatDate(item.poDate)}
         </p>
         <p>
-          <strong className="font-serif font-semibold text-lux-ink">Delivery Date:</strong>{" "}
-          {new Date(item.deliveryDate).toLocaleDateString()}
+          <strong className="font-serif font-semibold text-lux-ink">Delivery Date:</strong> {formatDate(item.deliveryDate)}
         </p>
         <p>
-          <strong className="font-serif font-semibold text-lux-ink">Loading Date:</strong>{" "}
-          {new Date(item.loadingDate).toLocaleDateString()}
+          <strong className="font-serif font-semibold text-lux-ink">Loading Date:</strong> {formatDate(item.loadingDate)}
         </p>
         <p>
           <strong className="font-serif font-semibold text-lux-ink">GST:</strong> {item.gst} %
@@ -143,7 +143,7 @@ const OrderDetails = ({ item, qualityParameters = [], commodities = [] }) => {
           <strong className="font-serif font-semibold text-lux-ink">CD:</strong> {item.cd} %
         </p>
         <p>
-          <strong className="font-serif font-semibold text-lux-ink">Weight:</strong> {item.weight} Tons
+          <strong className="font-serif font-semibold text-lux-ink">Weight (Delivery Tons):</strong> {item.weight || "N/A"}
         </p>
         <p>
           <strong className="font-serif font-semibold text-lux-ink">Payment Terms:</strong> {item.paymentTerms} Days
@@ -160,15 +160,12 @@ OrderDetails.propTypes = {
   qualityParameters: PropTypes.array,
   commodities: PropTypes.array,
   item: PropTypes.shape({
-    buyer: PropTypes.string.isRequired,
     buyerCompany: PropTypes.string.isRequired,
     consignee: PropTypes.string.isRequired,
     commodity: PropTypes.string.isRequired,
     quantity: PropTypes.number.isRequired,
-    pendingQuantity: PropTypes.number.isRequired,
     rate: PropTypes.number.isRequired,
     state: PropTypes.string.isRequired,
-    location: PropTypes.string.isRequired,
     agentName: PropTypes.string.isRequired,
     poDate: PropTypes.string.isRequired,
     deliveryDate: PropTypes.string.isRequired,
