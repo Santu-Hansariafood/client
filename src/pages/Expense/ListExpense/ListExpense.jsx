@@ -20,8 +20,14 @@ const ListExpense = () => {
   const canManageExpenses =
     isAdmin ||
     (user?.allowedPermissions || []).some((permission) =>
-      String(permission).replace(/^\/?/, "/") === "/expense/list" ||
       String(permission).replace(/^\/?/, "/") === "/expense/add"
+    );
+  const canAccessExpenseForm =
+    isAdmin ||
+    (user?.allowedPermissions || []).length === 0 ||
+    (user?.allowedPermissions || []).some(
+      (permission) =>
+        String(permission).replace(/^\/?/, "/") === "/expense/add",
     );
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState({
@@ -41,6 +47,7 @@ const ListExpense = () => {
     trackedAmount,
   } = useExpenseData({
     canManageExpenses: canManageExpenses || expenseApprovalAuthority,
+    loadExpenseEntryOptions: false,
     page,
     limit,
     filters,
@@ -65,6 +72,7 @@ const ListExpense = () => {
       <ExpenseRequestsPanel
         isAdmin={expenseApprovalAuthority}
         canManageExpenses={canManageExpenses}
+        canAccessExpenseForm={canAccessExpenseForm}
         employees={employees}
         financialYears={(Array.isArray(financialYears) ? financialYears : []).map((year) => ({
           value: String(year),

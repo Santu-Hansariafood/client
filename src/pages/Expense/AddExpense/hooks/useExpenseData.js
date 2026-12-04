@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import api from "../../../../utils/apiClient/apiClient";
 
-const useExpenseData = ({ canManageExpenses, page, limit, filters }) => {
+const useExpenseData = ({
+  canManageExpenses,
+  loadExpenseEntryOptions = true,
+  page,
+  limit,
+  filters,
+}) => {
   const [categories, setCategories] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [requests, setRequests] = useState([]);
@@ -86,9 +92,11 @@ const useExpenseData = ({ canManageExpenses, page, limit, filters }) => {
   );
 
   useEffect(() => {
-    fetchCategories();
-    fetchSellers();
-  }, [fetchCategories, fetchSellers]);
+    if (loadExpenseEntryOptions) {
+      fetchCategories();
+      fetchSellers();
+    }
+  }, [fetchCategories, fetchSellers, loadExpenseEntryOptions]);
 
   useEffect(() => {
     if (canManageExpenses) {

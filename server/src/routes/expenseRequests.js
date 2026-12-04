@@ -615,18 +615,28 @@ router.put("/:id/status", authJwt, employeeOrAdmin, async (req, res) => {
     const request = await ExpenseRequest.findById(req.params.id);
 
     if (request) {
+      if (request.status !== "pending") {
+        return res.status(409).json({
+          message: "Only pending expense requests can be approved or rejected",
+        });
+      }
+
       request.status = status;
       if (status === "approved") {
         request.approvedBy = req.user.sub;
         request.approvedByModel = req.user.role === "Admin" ? "User" : "Employee";
+        request.approvedAt = new Date();
         request.rejectedBy = undefined;
         request.rejectedByModel = undefined;
+        request.rejectedAt = undefined;
         request.rejectionReason = undefined;
       } else {
         request.rejectedBy = req.user.sub;
         request.rejectedByModel = req.user.role === "Admin" ? "User" : "Employee";
+        request.rejectedAt = new Date();
         request.approvedBy = undefined;
         request.approvedByModel = undefined;
+        request.approvedAt = undefined;
         request.rejectionReason = rejectionReason;
       }
       const updatedRequest = await request.save();
