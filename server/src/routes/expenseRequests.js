@@ -24,7 +24,7 @@ const getFinancialYearStart = (date) => {
     : indiaDate.getUTCFullYear() - 1;
 };
 
-const canViewAllExpenses = (req) =>
+const canUserViewAllExpenseRequests = (req) =>
   req.user?.role === "Admin" || hasExpenseApprovalAuthority(req);
 
 const getOptionalDetail = (value) => {
@@ -172,7 +172,7 @@ router.get("/analytics", authJwt, employeeOrAdmin, async (req, res) => {
         $lt: new Date(Date.UTC(year + 1, 0, 1) - INDIA_OFFSET_MS),
       },
     };
-    if (!canViewAllExpenses(req)) {
+    if (!canUserViewAllExpenseRequests(req)) {
       query.employee = new mongoose.Types.ObjectId(req.user.sub);
     } else if (req.query.employeeId) {
       if (!mongoose.isValidObjectId(req.query.employeeId)) {
@@ -359,7 +359,7 @@ router.get("/", authJwt, employeeOrAdmin, async (req, res) => {
       status,
     } = req.query;
     let query = {};
-    if (!canViewAllExpenses(req)) {
+    if (!canUserViewAllExpenseRequests(req)) {
       query.employee = new mongoose.Types.ObjectId(req.user.sub);
     } else if (employeeId) {
       if (!mongoose.isValidObjectId(employeeId)) {
@@ -429,7 +429,7 @@ router.get("/", authJwt, employeeOrAdmin, async (req, res) => {
         { $group: { _id: null, totalAmount: { $sum: "$amount" } } },
       ]),
       ExpenseRequest.findOne(
-        canViewAllExpenses(req) && !employeeId
+        canUserViewAllExpenseRequests(req) && !employeeId
           ? {}
           : { employee: query.employee },
       )
