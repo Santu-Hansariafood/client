@@ -124,9 +124,9 @@ const OrderDetails = ({ item, qualityParameters = [], commodities = [] }) => {
           <strong className="font-serif font-semibold text-lux-ink">Seller Billing Name:</strong>{" "}
           {item.supplier?.sellerName || item.supplierCompany || "N/A"}
         </p>
-        <p>
+        {/* <p>
           <strong className="font-serif font-semibold text-lux-ink">Agent Name:</strong> {item.agentName}
-        </p>
+        </p> */}
         <p>
           <strong className="font-serif font-semibold text-lux-ink">PO Date:</strong> {formatDate(item.poDate)}
         </p>
