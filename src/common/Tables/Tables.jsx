@@ -60,27 +60,16 @@ const Tables = React.memo(({ headers, rows, desktopOnly = false }) => {
   return (
     <div className="w-full">
       {!desktopOnly && (
-        <div className="md:hidden space-y-2">
+        <div className="md:hidden w-full" data-mobile-table>
           {rows.length > 0 ? (
-            rows.map((row, rowIndex) => {
-              const staggerDelay = `stagger-${Math.min((rowIndex % 8) + 1, 8)}`;
-              return (
-                <div
-                  key={rowIndex}
-                  className={`
-                  relative animate-card-stagger ${staggerDelay}
-                  rounded-2xl overflow-hidden
-                  bg-lux-cream shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] border border-[#e9e2d3]
-                  transition-all duration-300 cubic-bezier(0.2, 0.8, 0.2, 1)
-                  active:scale-[0.99] hover:shadow-lg hover:shadow-lux-emerald/10
-                `}
-                >
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-lux-emerald via-lux-gold to-lux-emerald opacity-70 animate-gradient-border" />
-                  <div className="divide-y divide-[#ece4d2]">
+            <div className="w-full overflow-hidden rounded-2xl border border-[#e9e2d3] bg-lux-cream shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]">
+              <div className="divide-y divide-[#ece4d2]">
+                {rows.map((row, rowIndex) => (
+                  <div key={rowIndex} className="divide-y divide-[#ece4d2]/60">
                     {row.map((cell, cellIndex) => (
                       <div
                         key={cellIndex}
-                        className="flex items-start justify-between gap-3 px-3 py-2 sm:px-4 sm:py-2.5 transition-colors duration-150 hover:bg-lux-ivory"
+                        className="flex items-start justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 transition-colors duration-150 hover:bg-lux-ivory"
                       >
                         <span className="text-[10px] sm:text-xs font-extrabold text-lux-emerald/80 uppercase tracking-[0.12em] shrink-0 mt-0.5 font-serif">
                           {headers[cellIndex]}
@@ -91,10 +80,9 @@ const Tables = React.memo(({ headers, rows, desktopOnly = false }) => {
                       </div>
                     ))}
                   </div>
-                  <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-lux-gold/40 to-transparent" />
-                </div>
-              );
-            })
+                ))}
+              </div>
+            </div>
           ) : (
             <div className="
             rounded-2xl border-2 border-dashed border-[#e6dcc4]

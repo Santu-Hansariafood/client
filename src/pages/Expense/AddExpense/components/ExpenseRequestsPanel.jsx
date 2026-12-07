@@ -456,7 +456,17 @@ const ExpenseRequestsPanel = ({
             return (
               <article
                 key={request._id}
-                className="overflow-hidden rounded-2xl border border-[#e9e2d3] bg-lux-cream shadow-sm"
+                role="button"
+                tabIndex={0}
+                aria-expanded={isExpanded}
+                onClick={toggleExpanded}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggleExpanded();
+                  }
+                }}
+                className="cursor-pointer overflow-hidden rounded-2xl border border-[#e9e2d3] bg-lux-cream shadow-sm transition-colors hover:border-[#dccfa8] focus:outline-none focus-visible:ring-2 focus-visible:ring-lux-gold/50"
               >
                 <div className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -472,14 +482,20 @@ const ExpenseRequestsPanel = ({
                         </p>
                       )}
                     </div>
-                    <span className="whitespace-nowrap text-sm font-bold text-lux-emerald">
-                      Rs. {Math.max(
-                        0,
-                        Number(request.amount || 0) -
-                          Number(request.receivedFromParty || 0) -
-                          Number(request.receivedFromDriver || 0),
-                      ).toFixed(2)}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="whitespace-nowrap text-sm font-bold text-lux-emerald">
+                        Rs. {Math.max(
+                          0,
+                          Number(request.amount || 0) -
+                            Number(request.receivedFromParty || 0) -
+                            Number(request.receivedFromDriver || 0),
+                        ).toFixed(2)}
+                      </span>
+                      <FaChevronDown
+                        size={12}
+                        className={`shrink-0 text-lux-muted transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                      />
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -502,24 +518,16 @@ const ExpenseRequestsPanel = ({
                     )}
                   </div>
 
-                  {renderActions(request, true)}
-
-                  <button
-                    type="button"
-                    onClick={toggleExpanded}
-                    aria-expanded={isExpanded}
-                    className="flex w-full items-center justify-between border-t border-[#ece4d2] pt-3 text-xs font-semibold text-lux-emerald"
+                  <div
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
                   >
-                    {isExpanded ? "Hide details" : "View details"}
-                    <FaChevronDown
-                      size={13}
-                      className={`transition-transform ${isExpanded ? "rotate-180" : ""}`}
-                    />
-                  </button>
+                    {renderActions(request, true)}
+                  </div>
                 </div>
 
                 {isExpanded && (
-                  <div className="space-y-3 border-t border-[#ece4d2] bg-white/50 p-4 text-sm">
+                  <div className="space-y-3 border-t border-[#ece4d2] bg-lux-ivory/60 p-4 text-sm">
                     {isAdmin && (
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Employee</p>
@@ -614,7 +622,7 @@ const ExpenseRequestsPanel = ({
             <div className="mt-3 space-y-3">
               {(selectedRequest.lineItems || []).length > 0
                 ? selectedRequest.lineItems.map((item, index) => (
-                    <div key={item._id || index} className="border-b border-[#f0eadc] pb-3 last:border-0 last:pb-0">
+                    <div key={item._id || index} className="border-b border-[#ece4d2] pb-3 last:border-0 last:pb-0">
                       <p className="font-medium text-lux-ink">{item.category?.name || "Expense"}</p>
                       <p className="text-sm text-lux-muted">
                         {Number(item.quantity ?? 1)} × Rs. {Number(item.amount || 0).toFixed(2)} = Rs. {calculateLineTotal(item)}
