@@ -969,15 +969,17 @@
 
 /* -----------------------------------------------------------------
    Mobile table frame
-   On phones the data table already renders as a single bordered card,
-   so any wrapping .lux-card drops its own frame. This stops the border
-   from stacking into multiple nested "layers". Desktop is untouched.
+   On phones the rows already render as individual bordered cards, so
+   any wrapping .lux-card drops its own frame (no stacked "layers")
+   and its padding is collapsed to hand that freed space to the table.
+   Desktop is untouched.
    ----------------------------------------------------------------- */
 @media (max-width: 767px) {
   .lux-card:has([data-mobile-table]) {
     border-color: transparent !important;
     background: transparent !important;
     box-shadow: none !important;
+    padding: 0.5rem !important;
   }
 
   .lux-card:has([data-mobile-table])::before {

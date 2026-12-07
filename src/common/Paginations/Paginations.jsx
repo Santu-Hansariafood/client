@@ -83,7 +83,57 @@ const Pagination = ({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 p-2.5 sm:p-3 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-lux-cream via-lux-cream to-[#f7f4ec] backdrop-blur border border-[#e9e2d3] shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]">
+      <div className="sm:hidden flex items-center justify-between gap-1.5 rounded-2xl border border-[#e9e2d3] bg-gradient-to-br from-lux-cream via-lux-cream to-[#f7f4ec] p-2 shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]">
+        <button
+          onClick={() => onPageChange(1)}
+          disabled={safeCurrentPage === 1}
+          className={`${navBtnBase} ${
+            safeCurrentPage === 1 ? btnDisabled : btnDefault
+          }`}
+          title="First page"
+        >
+          <FaAngleDoubleLeft className="text-sm" />
+        </button>
+
+        <button
+          onClick={() => onPageChange(safeCurrentPage - 1)}
+          disabled={safeCurrentPage === 1}
+          className={`${navBtnBase} ${
+            safeCurrentPage === 1 ? btnDisabled : btnDefault
+          }`}
+          title="Previous page"
+        >
+          <FaChevronLeft className="text-sm" />
+        </button>
+
+        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#e6dcc4] bg-[#f2eee2] px-3 py-1 font-serif text-xs font-bold text-lux-gold">
+          Page {safeCurrentPage} / {totalPages}
+        </span>
+
+        <button
+          onClick={() => onPageChange(safeCurrentPage + 1)}
+          disabled={safeCurrentPage === totalPages}
+          className={`${navBtnBase} ${
+            safeCurrentPage === totalPages ? btnDisabled : btnDefault
+          }`}
+          title="Next page"
+        >
+          <FaChevronRight className="text-sm" />
+        </button>
+
+        <button
+          onClick={() => onPageChange(totalPages)}
+          disabled={safeCurrentPage === totalPages}
+          className={`${navBtnBase} ${
+            safeCurrentPage === totalPages ? btnDisabled : btnDefault
+          }`}
+          title="Last page"
+        >
+          <FaAngleDoubleRight className="text-sm" />
+        </button>
+      </div>
+
+      <div className="hidden sm:flex flex-wrap items-center justify-center gap-2 p-3 rounded-3xl bg-gradient-to-br from-lux-cream via-lux-cream to-[#f7f4ec] backdrop-blur border border-[#e9e2d3] shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]">
         <button
           onClick={() => onPageChange(1)}
           disabled={safeCurrentPage === 1}

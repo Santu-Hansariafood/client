@@ -60,29 +60,76 @@ const Tables = React.memo(({ headers, rows, desktopOnly = false }) => {
   return (
     <div className="w-full">
       {!desktopOnly && (
-        <div className="md:hidden w-full" data-mobile-table>
+        <div className="md:hidden w-full space-y-2.5" data-mobile-table>
           {rows.length > 0 ? (
-            <div className="w-full overflow-hidden rounded-2xl border border-[#e9e2d3] bg-lux-cream shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]">
-              <div className="divide-y divide-[#ece4d2]">
-                {rows.map((row, rowIndex) => (
-                  <div key={rowIndex} className="divide-y divide-[#ece4d2]/60">
-                    {row.map((cell, cellIndex) => (
-                      <div
-                        key={cellIndex}
-                        className="flex items-start justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 transition-colors duration-150 hover:bg-lux-ivory"
-                      >
-                        <span className="text-[10px] sm:text-xs font-extrabold text-lux-emerald/80 uppercase tracking-[0.12em] shrink-0 mt-0.5 font-serif">
-                          {headers[cellIndex]}
-                        </span>
-                        <div className="text-xs sm:text-sm font-semibold text-lux-ink text-right break-words max-w-[62%] leading-relaxed">
-                          <ExpandableCell content={cell} />
-                        </div>
+            rows.map((row, rowIndex) => {
+              const indexHeader = String(headers[0] ?? "").trim();
+              const hasIndexColumn =
+                /^(sl\.?\s*no\.?|s\.?\s*no\.?|sr\.?\s*no\.?|serial\s*no\.?|sn\.?|no\.?|#|rank)$/i.test(
+                  indexHeader,
+                );
+              const actionsIndex = headers.findIndex((header) =>
+                /action/i.test(String(header ?? "")),
+              );
+              const isReserved = (cellIndex) =>
+                cellIndex === actionsIndex ||
+                (hasIndexColumn && cellIndex === 0);
+
+              let titleIndex = -1;
+              const fieldIndices = [];
+              for (let i = 0; i < row.length; i += 1) {
+                if (isReserved(i)) continue;
+                if (titleIndex === -1) {
+                  titleIndex = i;
+                } else {
+                  fieldIndices.push(i);
+                }
+              }
+
+              const badgeValue = hasIndexColumn ? row[0] : rowIndex + 1;
+
+              return (
+                <div
+                  key={rowIndex}
+                  className="overflow-hidden rounded-2xl border border-[#e9e2d3] bg-lux-cream shadow-[0_10px_26px_-22px_rgba(6,95,70,0.4)]"
+                >
+                  <div className="flex items-start gap-3 border-b border-[#ece4d2]/70 bg-gradient-to-r from-lux-ivory to-lux-cream px-3.5 py-3 sm:px-4">
+                    <span className="mt-0.5 inline-flex h-7 min-w-[1.75rem] shrink-0 items-center justify-center rounded-lg bg-lux-emerald/10 px-1.5 text-xs font-extrabold text-lux-emerald ring-1 ring-lux-emerald/15">
+                      {badgeValue}
+                    </span>
+                    {titleIndex >= 0 && (
+                      <div className="min-w-0 flex-1 text-sm font-bold leading-snug text-lux-ink break-words sm:text-base">
+                        {row[titleIndex]}
                       </div>
-                    ))}
+                    )}
                   </div>
-                ))}
-              </div>
-            </div>
+
+                  {fieldIndices.length > 0 && (
+                    <div className="divide-y divide-[#ece4d2]/50">
+                      {fieldIndices.map((cellIndex) => (
+                        <div
+                          key={cellIndex}
+                          className="flex items-start justify-between gap-3 px-3.5 py-2.5 sm:px-4"
+                        >
+                          <span className="mt-0.5 shrink-0 font-serif text-[10px] font-extrabold uppercase tracking-[0.12em] text-lux-emerald/80 sm:text-xs">
+                            {headers[cellIndex]}
+                          </span>
+                          <div className="max-w-[62%] break-words text-right text-xs font-semibold leading-relaxed text-lux-ink sm:text-sm">
+                            <ExpandableCell content={row[cellIndex]} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {actionsIndex >= 0 && (
+                    <div className="border-t border-[#ece4d2]/60 bg-lux-ivory/50 px-3.5 py-2.5 sm:px-4">
+                      {row[actionsIndex]}
+                    </div>
+                  )}
+                </div>
+              );
+            })
           ) : (
             <div className="
             rounded-2xl border-2 border-dashed border-[#e6dcc4]
