@@ -175,6 +175,16 @@ const ExpenseRequestsPanel = ({
     </div>
   );
 
+  const handleStatusChange = (request, status) => {
+    const action = status === "approved" ? "approve" : "reject";
+    const label = request.voucherNumber
+      ? `voucher ${request.voucherNumber}`
+      : "this expense request";
+    if (window.confirm(`Are you sure you want to ${action} ${label}?`)) {
+      onStatusUpdate(request._id, status);
+    }
+  };
+
   const renderActions = (request, mobile = false) => {
     const canEdit =
       canManageExpenses ||
@@ -186,7 +196,7 @@ const ExpenseRequestsPanel = ({
       "inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 transition-colors hover:bg-slate-100";
     return (
       <div className={mobile
-        ? "flex w-full flex-nowrap justify-start gap-2"
+        ? "flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-1"
         : "flex w-max flex-nowrap gap-2"}>
         {canEdit && (
           <button
@@ -230,7 +240,7 @@ const ExpenseRequestsPanel = ({
           <>
             <button
               type="button"
-              onClick={() => onStatusUpdate(request._id, "approved")}
+              onClick={() => handleStatusChange(request, "approved")}
               className={`${buttonClass} text-emerald-700`}
               title="Approve"
               aria-label="Approve expense"
@@ -239,7 +249,7 @@ const ExpenseRequestsPanel = ({
             </button>
             <button
               type="button"
-              onClick={() => onStatusUpdate(request._id, "rejected")}
+              onClick={() => handleStatusChange(request, "rejected")}
               className={`${buttonClass} bg-rose-50 text-rose-700 hover:bg-rose-100`}
               title="Reject"
               aria-label="Reject expense"
