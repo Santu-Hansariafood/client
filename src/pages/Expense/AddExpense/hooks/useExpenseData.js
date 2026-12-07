@@ -91,6 +91,26 @@ const useExpenseData = ({
     [fetchRequests],
   );
 
+  const handleRecoveryUpdate = useCallback(
+    async (id, recoveries) => {
+      try {
+        const response = await api.put(
+          `/expense-requests/${id}/recoveries`,
+          recoveries,
+        );
+        toast.success("Received amounts updated successfully");
+        await fetchRequests();
+        return response.data;
+      } catch (error) {
+        toast.error(
+          error.response?.data?.message || "Failed to update received amounts",
+        );
+        return null;
+      }
+    },
+    [fetchRequests],
+  );
+
   useEffect(() => {
     if (loadExpenseEntryOptions) {
       fetchCategories();
@@ -115,6 +135,7 @@ const useExpenseData = ({
     fetchRequests,
     financialYears,
     handleStatusUpdate,
+    handleRecoveryUpdate,
     requests,
     sellers,
     total,

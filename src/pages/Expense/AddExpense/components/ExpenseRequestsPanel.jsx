@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { FaCheck, FaChevronDown, FaDownload, FaEdit, FaFileExcel, FaFilePdf, FaTimes, FaWhatsapp } from "react-icons/fa";
+import { FaCheck, FaChevronDown, FaDownload, FaEdit, FaEye, FaFileExcel, FaFilePdf, FaSave, FaTimes, FaWhatsapp } from "react-icons/fa";
 import DataDropdown from "../../../../common/DataDropdown/DataDropdown";
 import DataInput from "../../../../common/DataInput/DataInput";
 import Paginations from "../../../../common/Paginations/Paginations";
+import PopupBox from "../../../../common/PopupBox/PopupBox";
 import Tables from "../../../../common/Tables/Tables";
 import { calculateLineTotal } from "../utils/expenseCalculations";
 
@@ -11,7 +12,6 @@ const ExpenseRequestsPanel = ({
   canManageExpenses,
   canAccessExpenseForm = false,
   expenseApprovalAuthority = false,
-  currentUserId,
   employees = [],
   financialYears = [],
   filters,
@@ -28,11 +28,19 @@ const ExpenseRequestsPanel = ({
   onDownloadVoucher,
   onShareVoucher,
   onStatusUpdate,
+  onRecoveryUpdate,
 }) => {
   const safeEmployees = Array.isArray(employees) ? employees : [];
   const safeFinancialYears = Array.isArray(financialYears) ? financialYears : [];
   const safeRequests = Array.isArray(requests) ? requests : [];
   const [expandedRequests, setExpandedRequests] = useState(() => new Set());
+  const [areFiltersExpanded, setAreFiltersExpanded] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState(null);
+  const [recoveryAmounts, setRecoveryAmounts] = useState({
+    party: "0",
+    driver: "0",
+  });
+  const [isSavingRecoveries, setIsSavingRecoveries] = useState(false);
   const employeeOptions = [
     { value: "", label: "All Employees" },
     ...safeEmployees.map((employee) => ({
@@ -59,6 +67,55 @@ const ExpenseRequestsPanel = ({
         },
         ]),
   ];
+
+  const openDetails = (request) => {
+    setSelectedRequest(request);
+    setRecoveryAmounts({
+      party: String(request.receivedFromParty ?? 0),
+      driver: String(request.receivedFromDriver ?? 0),
+    });
+  };
+
+  const totalAmount = Number(selectedRequest?.amount) || 0;
+  const partyRecoveryValue = Number(recoveryAmounts.party);
+  const driverRecoveryValue = Number(recoveryAmounts.driver);
+  const partyRecovery = Number.isFinite(partyRecoveryValue) ? partyRecoveryValue : 0;
+  const driverRecovery = Number.isFinite(driverRecoveryValue) ? driverRecoveryValue : 0;
+  const partyRecoveryCents = Math.round(partyRecovery * 100);
+  const driverRecoveryCents = Math.round(driverRecovery * 100);
+  const totalAmountCents = Math.round(totalAmount * 100);
+  const recoveryTotalCents = partyRecoveryCents + driverRecoveryCents;
+  const recoveryTotal = recoveryTotalCents / 100;
+  const finalAmount = Math.max(0, totalAmountCents - recoveryTotalCents) / 100;
+  const hasValidRecoveries =
+    Number.isFinite(partyRecoveryValue) &&
+    Number.isFinite(driverRecoveryValue) &&
+    Number.isSafeInteger(partyRecoveryCents) &&
+    Number.isSafeInteger(driverRecoveryCents) &&
+    partyRecoveryCents >= 0 &&
+    driverRecoveryCents >= 0 &&
+    recoveryTotalCents <= totalAmountCents;
+
+  const saveRecoveries = async (event) => {
+    event.preventDefault();
+    if (!selectedRequest || !hasValidRecoveries || !onRecoveryUpdate) return;
+    setIsSavingRecoveries(true);
+    try {
+      const updatedRequest = await onRecoveryUpdate(selectedRequest._id, {
+        receivedFromParty: partyRecoveryCents / 100,
+        receivedFromDriver: driverRecoveryCents / 100,
+      });
+      if (updatedRequest) {
+        setSelectedRequest((current) => ({
+          ...current,
+          receivedFromParty: updatedRequest.receivedFromParty,
+          receivedFromDriver: updatedRequest.receivedFromDriver,
+        }));
+      }
+    } finally {
+      setIsSavingRecoveries(false);
+    }
+  };
 
   const renderItems = (request) =>
     (Array.isArray(request.lineItems) ? request.lineItems : []).length > 0
@@ -144,6 +201,15 @@ const ExpenseRequestsPanel = ({
         )}
         <button
           type="button"
+          onClick={() => openDetails(request)}
+          className={`${buttonClass} text-lux-emerald`}
+          title="View expense details"
+          aria-label="View expense details"
+        >
+          <FaEye size={14} />
+        </button>
+        <button
+          type="button"
           onClick={() => onDownloadVoucher(request)}
           className={`${buttonClass} text-sky-700`}
           title="Download expense voucher PDF"
@@ -193,7 +259,7 @@ const ExpenseRequestsPanel = ({
     "Seller / Company",
     "Received From",
     "Items",
-    "Total Amount",
+    "Final Amount",
     "Description",
     "Status",
     "Approved By",
@@ -228,12 +294,22 @@ const ExpenseRequestsPanel = ({
     <div key={`items-${request._id}`} className="min-w-40 space-y-2">
       {renderItems(request)}
     </div>,
-    <span
-      key={`amount-${request._id}`}
-      className="whitespace-nowrap font-bold text-lux-emerald"
-    >
-      Rs. {Number(request.amount || 0).toFixed(2)}
-    </span>,
+    <div key={`amount-${request._id}`} className="whitespace-nowrap">
+      <div className="font-bold text-lux-emerald">
+        Rs. {Math.max(
+          0,
+          Number(request.amount || 0) -
+            Number(request.receivedFromParty || 0) -
+            Number(request.receivedFromDriver || 0),
+        ).toFixed(2)}
+      </div>
+      {(Number(request.receivedFromParty || 0) > 0 ||
+        Number(request.receivedFromDriver || 0) > 0) && (
+        <div className="text-xs text-lux-muted">
+          Total: Rs. {Number(request.amount || 0).toFixed(2)}
+        </div>
+      )}
+    </div>,
     request.description || "-",
     renderStatus(request),
     request.status === "approved"
@@ -256,6 +332,7 @@ const ExpenseRequestsPanel = ({
   ]);
 
   return (
+    <>
     <section className="space-y-6 rounded-2xl border border-[#ece4d2] bg-lux-ivory p-4 sm:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <h2 className="font-serif text-lg font-semibold text-lux-ink">
@@ -281,7 +358,23 @@ const ExpenseRequestsPanel = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#ece4d2] bg-lux-cream p-4 sm:p-5 md:grid-cols-2 lg:grid-cols-5">
+      <button
+        type="button"
+        onClick={() => setAreFiltersExpanded((expanded) => !expanded)}
+        aria-expanded={areFiltersExpanded}
+        aria-controls="expense-request-filters"
+        className="flex w-full items-center justify-between rounded-xl border border-[#ece4d2] bg-lux-cream px-4 py-3 text-sm font-semibold text-lux-ink md:hidden"
+      >
+        <span>{areFiltersExpanded ? "Hide filters" : "Show filters"}</span>
+        <FaChevronDown
+          size={13}
+          className={`transition-transform ${areFiltersExpanded ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div
+        id="expense-request-filters"
+        className={`${areFiltersExpanded ? "grid" : "hidden"} grid-cols-1 gap-4 rounded-2xl border border-[#ece4d2] bg-lux-cream p-4 sm:p-5 md:grid lg:grid-cols-5`}
+      >
         <DataDropdown
           label="Financial Year (April–March)"
           options={financialYearOptions}
@@ -380,7 +473,12 @@ const ExpenseRequestsPanel = ({
                       )}
                     </div>
                     <span className="whitespace-nowrap text-sm font-bold text-lux-emerald">
-                      Rs. {Number(request.amount || 0).toFixed(2)}
+                      Rs. {Math.max(
+                        0,
+                        Number(request.amount || 0) -
+                          Number(request.receivedFromParty || 0) -
+                          Number(request.receivedFromDriver || 0),
+                      ).toFixed(2)}
                     </span>
                   </div>
 
@@ -483,6 +581,159 @@ const ExpenseRequestsPanel = ({
         />
       </div>
     </section>
+    <PopupBox
+      isOpen={Boolean(selectedRequest)}
+      onClose={() => setSelectedRequest(null)}
+      title={`Expense Details${selectedRequest?.voucherNumber ? ` · Voucher ${selectedRequest.voucherNumber}` : ""}`}
+      width="w-[96vw] sm:w-[90vw] max-w-3xl"
+      height="h-auto max-h-[90vh]"
+    >
+      {selectedRequest && (
+        <form onSubmit={saveRecoveries} className="space-y-6 pb-2">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              ["Employee", selectedRequest.employee?.name || "N/A"],
+              ["Added By", selectedRequest.createdBy?.name || selectedRequest.employee?.name || "N/A"],
+              ["Seller / Company", [
+                selectedRequest.sellerName || selectedRequest.seller?.sellerName,
+                selectedRequest.sellerCompany,
+              ].filter(Boolean).join(" · ") || "-"],
+              ["Received From", selectedRequest.receivedFrom || "-"],
+              ["Date", new Date(selectedRequest.createdAt).toLocaleDateString()],
+              ["Status", selectedRequest.status || "-"],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-[#ece4d2] bg-white p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">{label}</p>
+                <p className="mt-1 break-words font-medium text-lux-ink">{value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-xl border border-[#ece4d2] bg-white p-4">
+            <h4 className="font-serif font-semibold text-lux-ink">Expense Items</h4>
+            <div className="mt-3 space-y-3">
+              {(selectedRequest.lineItems || []).length > 0
+                ? selectedRequest.lineItems.map((item, index) => (
+                    <div key={item._id || index} className="border-b border-[#f0eadc] pb-3 last:border-0 last:pb-0">
+                      <p className="font-medium text-lux-ink">{item.category?.name || "Expense"}</p>
+                      <p className="text-sm text-lux-muted">
+                        {Number(item.quantity ?? 1)} × Rs. {Number(item.amount || 0).toFixed(2)} = Rs. {calculateLineTotal(item)}
+                      </p>
+                      {item.description && (
+                        <p className="mt-1 break-words text-sm text-lux-ink">{item.description}</p>
+                      )}
+                    </div>
+                  ))
+                : <p className="text-sm text-lux-muted">No item details provided.</p>}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#ece4d2] bg-white p-4">
+            <h4 className="font-serif font-semibold text-lux-ink">Employee Description</h4>
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm text-lux-ink">
+              {selectedRequest.description || "No description provided."}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#ece4d2] bg-white p-4">
+            <h4 className="font-serif font-semibold text-lux-ink">Additional Details</h4>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {[
+                ["Reject Lorry No", "rejectedLorryNo"],
+                ["Loading", "loading"],
+                ["Unloading", "unloading"],
+                ["Balance", "balance"],
+                ["Net Weight", "netWeight"],
+                ["New Lorry No", "newLorryNo"],
+                ["New Weight", "newWeight"],
+                ["Challan Weight", "challanWeight"],
+              ].map(([label, field]) => (
+                <div key={field}>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">{label}</p>
+                  <p className="break-words text-sm text-lux-ink">
+                    {selectedRequest.transportDetails?.[field] || "-"}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {selectedRequest.rejectionReason && (
+            <div className="rounded-xl border border-rose-100 bg-rose-50 p-4">
+              <h4 className="font-semibold text-rose-700">Rejection Reason</h4>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-rose-700">
+                {selectedRequest.rejectionReason}
+              </p>
+            </div>
+          )}
+
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+            <h4 className="font-serif font-semibold text-lux-ink">Amount Summary</h4>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <DataInput
+                label="Received from Party (Rs.)"
+                inputType="number"
+                min="0"
+                step="0.01"
+                value={recoveryAmounts.party}
+                onChange={(event) =>
+                  setRecoveryAmounts((current) => ({ ...current, party: event.target.value }))
+                }
+                readOnly={!expenseApprovalAuthority}
+              />
+              <DataInput
+                label="Received from Driver (Rs.)"
+                inputType="number"
+                min="0"
+                step="0.01"
+                value={recoveryAmounts.driver}
+                onChange={(event) =>
+                  setRecoveryAmounts((current) => ({ ...current, driver: event.target.value }))
+                }
+                readOnly={!expenseApprovalAuthority}
+              />
+            </div>
+            <div className="mt-2 space-y-1 text-sm">
+              <p className="flex justify-between gap-4 text-lux-muted">
+                <span>Total Amount</span><span>Rs. {totalAmount.toFixed(2)}</span>
+              </p>
+              <p className="flex justify-between gap-4 text-lux-muted">
+                <span>Total Received</span><span>− Rs. {recoveryTotal.toFixed(2)}</span>
+              </p>
+              <p className="flex justify-between gap-4 border-t border-emerald-200 pt-2 font-bold text-lux-emerald">
+                <span>Final Amount</span><span>Rs. {finalAmount.toFixed(2)}</span>
+              </p>
+            </div>
+            {!hasValidRecoveries && (
+              <p className="mt-2 text-xs font-semibold text-rose-600">
+                Received amounts cannot exceed the total amount.
+              </p>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setSelectedRequest(null)}
+              className="rounded-xl border border-[#e4dbc6] bg-white px-4 py-2 text-sm font-semibold text-lux-muted"
+            >
+              Close
+            </button>
+            {expenseApprovalAuthority && (
+              <button
+                type="submit"
+                disabled={!hasValidRecoveries || isSavingRecoveries}
+                className="inline-flex items-center gap-2 rounded-xl bg-lux-emerald px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <FaSave size={13} />
+                {isSavingRecoveries ? "Saving..." : "Save Received Amounts"}
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+    </PopupBox>
+    </>
   );
 };
 

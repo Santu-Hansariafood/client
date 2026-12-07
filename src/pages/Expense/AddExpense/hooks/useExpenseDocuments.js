@@ -242,6 +242,27 @@ const createExpenseVoucherPdf = async (request) => {
     });
   }
 
+  const receivedFromParty = Number(request.receivedFromParty) || 0;
+  const receivedFromDriver = Number(request.receivedFromDriver) || 0;
+  if (receivedFromParty || receivedFromDriver) {
+    autoTable(doc, {
+      startY: doc.lastAutoTable.finalY + 3,
+      head: [["Amount Reconciliation", "Amount (Rs.)"]],
+      body: [
+        ["Received from Party", receivedFromParty.toFixed(2)],
+        ["Received from Driver", receivedFromDriver.toFixed(2)],
+      ],
+      margin: { left: margin, right: margin, bottom: 20 },
+      theme: "grid",
+      styles: tableStyles,
+      headStyles: tableHeadStyles,
+      columnStyles: {
+        0: { cellWidth: 70, fontStyle: "bold" },
+        1: { cellWidth: contentWidth - 70, halign: "right" },
+      },
+    });
+  }
+
   const decidedBy =
     request.status === "approved"
       ? request.approvedBy?.name
@@ -282,14 +303,17 @@ const createExpenseVoucherPdf = async (request) => {
     doc.addPage();
     footerStartY = margin;
   }
-  const total = Number(request.amount) || 0;
+  const total = Math.max(
+    0,
+    (Number(request.amount) || 0) - receivedFromParty - receivedFromDriver,
+  );
   doc.setDrawColor(0);
   doc.setLineWidth(0.2);
   doc.line(margin, footerStartY, pageWidth - margin, footerStartY);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.setTextColor(0);
-  doc.text("Grand Total", margin, footerStartY + 6);
+  doc.text("Final Amount", margin, footerStartY + 6);
   doc.text(
     `Rs. ${total.toFixed(2)}`,
     pageWidth - margin,
@@ -454,7 +478,15 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
             .join("; ") ||
           request.category?.name ||
           "N/A",
-        Amount: request.amount,
+        "Total Amount": request.amount,
+        "Received from Party": Number(request.receivedFromParty) || 0,
+        "Received from Driver": Number(request.receivedFromDriver) || 0,
+        "Final Amount": Math.max(
+          0,
+          (Number(request.amount) || 0) -
+            (Number(request.receivedFromParty) || 0) -
+            (Number(request.receivedFromDriver) || 0),
+        ),
         Description: request.description || "",
         Status: request.status,
       }));
@@ -490,7 +522,7 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
         "Seller / Company",
         "Received From",
         "Items",
-        "Amount",
+        "Final Amount",
         "Description",
         "Status",
       ];
@@ -510,7 +542,12 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
           .join(", ") ||
           request.category?.name ||
           "N/A",
-        `Rs. ${Number(request.amount) || 0}`,
+        `Rs. ${Math.max(
+          0,
+          (Number(request.amount) || 0) -
+            (Number(request.receivedFromParty) || 0) -
+            (Number(request.receivedFromDriver) || 0),
+        ).toFixed(2)}`,
         request.description || "-",
         request.status,
       ]);
@@ -526,7 +563,14 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
       });
 
       const totalAmount = allRequests.reduce(
-        (sum, request) => sum + (Number(request.amount) || 0),
+        (sum, request) =>
+          sum +
+          Math.max(
+            0,
+            (Number(request.amount) || 0) -
+              (Number(request.receivedFromParty) || 0) -
+              (Number(request.receivedFromDriver) || 0),
+          ),
         0,
       );
       let totalY = doc.lastAutoTable.finalY + 10;
@@ -534,7 +578,7 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
         doc.addPage();
         totalY = 20;
       }
-      doc.text(`Total Amount: Rs. ${totalAmount.toFixed(2)}`, 14, totalY);
+      doc.text(`Final Total Amount: Rs. ${totalAmount.toFixed(2)}`, 14, totalY);
       await downloadFile(doc, `Expense_Report_${Date.now()}.pdf`);
     } catch {
       toast.error("Failed to generate PDF");

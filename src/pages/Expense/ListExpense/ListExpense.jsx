@@ -41,6 +41,7 @@ const ListExpense = () => {
   const {
     employees,
     financialYears,
+    handleRecoveryUpdate,
     handleStatusUpdate,
     requests,
     total,
@@ -92,8 +93,8 @@ const ListExpense = () => {
         onDownloadVoucher={downloadExpenseVoucher}
         onShareVoucher={shareExpenseVoucher}
         onStatusUpdate={handleStatusUpdate}
+        onRecoveryUpdate={handleRecoveryUpdate}
         expenseApprovalAuthority={expenseApprovalAuthority}
-        currentUserId={user?._id || user?.id}
       />
     </AdminPageShell>
   );

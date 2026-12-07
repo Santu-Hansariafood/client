@@ -426,7 +426,24 @@ router.get("/", authJwt, employeeOrAdmin, async (req, res) => {
       ExpenseRequest.countDocuments(query),
       ExpenseRequest.aggregate([
         { $match: query },
-        { $group: { _id: null, totalAmount: { $sum: "$amount" } } },
+        {
+          $group: {
+            _id: null,
+            totalAmount: {
+              $sum: {
+                $subtract: [
+                  "$amount",
+                  {
+                    $add: [
+                      { $ifNull: ["$receivedFromParty", 0] },
+                      { $ifNull: ["$receivedFromDriver", 0] },
+                    ],
+                  },
+                ],
+              },
+            },
+          },
+        },
       ]),
       ExpenseRequest.findOne(
         canUserViewAllExpenseRequests(req) && !employeeId
@@ -646,6 +663,56 @@ router.put("/:id/status", authJwt, employeeOrAdmin, async (req, res) => {
     }
   } catch (error) {
     res.status(400).json({ message: error.message });
+  }
+});
+
+router.put("/:id/recoveries", authJwt, employeeOrAdmin, async (req, res) => {
+  if (!hasExpenseApprovalAuthority(req)) {
+    return res.status(403).json({
+      message: "Expense approval authority is required",
+    });
+  }
+
+  try {
+    const request = await ExpenseRequest.findById(req.params.id);
+    if (!request) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    const parseRecoveryAmount = (value, fieldName) => {
+      const amount = Number(value ?? 0);
+      const cents = Math.round(amount * 100);
+      if (
+        !Number.isFinite(amount) ||
+        !Number.isSafeInteger(cents) ||
+        amount < 0
+      ) {
+        throw new Error(`${fieldName} must be a valid amount of zero or more`);
+      }
+      return cents;
+    };
+
+    const partyCents = parseRecoveryAmount(
+      req.body.receivedFromParty ?? request.receivedFromParty,
+      "Received from party",
+    );
+    const driverCents = parseRecoveryAmount(
+      req.body.receivedFromDriver ?? request.receivedFromDriver,
+      "Received from driver",
+    );
+    const totalCents = Math.round(Number(request.amount) * 100);
+    if (partyCents + driverCents > totalCents) {
+      return res.status(400).json({
+        message: "Recovery amounts cannot exceed the total expense amount",
+      });
+    }
+
+    request.receivedFromParty = partyCents / 100;
+    request.receivedFromDriver = driverCents / 100;
+    const updatedRequest = await request.save();
+    return res.json(updatedRequest);
+  } catch (error) {
+    return res.status(400).json({ message: error.message });
   }
 });
 

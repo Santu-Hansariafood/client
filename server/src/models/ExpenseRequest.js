@@ -28,6 +28,8 @@ const expenseRequestSchema = new mongoose.Schema(
       ref: "ExpenseCategory",
     },
     amount: { type: Number, required: true, min: 0 },
+    receivedFromParty: { type: Number, min: 0, default: 0 },
+    receivedFromDriver: { type: Number, min: 0, default: 0 },
     description: { type: String, trim: true },
     transportDetails: {
       rejectedLorryNo: { type: String, trim: true, maxlength: 100 },
