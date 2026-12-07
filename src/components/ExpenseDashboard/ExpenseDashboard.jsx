@@ -312,7 +312,7 @@ const ExpenseDashboard = () => {
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={yearlyData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid stroke="#eee8d9" vertical={false} />
+                    <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                     <XAxis dataKey="label" tick={{ fontSize: 10 }} />
                     <YAxis
                       tick={{ fontSize: 10 }}
@@ -340,7 +340,7 @@ const ExpenseDashboard = () => {
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={monthlyData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid stroke="#eee8d9" vertical={false} />
+                    <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                     <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                     <YAxis
                       tick={{ fontSize: 10 }}
@@ -370,7 +370,7 @@ const ExpenseDashboard = () => {
                 {dailyData.length ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={dailyData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid stroke="#eee8d9" vertical={false} />
+                      <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                       <XAxis
                         dataKey="label"
                         interval={2}

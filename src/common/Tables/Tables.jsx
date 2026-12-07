@@ -60,7 +60,7 @@ const Tables = React.memo(({ headers, rows, desktopOnly = false }) => {
   return (
     <div className="w-full">
       {!desktopOnly && (
-        <div className="md:hidden space-y-2.5 sm:space-y-3">
+        <div className="md:hidden space-y-2">
           {rows.length > 0 ? (
             rows.map((row, rowIndex) => {
               const staggerDelay = `stagger-${Math.min((rowIndex % 8) + 1, 8)}`;
@@ -80,7 +80,7 @@ const Tables = React.memo(({ headers, rows, desktopOnly = false }) => {
                     {row.map((cell, cellIndex) => (
                       <div
                         key={cellIndex}
-                        className="flex items-start justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 transition-colors duration-150 hover:bg-lux-ivory"
+                        className="flex items-start justify-between gap-3 px-3 py-2 sm:px-4 sm:py-2.5 transition-colors duration-150 hover:bg-lux-ivory"
                       >
                         <span className="text-[10px] sm:text-xs font-extrabold text-lux-emerald/80 uppercase tracking-[0.12em] shrink-0 mt-0.5 font-serif">
                           {headers[cellIndex]}

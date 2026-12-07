@@ -1,7 +1,85 @@
 import Select from "react-select";
 import PropTypes from "prop-types";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { FaChevronDown } from "react-icons/fa";
+
+// react-select colours are applied through inline style objects, so they
+// cannot be flipped from CSS. Track the OS colour scheme in JS instead.
+const usePrefersDark = () => {
+  const [isDark, setIsDark] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const query = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChange = (event) => setIsDark(event.matches);
+    query.addEventListener("change", handleChange);
+    return () => query.removeEventListener("change", handleChange);
+  }, []);
+
+  return isDark;
+};
+
+const LIGHT_PALETTE = {
+  controlBg: "#fffefb",
+  controlBorder: "#e6dcc4",
+  controlBorderHover: "#dccfa8",
+  focusRing: "0 0 0 4px rgba(201,162,39,0.15)",
+  menuBg: "#fffefb",
+  menuBorder: "#e9e2d3",
+  optionBg: "#fffefb",
+  optionText: "#12261f",
+  optionFocusBg: "#f2eee2",
+  selectedBg: "#065f46",
+  selectedText: "#ffffff",
+  placeholder: "#8a968f",
+  singleValue: "#12261f",
+  scrollTrack: "#f2eee2",
+  scrollThumb: "#dccfa8",
+  clearHoverBg: "#fee2e2",
+  clearHoverColor: "#dc2626",
+  groupHeading: "#a3873f",
+  multiValueText: "#8a6d1f",
+  multiValueRemoveHoverBg: "#e6cf86",
+  multiValueRemoveHoverText: "#5a4712",
+  primary25: "#f7f4ec",
+  primary50: "#f2eee2",
+  neutral10: "#f7f4ec",
+  neutral20: "#e9e2d3",
+  shadow: "0 16px 40px -12px rgba(6,95,70,0.22)",
+};
+
+const DARK_PALETTE = {
+  controlBg: "#11221c",
+  controlBorder: "#284238",
+  controlBorderHover: "#2e4d3f",
+  focusRing: "0 0 0 4px rgba(201,162,39,0.22)",
+  menuBg: "#11221c",
+  menuBorder: "#22392f",
+  optionBg: "#11221c",
+  optionText: "#e7f0eb",
+  optionFocusBg: "#16291f",
+  selectedBg: "#065f46",
+  selectedText: "#ffffff",
+  placeholder: "#86988f",
+  singleValue: "#e7f0eb",
+  scrollTrack: "#0e1d18",
+  scrollThumb: "#2e4d3f",
+  clearHoverBg: "rgba(244,63,94,0.2)",
+  clearHoverColor: "#fda4af",
+  groupHeading: "#e6cf86",
+  multiValueText: "#f0dfa6",
+  multiValueRemoveHoverBg: "rgba(201,162,39,0.35)",
+  multiValueRemoveHoverText: "#fdf3d0",
+  primary25: "#16291f",
+  primary50: "#1a2f27",
+  neutral10: "#1a2f27",
+  neutral20: "#284238",
+  shadow: "0 16px 40px -12px rgba(0,0,0,0.7)",
+};
 
 // eslint-disable-next-line react/display-name
 const DataDropdown = React.memo(({
@@ -19,6 +97,8 @@ const DataDropdown = React.memo(({
   disabled = false,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
+  const isDark = usePrefersDark();
+  const palette = isDark ? DARK_PALETTE : LIGHT_PALETTE;
 
   const formattedOptions = useMemo(() => {
     const safeOptions = Array.isArray(options) ? options : [];
@@ -107,13 +187,13 @@ const DataDropdown = React.memo(({
             colors: {
               ...theme.colors,
               primary: "#c9a227",
-              primary25: "#f7f4ec",
-              primary50: "#f2eee2",
+              primary25: palette.primary25,
+              primary50: palette.primary50,
               danger: "#dc2626",
-              dangerLight: "#fee2e2",
-              neutral0: "#fffefb",
-              neutral10: "#f7f4ec",
-              neutral20: "#e9e2d3",
+              dangerLight: palette.clearHoverBg,
+              neutral0: palette.controlBg,
+              neutral10: palette.neutral10,
+              neutral20: palette.neutral20,
               neutral30: "#8a968f",
             },
             borderRadius: 16,
@@ -133,12 +213,10 @@ const DataDropdown = React.memo(({
           styles={{
             control: (provided, state) => ({
               ...provided,
-              background: "#fffefb",
-              borderColor: state.isFocused ? "#c9a227" : "#e6dcc4",
+              background: palette.controlBg,
+              borderColor: state.isFocused ? "#c9a227" : palette.controlBorder,
               borderWidth: "2px",
-              boxShadow: state.isFocused
-                ? "0 0 0 4px rgba(201,162,39,0.15)"
-                : "none",
+              boxShadow: state.isFocused ? palette.focusRing : "none",
               borderRadius: "16px",
               transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
               padding: "2px 10px",
@@ -149,18 +227,18 @@ const DataDropdown = React.memo(({
               minHeight: "52px",
               opacity: disabled ? 0.6 : 1,
               "&:hover": {
-                borderColor: state.isFocused ? "#c9a227" : "#dccfa8",
+                borderColor: state.isFocused ? "#c9a227" : palette.controlBorderHover,
               },
             }),
 
             option: (provided, state) => ({
               ...provided,
               backgroundColor: state.isSelected
-                ? "#065f46"
+                ? palette.selectedBg
                 : state.isFocused
-                  ? "#f2eee2"
-                  : "#fffefb",
-              color: state.isSelected ? "#ffffff" : "#12261f",
+                  ? palette.optionFocusBg
+                  : palette.optionBg,
+              color: state.isSelected ? palette.selectedText : palette.optionText,
               padding: "12px 16px",
               fontWeight: state.isSelected ? 700 : 500,
               transition: "all 0.2s ease",
@@ -171,11 +249,12 @@ const DataDropdown = React.memo(({
 
             menu: (provided) => ({
               ...provided,
+              backgroundColor: palette.menuBg,
               borderRadius: "16px",
               marginTop: "8px",
               overflow: "hidden",
-              boxShadow: "0 16px 40px -12px rgba(6,95,70,0.22)",
-              border: "1px solid #e9e2d3",
+              boxShadow: palette.shadow,
+              border: `1px solid ${palette.menuBorder}`,
               zIndex: 9999,
               padding: "4px",
             }),
@@ -191,11 +270,11 @@ const DataDropdown = React.memo(({
                 width: "6px",
               },
               "&::-webkit-scrollbar-track": {
-                background: "#f2eee2",
+                background: palette.scrollTrack,
                 borderRadius: "3px",
               },
               "&::-webkit-scrollbar-thumb": {
-                background: "#dccfa8",
+                background: palette.scrollThumb,
                 borderRadius: "3px",
               },
               maxHeight: isMulti ? "280px" : "320px",
@@ -203,14 +282,14 @@ const DataDropdown = React.memo(({
 
             placeholder: (provided) => ({
               ...provided,
-              color: "#8a968f",
+              color: palette.placeholder,
               fontWeight: 500,
               fontSize: "14px",
             }),
 
             singleValue: (provided) => ({
               ...provided,
-              color: "#12261f",
+              color: palette.singleValue,
               fontWeight: 600,
               fontSize: "14px",
             }),
@@ -226,7 +305,7 @@ const DataDropdown = React.memo(({
 
             multiValueLabel: (provided) => ({
               ...provided,
-              color: "#8a6d1f",
+              color: palette.multiValueText,
               fontWeight: 600,
               fontSize: "13px",
               padding: "0 4px 0 2px",
@@ -234,27 +313,27 @@ const DataDropdown = React.memo(({
 
             multiValueRemove: (provided) => ({
               ...provided,
-              color: "#8a6d1f",
+              color: palette.multiValueText,
               borderRadius: "6px",
               padding: "2px 4px",
               marginLeft: "2px",
               transition: "all 0.15s ease",
               ":hover": {
-                backgroundColor: "#e6cf86",
-                color: "#5a4712",
+                backgroundColor: palette.multiValueRemoveHoverBg,
+                color: palette.multiValueRemoveHoverText,
                 transform: "scale(1.15)",
               },
             }),
 
             clearIndicator: (provided) => ({
               ...provided,
-              color: "#8a968f",
+              color: palette.placeholder,
               padding: "6px",
               borderRadius: "8px",
               transition: "all 0.15s ease",
               ":hover": {
-                color: "#dc2626",
-                backgroundColor: "#fee2e2",
+                color: palette.clearHoverColor,
+                backgroundColor: palette.clearHoverBg,
               },
             }),
 
@@ -264,7 +343,7 @@ const DataDropdown = React.memo(({
 
             groupHeading: (provided) => ({
               ...provided,
-              color: "#a3873f",
+              color: palette.groupHeading,
               fontWeight: 700,
               fontSize: "11px",
               textTransform: "uppercase",
@@ -274,7 +353,7 @@ const DataDropdown = React.memo(({
 
             noOptionsMessage: (provided) => ({
               ...provided,
-              color: "#8a968f",
+              color: palette.placeholder,
               padding: "20px",
               fontSize: "14px",
               textAlign: "center",

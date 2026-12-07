@@ -189,7 +189,7 @@ const ListCompany = () => {
                 returnQuery
               />
             </div>
-            <div className="overflow-x-auto rounded-2xl border border-[#ece4d2]">
+            <div className="md:overflow-x-auto md:rounded-2xl md:border md:border-[#ece4d2]">
               {loading ? (
                 <Loading />
               ) : rows.length === 0 ? (

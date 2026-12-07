@@ -227,7 +227,7 @@ const AgentSaudaChart = ({ data: agentSaudasData = [], chartType = "bar" }) => {
                 offset={8}
                 formatter={(v) => (v > 0 ? `${v.toLocaleString()} T` : "")}
                 style={{
-                  fill: "#5f6f68",
+                  fill: "var(--chart-tick)",
                   fontSize: 11,
                   fontWeight: 800,
                 }}

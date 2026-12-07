@@ -61,14 +61,16 @@ const PrivateLayout = () => {
           ref={mainRef}
           className="flex-1 overflow-y-auto bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100"
         >
-          <div className={`min-h-full flex flex-col ${(userRole === "Buyer" || userRole === "Seller") ? "pb-20 md:pb-0" : ""}`}>
-            <div className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="min-h-full flex flex-col">
+            <div className="flex-1 p-2.5 sm:p-6 lg:p-8">
               <Suspense fallback={<PageLoader />}>
                 <Outlet />
               </Suspense>
             </div>
 
-            <Footer />
+            <div className="hidden md:block">
+              <Footer />
+            </div>
           </div>
         </main>
       </div>

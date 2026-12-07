@@ -3,13 +3,15 @@ import { useMemo } from "react";
 export const MODERN_CHART_MARGIN = { top: 18, right: 16, left: 0, bottom: 10 };
 export const MODERN_CHART_MARGIN_MOBILE = { top: 14, right: 10, left: -6, bottom: 6 };
 
+// SVG presentation attributes accept CSS custom properties, so the shared
+// chart ink follows the active colour scheme (see --chart-* in index.css).
 export const MODERN_AXIS_TICK = {
-  fill: "#5f6f68",
+  fill: "var(--chart-tick)",
   fontSize: 11,
   fontWeight: 700,
 };
 export const MODERN_AXIS_TICK_MOBILE = {
-  fill: "#8a968f",
+  fill: "var(--chart-tick)",
   fontSize: 10,
   fontWeight: 700,
 };
@@ -17,7 +19,7 @@ export const MODERN_AXIS_TICK_MOBILE = {
 export const MODERN_GRID_PROPS = {
   strokeDasharray: "4 12",
   vertical: false,
-  stroke: "#e0d8c6",
+  stroke: "var(--chart-grid)",
   strokeOpacity: 0.7,
 };
 
@@ -53,11 +55,15 @@ export const MODERN_PIE_ANIMATION = {
 export const MODERN_LINE_DOT = {
   r: 3.5,
   strokeWidth: 2,
-  stroke: "#fffefb",
+  stroke: "var(--chart-dot-ring)",
   fillOpacity: 1,
 };
 
-export const MODERN_ACTIVE_DOT = { r: 6, strokeWidth: 3, stroke: "#fffefb" };
+export const MODERN_ACTIVE_DOT = {
+  r: 6,
+  strokeWidth: 3,
+  stroke: "var(--chart-dot-ring)",
+};
 
 export const useResponsiveChartConfig = (viewType = "monthly") => {
   return useMemo(() => {
