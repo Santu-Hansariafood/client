@@ -951,3 +951,18 @@
     display: none;
   }
 }
+
+/* -----------------------------------------------------------------
+   Dropdown control sizing
+   Keeps the react-select field the same height as the DataInput box
+   (min-h-[48px] sm:min-h-[52px]) across breakpoints.
+   ----------------------------------------------------------------- */
+.react-select__control {
+  min-height: 48px;
+}
+
+@media (min-width: 640px) {
+  .react-select__control {
+    min-height: 52px;
+  }
+}

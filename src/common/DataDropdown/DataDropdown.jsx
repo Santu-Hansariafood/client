@@ -27,7 +27,7 @@ const LIGHT_PALETTE = {
   controlBg: "#fffefb",
   controlBorder: "#e6dcc4",
   controlBorderHover: "#dccfa8",
-  focusRing: "0 0 0 4px rgba(201,162,39,0.15)",
+  focusRing: "0 0 0 4px rgba(201,162,39,0.5)",
   menuBg: "#fffefb",
   menuBorder: "#e9e2d3",
   optionBg: "#fffefb",
@@ -56,7 +56,7 @@ const DARK_PALETTE = {
   controlBg: "#11221c",
   controlBorder: "#284238",
   controlBorderHover: "#2e4d3f",
-  focusRing: "0 0 0 4px rgba(201,162,39,0.22)",
+  focusRing: "0 0 0 4px rgba(201,162,39,0.5)",
   menuBg: "#11221c",
   menuBorder: "#22392f",
   optionBg: "#11221c",
@@ -90,8 +90,6 @@ const DataDropdown = React.memo(({
   isMulti = false,
   isClearable = false,
   isDisabled = false,
-  label,
-  required = false,
   name,
   disableSorting = false,
   disabled = false,
@@ -141,22 +139,8 @@ const DataDropdown = React.memo(({
             );
   }, [isMulti, selectedOptions, formattedOptions]);
 
-  const hasSelection = isMulti
-    ? Array.isArray(selectedValue) && selectedValue.length > 0
-    : !!selectedValue;
-
   return (
     <div className="mb-4 sm:mb-5 w-full animate-fade-in group">
-      {label && (
-        <label className={`
-          block mb-2 transition-all duration-300
-          ${isFocused || hasSelection ? "text-lux-gold" : "text-lux-muted"}
-          text-xs font-bold uppercase tracking-widest font-serif
-        `}>
-          {label} {required && <span className="text-red-500">*</span>}
-        </label>
-      )}
-
       <div className="relative">
         <div
           className={`
@@ -224,7 +208,6 @@ const DataDropdown = React.memo(({
               fontWeight: "600",
               fontSize: "14px",
               letterSpacing: "-0.01em",
-              minHeight: "52px",
               opacity: disabled ? 0.6 : 1,
               "&:hover": {
                 borderColor: state.isFocused ? "#c9a227" : palette.controlBorderHover,
