@@ -39,7 +39,38 @@ const getOptionalDetail = (value) => {
   return detail;
 };
 
-const prepareExpenseData = async (expense) => {
+const parseRecoveryAmount = (value, fieldName) => {
+  const amount = Number(value ?? 0);
+  const cents = Math.round(amount * 100);
+  if (
+    !Number.isFinite(amount) ||
+    !Number.isSafeInteger(cents) ||
+    amount < 0
+  ) {
+    throw new Error(`${fieldName} must be a valid amount of zero or more`);
+  }
+  return cents;
+};
+
+const prepareRecoveryAmounts = (expense, totalCents) => {
+  const partyCents = parseRecoveryAmount(
+    expense.receivedFromParty,
+    "Received from party",
+  );
+  const driverCents = parseRecoveryAmount(
+    expense.receivedFromDriver,
+    "Received from driver",
+  );
+  if (partyCents + driverCents > totalCents) {
+    throw new Error("Recovery amounts cannot exceed the total expense amount");
+  }
+  return {
+    receivedFromParty: partyCents / 100,
+    receivedFromDriver: driverCents / 100,
+  };
+};
+
+const prepareExpenseData = async (expense, includeRecoveries = false) => {
   if (
     !expense.seller ||
     !expense.sellerCompany ||
@@ -121,6 +152,9 @@ const prepareExpenseData = async (expense) => {
     lineItems: preparedLineItems,
     category: preparedLineItems[0].category,
     amount: totalCents / 100,
+    ...(includeRecoveries
+      ? prepareRecoveryAmounts(expense, totalCents)
+      : {}),
   };
 };
 
@@ -490,7 +524,10 @@ router.post("/", authJwt, employeeOrAdmin, async (req, res) => {
 
       const preparedExpenses = await Promise.all(
         req.body.expenses.map(async (expense) => {
-          const expenseData = await prepareExpenseData(expense);
+          const expenseData = await prepareExpenseData(
+            expense,
+            hasExpenseApprovalAuthority(req),
+          );
           let assignedEmployeeId = userId;
           let assignedEmployeeModel = employeeModel;
 
@@ -590,7 +627,10 @@ router.put("/:id", authJwt, employeeOrAdmin, async (req, res) => {
       return res.status(400).json({ message: "Expense details are required" });
     }
 
-    const expenseData = await prepareExpenseData(expense);
+    const expenseData = await prepareExpenseData(
+      expense,
+      hasExpenseApprovalAuthority(req),
+    );
     if (req.user.role === "Admin") {
       if (!expense.employeeId) {
         return res.status(400).json({ message: "Select an employee" });
@@ -606,6 +646,22 @@ router.put("/:id", authJwt, employeeOrAdmin, async (req, res) => {
       }
       request.employee = assignedEmployee._id;
       request.employeeModel = "Employee";
+    }
+
+    const nextAmountCents = Math.round(expenseData.amount * 100);
+    const nextPartyCents = Math.round(
+      Number(expenseData.receivedFromParty ?? request.receivedFromParty ?? 0) *
+        100,
+    );
+    const nextDriverCents = Math.round(
+      Number(expenseData.receivedFromDriver ?? request.receivedFromDriver ?? 0) *
+        100,
+    );
+    if (nextPartyCents + nextDriverCents > nextAmountCents) {
+      return res.status(400).json({
+        message:
+          "Expense total cannot be lower than the received amounts. Update the received amounts first.",
+      });
     }
 
     request.set(expenseData);
@@ -678,19 +734,6 @@ router.put("/:id/recoveries", authJwt, employeeOrAdmin, async (req, res) => {
     if (!request) {
       return res.status(404).json({ message: "Request not found" });
     }
-
-    const parseRecoveryAmount = (value, fieldName) => {
-      const amount = Number(value ?? 0);
-      const cents = Math.round(amount * 100);
-      if (
-        !Number.isFinite(amount) ||
-        !Number.isSafeInteger(cents) ||
-        amount < 0
-      ) {
-        throw new Error(`${fieldName} must be a valid amount of zero or more`);
-      }
-      return cents;
-    };
 
     const partyCents = parseRecoveryAmount(
       req.body.receivedFromParty ?? request.receivedFromParty,

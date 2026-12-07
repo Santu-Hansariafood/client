@@ -7,6 +7,7 @@ import api from "../../../utils/apiClient/apiClient";
 import { useAuth } from "../../../context/AuthContext/AuthContext";
 import ExpenseEntryForm from "./components/ExpenseEntryForm";
 import useExpenseData from "./hooks/useExpenseData";
+import { calculateTotalAmount } from "./utils/expenseCalculations";
 import { getCurrentFinancialYear } from "./utils/financialYear";
 
 const createEmptyExpense = () => ({
@@ -24,6 +25,8 @@ const createEmptyExpense = () => ({
   challanWeight: "",
   employeeId: "",
   createdByName: "",
+  receivedFromParty: "0",
+  receivedFromDriver: "0",
   items: [{ category: "", description: "", quantity: "1", amount: "" }],
 });
 
@@ -31,6 +34,8 @@ const AddExpense = () => {
   const location = useLocation();
   const { userRole, user } = useAuth();
   const isAdmin = userRole === "Admin";
+  const canManageRecoveryAmounts =
+    isAdmin || user?.expenseApprovalAuthority === true;
   const canManageExpenses =
     isAdmin ||
     (userRole === "Employee" &&
@@ -58,7 +63,6 @@ const AddExpense = () => {
   const {
     categories,
     employees,
-    fetchCategories,
     fetchRequests,
     requests,
     sellers,
@@ -153,6 +157,33 @@ const AddExpense = () => {
       return;
     }
 
+    const hasValidRecoveryAmounts =
+      !canManageRecoveryAmounts ||
+      expenseItems.every((expense) => {
+        const partyAmount = Number(expense.receivedFromParty ?? 0);
+        const driverAmount = Number(expense.receivedFromDriver ?? 0);
+        const partyCents = Math.round(partyAmount * 100);
+        const driverCents = Math.round(driverAmount * 100);
+        const totalCents = Math.round(
+          calculateTotalAmount(expense.items) * 100,
+        );
+        return (
+          Number.isFinite(partyAmount) &&
+          Number.isFinite(driverAmount) &&
+          Number.isSafeInteger(partyCents) &&
+          Number.isSafeInteger(driverCents) &&
+          partyCents >= 0 &&
+          driverCents >= 0 &&
+          partyCents + driverCents <= totalCents
+        );
+      });
+    if (!hasValidRecoveryAmounts) {
+      toast.error(
+        "Received amounts cannot be negative or exceed the total expense amount",
+      );
+      return;
+    }
+
     setIsSubmittingRequest(true);
     try {
       if (editingExpenseId) {
@@ -225,6 +256,8 @@ const AddExpense = () => {
         newWeight: request.transportDetails?.newWeight || "",
         challanWeight: request.transportDetails?.challanWeight || "",
         createdByName: request.createdBy?.name || request.employee?.name || "",
+        receivedFromParty: String(request.receivedFromParty ?? 0),
+        receivedFromDriver: String(request.receivedFromDriver ?? 0),
         employeeId:
           request.employee?._id ||
           (typeof request.employee === "string" ? request.employee : ""),
@@ -263,6 +296,7 @@ const AddExpense = () => {
       <div className="space-y-8">
         <ExpenseEntryForm
           isAdmin={isAdmin}
+          canManageRecoveryAmounts={canManageRecoveryAmounts}
           user={user}
           categories={categories}
           sellers={sellers}

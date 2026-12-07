@@ -9,6 +9,7 @@ import {
 
 const ExpenseEntryForm = ({
   isAdmin,
+  canManageRecoveryAmounts = false,
   user,
   categories = [],
   sellers = [],
@@ -55,6 +56,18 @@ const ExpenseEntryForm = ({
       Array.isArray(expense.items) ? expense.items : [],
     ),
   );
+  const allExpensesFinalTotal = safeExpenseItems.reduce((total, expense) => {
+    const totalCents = Math.round(
+      calculateTotalAmount(expense.items) * 100,
+    );
+    const partyCents = Math.round(
+      (Number(expense.receivedFromParty ?? 0) || 0) * 100,
+    );
+    const driverCents = Math.round(
+      (Number(expense.receivedFromDriver ?? 0) || 0) * 100,
+    );
+    return total + Math.max(0, totalCents - partyCents - driverCents) / 100;
+  }, 0);
 
   return (
     <section className="overflow-hidden rounded-[1.5rem] border border-[#e7dec9] bg-white shadow-[0_18px_45px_rgba(41,77,65,0.08)]">
@@ -100,6 +113,25 @@ const ExpenseEntryForm = ({
             (company) => ({ value: company, label: company }),
           );
           const expenseTotal = calculateTotalAmount(expenseLineItems);
+          const expenseTotalCents = Math.round(expenseTotal * 100);
+          const partyAmount = Number(expense.receivedFromParty ?? 0);
+          const driverAmount = Number(expense.receivedFromDriver ?? 0);
+          const partyAmountCents = Math.round(
+            (Number.isFinite(partyAmount) ? partyAmount : 0) * 100,
+          );
+          const driverAmountCents = Math.round(
+            (Number.isFinite(driverAmount) ? driverAmount : 0) * 100,
+          );
+          const hasInvalidRecoveryAmounts =
+            !Number.isFinite(partyAmount) ||
+            !Number.isFinite(driverAmount) ||
+            partyAmount < 0 ||
+            driverAmount < 0 ||
+            partyAmountCents + driverAmountCents > expenseTotalCents;
+          const expenseFinalAmount = Math.max(
+            0,
+            expenseTotalCents - partyAmountCents - driverAmountCents,
+          ) / 100;
 
           return (
             <section
@@ -357,8 +389,8 @@ const ExpenseEntryForm = ({
                   </div>
                 ))}
               </div>
-              <div className="flex justify-end">
-                <div className="w-full sm:w-64">
+              <div className={`grid grid-cols-1 gap-3 ${canManageRecoveryAmounts ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-1"}`}>
+                <div>
                   <DataInput
                     label="Total Amount (Rs.)"
                     inputType="number"
@@ -366,6 +398,43 @@ const ExpenseEntryForm = ({
                     readOnly
                   />
                 </div>
+                {canManageRecoveryAmounts && (
+                  <>
+                    <DataInput
+                      label="Received from Party (Rs.)"
+                      inputType="number"
+                      min="0"
+                      step="0.01"
+                      value={expense.receivedFromParty ?? "0"}
+                      onChange={(event) =>
+                        onExpenseChange(index, "receivedFromParty", event.target.value)
+                      }
+                    />
+                    <DataInput
+                      label="Received from Driver (Rs.)"
+                      inputType="number"
+                      min="0"
+                      step="0.01"
+                      value={expense.receivedFromDriver ?? "0"}
+                      onChange={(event) =>
+                        onExpenseChange(index, "receivedFromDriver", event.target.value)
+                      }
+                    />
+                    <div>
+                      <DataInput
+                        label="Final Amount (Rs.)"
+                        inputType="number"
+                        value={expenseFinalAmount.toFixed(2)}
+                        readOnly
+                      />
+                      {hasInvalidRecoveryAmounts && (
+                        <p className="-mt-3 mb-4 text-xs font-semibold text-rose-600">
+                          Received amounts cannot exceed the total amount.
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             </section>
           );
@@ -380,6 +449,16 @@ const ExpenseEntryForm = ({
               readOnly
             />
           </div>
+          {canManageRecoveryAmounts && (
+            <div className="w-full sm:w-56">
+              <DataInput
+                label="Overall Final Amount (Rs.)"
+                inputType="number"
+                value={allExpensesFinalTotal.toFixed(2)}
+                readOnly
+              />
+            </div>
+          )}
           <Buttons
             type="submit"
             label={
