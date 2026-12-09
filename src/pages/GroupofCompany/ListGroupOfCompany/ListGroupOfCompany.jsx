@@ -50,18 +50,31 @@ const ListGroupOfCompany = () => {
             search: searchQuery,
           },
         });
-        const data = response.data?.data || response.data || [];
+        const responseData = response.data;
+        const data = Array.isArray(responseData)
+          ? responseData
+          : Array.isArray(responseData?.data)
+            ? responseData.data
+            : [];
+        const hasServerPagination =
+          !Array.isArray(responseData) &&
+          typeof responseData?.total === "number";
         const normalized = data
           .map((group) => ({
             ...group,
             groupName: toTitleCase(group.groupName || ""),
           }))
           .sort((a, b) => a.groupName.localeCompare(b.groupName));
-        const total =
-          typeof response.data?.total === "number"
-            ? response.data.total
-            : normalized.length;
-        setGroupsData(normalized);
+        const total = hasServerPagination
+          ? responseData.total
+          : normalized.length;
+        const pageData = hasServerPagination
+          ? normalized
+          : normalized.slice(
+              (currentPage - 1) * itemsPerPage,
+              currentPage * itemsPerPage,
+            );
+        setGroupsData(pageData);
         setTotalItems(total);
       } catch (error) {
         toast.error(error?.response?.data?.message || "Failed to fetch groups");

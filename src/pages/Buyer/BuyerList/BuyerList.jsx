@@ -46,11 +46,25 @@ const BuyerList = () => {
             search: searchQuery,
           },
         });
-        const data = response.data?.data || [];
-        const total = response.data?.total || 0;
+        const responseData = response.data;
+        const data = Array.isArray(responseData)
+          ? responseData
+          : Array.isArray(responseData?.data)
+            ? responseData.data
+            : [];
+        const hasServerPagination =
+          !Array.isArray(responseData) &&
+          typeof responseData?.total === "number";
+        const total = hasServerPagination ? responseData.total : data.length;
+        const pageData = hasServerPagination
+          ? data
+          : data.slice(
+              (currentPage - 1) * itemsPerPage,
+              currentPage * itemsPerPage,
+            );
 
-        setBuyersData(data);
-        setFilteredData(data);
+        setBuyersData(pageData);
+        setFilteredData(pageData);
         setTotalItems(total);
       } catch (error) {
         toast.error("Failed to fetch buyers data");
@@ -84,10 +98,24 @@ const BuyerList = () => {
           search: searchQuery,
         },
       });
-      const data = response.data?.data || [];
-      setBuyersData(data);
-      setFilteredData(data);
-      setTotalItems(response.data?.total || 0);
+      const responseData = response.data;
+      const data = Array.isArray(responseData)
+        ? responseData
+        : Array.isArray(responseData?.data)
+          ? responseData.data
+          : [];
+      const hasServerPagination =
+        !Array.isArray(responseData) &&
+        typeof responseData?.total === "number";
+      const pageData = hasServerPagination
+        ? data
+        : data.slice(
+            (currentPage - 1) * itemsPerPage,
+            currentPage * itemsPerPage,
+          );
+      setBuyersData(pageData);
+      setFilteredData(pageData);
+      setTotalItems(hasServerPagination ? responseData.total : data.length);
     } catch (error) {
       toast.error("Failed to delete buyer");
     }
