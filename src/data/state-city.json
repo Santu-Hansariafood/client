@@ -1,6 +1,10 @@
 [
   {
-    "district": ["North and Middle Andaman", "South Andaman", "Nicobar"],
+    "district": [
+      "North and Middle Andaman",
+      "South Andaman",
+      "Nicobar"
+    ],
     "state": "Andaman and Nicobar Islands"
   },
   {
@@ -30,7 +34,10 @@
       "Visakhapatnam",
       "Vizianagaram",
       "West Godavari",
-      "YSR"
+      "YSR",
+      "Markapuram",
+      "Polavaram",
+      "YSR Kadapa"
     ],
     "state": "Andhra Pradesh"
   },
@@ -62,7 +69,8 @@
       "Upper Siang",
       "Upper Subansiri",
       "West Kameng",
-      "West Siang"
+      "West Siang",
+      "Itanagar Capital Complex"
     ],
     "state": "Arunachal Pradesh"
   },
@@ -101,7 +109,9 @@
       "Tamulpur",
       "Tinsukia",
       "Udalguri",
-      "West Karbi Anglong"
+      "West Karbi Anglong",
+      "Bajali",
+      "Sribhumi"
     ],
     "state": "Assam"
   },
@@ -179,25 +189,33 @@
       "Sakti",
       "Sukma",
       "Surguja",
-      "Khairagarh-Chhuikhadan-Gandai"
+      "Khairagarh-Chhuikhadan-Gandai",
+      "Baloda Bazar-Bhatapara",
+      "Balrampur-Ramanujganj",
+      "Korea",
+      "Manendragarh-Chirmiri-Bharatpur",
+      "Mohla-Manpur-Ambagarh Chowki",
+      "Surajpur"
     ],
     "state": "Chhattisgarh"
   },
   {
-    "district": ["Silvassa*"],
+    "district": [
+      "Silvassa*"
+    ],
     "state": "Dadra and Nagar Haveli"
   },
   {
     "district": [
+      "Delhi",
+      "New Delhi*",
       "Central Delhi",
-      "Central North Delhi",
       "East Delhi",
       "New Delhi",
       "North Delhi",
       "North East Delhi",
       "North West Delhi",
-      "Old Delhi",
-      "Outer North Delhi",
+      "Shahdara",
       "South Delhi",
       "South East Delhi",
       "South West Delhi",
@@ -206,7 +224,14 @@
     "state": "Delhi"
   },
   {
-    "district": ["Mapusa", "Margao", "Marmagao", "Panaji*"],
+    "district": [
+      "Mapusa",
+      "Margao",
+      "Marmagao",
+      "Panaji*",
+      "North Goa",
+      "South Goa"
+    ],
     "state": "Goa"
   },
   {
@@ -244,7 +269,6 @@
       "Nadiad",
       "Navsari",
       "Padra",
-      "Palaj",
       "Palanpur",
       "Palitana",
       "Pardi",
@@ -264,7 +288,6 @@
       "Sihor",
       "Songadh",
       "Surat",
-      "Sabarkantha",
       "Talaja",
       "Thangadh",
       "Tharad",
@@ -284,7 +307,27 @@
       "Visnagar",
       "Vyara",
       "Wadhwan",
-      "Wankaner"
+      "Wankaner",
+      "Aravalli",
+      "Banaskantha",
+      "Botad",
+      "Chhota Udepur",
+      "Dahod",
+      "Dang",
+      "Devbhoomi Dwarka",
+      "Gandhinagar",
+      "Gir Somnath",
+      "Junagadh",
+      "Kachchh",
+      "Kheda",
+      "Mahisagar",
+      "Mehsana",
+      "Morbi",
+      "Narmada",
+      "Panchmahal",
+      "Sabarkantha",
+      "Surendranagar",
+      "Tapi"
     ],
     "state": "Gujarat"
   },
@@ -311,7 +354,9 @@
       "Rohtak",
       "Sirsa",
       "Sonipat",
-      "Yamunanagar"
+      "Yamunanagar",
+      "Gurugram",
+      "Nuh"
     ],
     "state": "Haryana"
   },
@@ -322,7 +367,17 @@
       "Palampur",
       "Shimla*",
       "Solan",
-      "Sundarnagar"
+      "Sundarnagar",
+      "Bilaspur",
+      "Chamba",
+      "Hamirpur",
+      "Kangra",
+      "Kinnaur",
+      "Kullu",
+      "Lahaul and Spiti",
+      "Shimla",
+      "Sirmaur",
+      "Una"
     ],
     "state": "Himachal Pradesh"
   },
@@ -336,7 +391,23 @@
       "Rajauri",
       "Sopore",
       "Srinagar*",
-      "Udhampur"
+      "Udhampur",
+      "Bandipora",
+      "Baramulla",
+      "Budgam",
+      "Doda",
+      "Ganderbal",
+      "Kishtwar",
+      "Kulgam",
+      "Kupwara",
+      "Poonch",
+      "Pulwama",
+      "Rajouri",
+      "Ramban",
+      "Reasi",
+      "Samba",
+      "Shopian",
+      "Srinagar"
     ],
     "state": "Jammu and Kashmir"
   },
@@ -353,22 +424,36 @@
       "Dumka",
       "Giridih",
       "Gumia",
-      "Hazaribag",
+      "Hazaribagh",
       "Jamshedpur",
       "Jhumri Tilaiya",
       "Lohardaga",
       "Madhupur",
       "Mihijam",
       "Musabani",
-      "Pakaur",
+      "Pakur",
       "Patratu",
       "Phusro",
       "Ramgarh",
-      "Ranchi*",
+      "Ranchi",
       "Sahibganj",
       "Saunda",
       "Simdega",
-      "Tenu dam-cum-Kathhara"
+      "Tenu Dam-cum-Kathhara",
+      "Garhwa",
+      "Godda",
+      "Gumla",
+      "Jamtara",
+      "Khunti",
+      "Koderma",
+      "Latehar",
+      "Palamu",
+      "Saraikela",
+      "Seraikela-Kharsawan",
+      "East Singhbhum",
+      "West Singhbhum",
+      "Bokaro",
+      "Sahebganj"
     ],
     "state": "Jharkhand"
   },
@@ -453,12 +538,34 @@
       "Udupi",
       "Vijayapura",
       "Wadi",
-      "Yadgir"
+      "Yadgir",
+      "Bagalkot",
+      "Bengaluru Rural",
+      "Bengaluru Urban",
+      "Chamarajanagar",
+      "Chikkaballapura",
+      "Chitradurga",
+      "Dakshina Kannada",
+      "Dharwad",
+      "Gadag",
+      "Hassan",
+      "Haveri",
+      "Kalaburagi",
+      "Kodagu",
+      "Koppal",
+      "Mysuru",
+      "Raichur",
+      "Ramanagara",
+      "Tumakuru",
+      "Uttara Kannada",
+      "Vijayanagara"
     ],
     "state": "Karnataka"
   },
   {
-    "district": ["Mysore"],
+    "district": [
+      "Mysore"
+    ],
     "state": "Karnatka"
   },
   {
@@ -534,7 +641,11 @@
       "Tikamgarh",
       "Ujjain",
       "Umaria",
-      "Vidisha"
+      "Vidisha",
+      "Maihar",
+      "Mauganj",
+      "Narmadapuram",
+      "Pandhurna"
     ],
     "state": "Madhya Pradesh"
   },
@@ -575,20 +686,72 @@
       "Thane",
       "Wardha",
       "Washim",
-      "Yavatmal"
+      "Yavatmal",
+      "Ahilyanagar",
+      "Chhatrapati Sambhajinagar",
+      "Dharashiv"
     ],
     "state": "Maharashtra"
   },
   {
-    "district": ["Imphal*", "Lilong", "Mayang Imphal", "Thoubal"],
+    "district": [
+      "Imphal*",
+      "Lilong",
+      "Mayang Imphal",
+      "Thoubal",
+      "Bishnupur",
+      "Chandel",
+      "Churachandpur",
+      "Imphal East",
+      "Imphal West",
+      "Jiribam",
+      "Kakching",
+      "Kamjong",
+      "Kangpokpi",
+      "Noney",
+      "Pherzawl",
+      "Senapati",
+      "Tamenglong",
+      "Tengnoupal",
+      "Ukhrul"
+    ],
     "state": "Manipur"
   },
   {
-    "district": ["Nongstoin", "Shillong*", "Tura"],
+    "district": [
+      "Nongstoin",
+      "Shillong*",
+      "Tura",
+      "Eastern West Khasi Hills",
+      "East Garo Hills",
+      "East Jaintia Hills",
+      "East Khasi Hills",
+      "North Garo Hills",
+      "Ri Bhoi",
+      "South Garo Hills",
+      "South West Garo Hills",
+      "South West Khasi Hills",
+      "West Garo Hills",
+      "West Jaintia Hills",
+      "West Khasi Hills"
+    ],
     "state": "Meghalaya"
   },
   {
-    "district": ["Aizawl", "Lunglei", "Saiha"],
+    "district": [
+      "Aizawl",
+      "Lunglei",
+      "Saiha",
+      "Champhai",
+      "Hnahthial",
+      "Khawzawl",
+      "Kolasib",
+      "Lawngtlai",
+      "Mamit",
+      "Saitual",
+      "Serchhip",
+      "Siaha"
+    ],
     "state": "Mizoram"
   },
   {
@@ -598,7 +761,19 @@
       "Mokokchung",
       "Tuensang",
       "Wokha",
-      "Zunheboto"
+      "Zunheboto",
+      "Chumoukedima",
+      "Kiphire",
+      "Kohima",
+      "Longleng",
+      "Meluri",
+      "Mon",
+      "Niuland",
+      "Noklak",
+      "Peren",
+      "Phek",
+      "Shamator",
+      "Tseminyu"
     ],
     "state": "Nagaland"
   },
@@ -638,7 +813,13 @@
     "state": "Odisha"
   },
   {
-    "district": ["Karaikal", "Mahe", "Pondicherry*", "Yanam"],
+    "district": [
+      "Karaikal",
+      "Mahe",
+      "Pondicherry*",
+      "Yanam",
+      "Puducherry"
+    ],
     "state": "Puducherry"
   },
   {
@@ -696,7 +877,12 @@
       "Tarn Taran",
       "Urmar Tanda",
       "Zira",
-      "Zirakpur"
+      "Zirakpur",
+      "Fatehgarh Sahib",
+      "Ferozepur",
+      "Sahibzada Ajit Singh Nagar",
+      "Shaheed Bhagat Singh Nagar",
+      "Sri Muktsar Sahib"
     ],
     "state": "Punjab"
   },
@@ -704,14 +890,84 @@
     "district": [
       "Ajmer",
       "Alwar",
+      "Bikaner",
+      "Bharatpur",
+      "Bhilwara",
+      "Jaipur*",
+      "Jodhpur",
+      "Lachhmangarh",
+      "Ladnu",
+      "Lakheri",
+      "Lalsot",
+      "Losal",
+      "Makrana",
+      "Malpura",
+      "Mandalgarh",
+      "Mandawa",
+      "Mangrol",
+      "Merta City",
+      "Mount Abu",
+      "Nadbai",
+      "Nagar",
+      "Nagaur",
+      "Nasirabad",
+      "Nathdwara",
+      "Neem-Ka-Thana",
+      "Nimbahera",
+      "Nohar",
+      "Nokha",
+      "Pali",
+      "Phalodi",
+      "Phulera",
+      "Pilani",
+      "Pilibanga",
+      "Pindwara",
+      "Pipar City",
+      "Prantij",
+      "Pratapgarh",
+      "Raisinghnagar",
+      "Rajakhera",
+      "Rajaldesar",
+      "Rajgarh (Alwar)",
+      "Rajgarh (Churu)",
+      "Rajsamand",
+      "Ramganj Mandi",
+      "Ramngarh",
+      "Ratangarh",
+      "Rawatbhata",
+      "Rawatsar",
+      "Reengus",
+      "Sadri",
+      "Sadulshahar",
+      "Sadulpur",
+      "Sagwara",
+      "Sambhar",
+      "Sanchore",
+      "Sangaria",
+      "Sardarshahar",
+      "Sawai Madhopur",
+      "Shahpura",
+      "Shahpura",
+      "Sheoganj",
+      "Sikar",
+      "Sirohi",
+      "Sojat",
+      "Sri Madhopur",
+      "Sujangarh",
+      "Sumerpur",
+      "Suratgarh",
+      "Taranagar",
+      "Todabhim",
+      "Todaraisingh",
+      "Tonk",
+      "Udaipur",
+      "Udaipurwati",
+      "Vijainagar, Ajmer",
       "Balotra",
       "Banswara",
       "Baran",
       "Barmer",
       "Beawar",
-      "Bharatpur",
-      "Bhilwara",
-      "Bikaner",
       "Bundi",
       "Chittorgarh",
       "Churu",
@@ -726,23 +982,12 @@
       "Jalore",
       "Jhalawar",
       "Jhunjhunu",
-      "Jodhpur",
       "Karauli",
       "Khairthal-Tijara",
       "Kota",
       "Kotputli-Behror",
-      "Nagaur",
-      "Pali",
-      "Phalodi",
-      "Pratapgarh",
-      "Rajsamand",
-      "Salumber",
-      "Sawai Madhopur",
-      "Sikar",
-      "Sirohi",
-      "Sri Ganganagar",
-      "Tonk",
-      "Udaipur"
+      "Salumbar",
+      "Sri Ganganagar"
     ],
     "state": "Rajasthan"
   },
@@ -859,7 +1104,22 @@
       "Viluppuram",
       "Virudhachalam",
       "Virudhunagar",
-      "Viswanatham"
+      "Viswanatham",
+      "Ariyalur",
+      "Chengalpattu",
+      "Chennai",
+      "Cuddalore",
+      "Dharmapuri",
+      "Dindigul",
+      "Kallakurichi",
+      "Kanniyakumari",
+      "Krishnagiri",
+      "Mayiladuthurai",
+      "Nilgiris",
+      "Theni",
+      "Thoothukudi",
+      "Tiruvallur",
+      "Tiruvarur"
     ],
     "state": "Tamil Nadu"
   },
@@ -884,11 +1144,10 @@
       "Kothagudem",
       "Kyathampalle",
       "Mahbubnagar",
-      "Masaipet",
+      "Medchal",
       "Mancherial",
       "Mandamarri",
       "Manuguru",
-      "Medchal",
       "Medak",
       "Miryalaguda",
       "Nagarkurnool",
@@ -906,7 +1165,22 @@
       "Vikarabad",
       "Wanaparthy",
       "Warangal",
-      "Yellandu"
+      "Yellandu",
+      "Bhadradri Kothagudem",
+      "Hanamkonda",
+      "Hyderabad",
+      "Jayashankar Bhupalpally",
+      "Jogulamba Gadwal",
+      "Kumuram Bheem Asifabad",
+      "Mahabubabad",
+      "Mahabubnagar",
+      "Medchal-Malkajgiri",
+      "Mulugu",
+      "Nalgonda",
+      "Peddapalli",
+      "Rajanna Sircilla",
+      "Rangareddy",
+      "Yadadri Bhuvanagiri"
     ],
     "state": "Telangana"
   },
@@ -918,7 +1192,14 @@
       "Kailasahar",
       "Khowai",
       "Pratapgarh",
-      "Udaipur"
+      "Udaipur",
+      "Dhalai",
+      "Gomati",
+      "North Tripura",
+      "Sepahijala",
+      "South Tripura",
+      "Unakoti",
+      "West Tripura"
     ],
     "state": "Tripura"
   },
@@ -998,7 +1279,12 @@
       "Sonbhadra",
       "Sultanpur",
       "Unnao",
-      "Varanasi"
+      "Varanasi",
+      "Ayodhya",
+      "Gautam Buddha Nagar",
+      "Kheri",
+      "Prayagraj",
+      "Rae Bareli"
     ],
     "state": "Uttar Pradesh"
   },
@@ -1021,7 +1307,16 @@
       "Rudrapur",
       "Sitarganj",
       "Srinagar",
-      "Tehri"
+      "Tehri",
+      "Almora",
+      "Chamoli",
+      "Champawat",
+      "Haridwar",
+      "Pauri Garhwal",
+      "Rudraprayag",
+      "Tehri Garhwal",
+      "Udham Singh Nagar",
+      "Uttarkashi"
     ],
     "state": "Uttarakhand"
   },
@@ -1049,12 +1344,58 @@
       "Purba Medinipur (East Medinipur)",
       "Purulia",
       "South 24 Parganas",
-      "Uttar Dinajpur (North Dinajpur)"
+      "Uttar Dinajpur (North Dinajpur)",
+      "Dakshin Dinajpur",
+      "Paschim Bardhaman",
+      "Paschim Medinipur",
+      "Purba Bardhaman",
+      "Purba Medinipur",
+      "Uttar Dinajpur"
     ],
     "state": "West Bengal"
   },
   {
-    "district": ["N/A"],
+    "district": [
+      "N/A"
+    ],
     "state": "Others"
+  },
+  {
+    "district": [
+      "Chandigarh"
+    ],
+    "state": "Chandigarh"
+  },
+  {
+    "district": [
+      "Dadra and Nagar Haveli",
+      "Daman",
+      "Diu"
+    ],
+    "state": "Dadra and Nagar Haveli and Daman and Diu"
+  },
+  {
+    "district": [
+      "Kargil",
+      "Leh"
+    ],
+    "state": "Ladakh"
+  },
+  {
+    "district": [
+      "Lakshadweep"
+    ],
+    "state": "Lakshadweep"
+  },
+  {
+    "district": [
+      "Gangtok",
+      "Gyalshing",
+      "Mangan",
+      "Namchi",
+      "Pakyong",
+      "Soreng"
+    ],
+    "state": "Sikkim"
   }
 ]
