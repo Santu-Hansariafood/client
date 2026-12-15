@@ -19,6 +19,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flex: 1,
   },
+  headerItemLast: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    flex: 1,
+  },
 
   label: {
     fontSize: 9,
@@ -64,8 +70,8 @@ const styles = StyleSheet.create({
 });
 
 const SaudaDetails = ({ data }) => {
-  const renderAddressDetails = (details, vendorCode = "") => {
-    if (!details && !vendorCode) return null;
+  const renderAddressDetails = (details) => {
+    if (!details) return null;
 
     const {
       address,
@@ -96,9 +102,6 @@ const SaudaDetails = ({ data }) => {
     const msme = msmeNo || mandiLicense || "";
     const panVal = panNo || pan || panNumber || "";
     const gstVal = gstNo || gst || gstin || gstNumber || "";
-    const displayVendorCode =
-      String(vendorCode || "").trim() || "Not Available";
-
     if (addr || dist || st || p) {
       parts.push(
         `${addr}${addr && (dist || st || p) ? ", " : ""}${dist}${
@@ -110,7 +113,6 @@ const SaudaDetails = ({ data }) => {
     if (panVal) parts.push(`PAN No: ${panVal}`);
     if (gstVal) parts.push(`GST: ${gstVal}`);
     if (msme) parts.push(`Mandii License ${msme}`);
-    parts.push(`Vendor Code: ${displayVendorCode}`);
 
     if (parts.length === 0) return null;
 
@@ -144,6 +146,13 @@ const SaudaDetails = ({ data }) => {
                 : "N/A"}
           </Text>
         </View>
+
+        <View style={styles.headerItemLast}>
+          <Text style={styles.label}>Vendor Code</Text>
+          <Text style={styles.value}>
+            {String(data.vendorCode || "").trim() || "Not Available"}
+          </Text>
+        </View>
       </View>
 
       <View style={styles.grid}>
@@ -155,7 +164,7 @@ const SaudaDetails = ({ data }) => {
         <View style={styles.gridItem}>
           <Text style={styles.label}>Supplier Company</Text>
           <Text style={styles.value}>{data.supplierCompany}</Text>
-          {renderAddressDetails(data.supplierDetails, data.vendorCode)}
+          {renderAddressDetails(data.supplierDetails)}
         </View>
         <View style={[styles.gridItem, { borderRight: "none" }]}>
           <Text style={styles.label}>Ship To (Consignee)</Text>
