@@ -96,6 +96,8 @@ const SaudaDetails = ({ data }) => {
     const msme = msmeNo || mandiLicense || "";
     const panVal = panNo || pan || panNumber || "";
     const gstVal = gstNo || gst || gstin || gstNumber || "";
+    const displayVendorCode =
+      String(vendorCode || "").trim() || "Not Available";
 
     if (addr || dist || st || p) {
       parts.push(
@@ -108,7 +110,7 @@ const SaudaDetails = ({ data }) => {
     if (panVal) parts.push(`PAN No: ${panVal}`);
     if (gstVal) parts.push(`GST: ${gstVal}`);
     if (msme) parts.push(`Mandii License ${msme}`);
-    if (vendorCode) parts.push(`Vendor Code: ${vendorCode}`);
+    parts.push(`Vendor Code: ${displayVendorCode}`);
 
     if (parts.length === 0) return null;
 
