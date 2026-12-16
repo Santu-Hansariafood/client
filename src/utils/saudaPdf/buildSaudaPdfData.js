@@ -373,6 +373,8 @@ export const buildSaudaPdfData = ({
     vendorCodeBuyerId: matchingBuyerCompany?._id || "",
     vendorCodeGroupId: buyerGroupId,
     vendorCodeSellerId: sellerId,
+    vendorCodeSellerCompany:
+      normalizedSupplierKey || matchingSupplier?.companyName || "",
     consignee: resolvedConsigneeName,
     consigneeDetails: finalConsigneeDetails,
     supplierDetails: toUnifiedDetails(matchingSupplier),

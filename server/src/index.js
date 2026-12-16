@@ -46,6 +46,7 @@ import auditReportRoutes from "./routes/auditReports.js";
 import paymentRoutes from "./routes/payments.js";
 import paymentReceivedRoutes from "./routes/paymentReceived.js";
 import vendorCodeRoutes from "./routes/vendorCodes.js";
+import sellerCompanyVendorCodeRoutes from "./routes/sellerCompanyVendorCodes.js";
 import expenseCategoryRoutes from "./routes/expenseCategories.js";
 import expenseRequestRoutes from "./routes/expenseRequests.js";
 import uploadRoutes from "./routes/uploads.js";
@@ -221,6 +222,12 @@ app.use("/api/audit-reports", authJwt, auditReportRoutes);
 app.use("/api/payments", cache(5), authJwt, paymentRoutes);
 app.use("/api/payment-received", authJwt, paymentReceivedRoutes);
 app.use("/api/vendor-codes", cache(5), authJwt, vendorCodeRoutes);
+app.use(
+  "/api/vendor-company-codes",
+  cache(5),
+  authJwt,
+  sellerCompanyVendorCodeRoutes,
+);
 app.use("/api/expense-categories", authJwt, expenseCategoryRoutes);
 app.use("/api/expense-requests", authJwt, expenseRequestRoutes);
 app.use("/api/uploads", authJwt, uploadRoutes);

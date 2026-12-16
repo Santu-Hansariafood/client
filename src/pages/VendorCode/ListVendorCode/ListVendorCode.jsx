@@ -14,10 +14,9 @@ const Actions = lazy(() => import("../../../common/Actions/Actions"));
 const PopupBox = lazy(() => import("../../../common/PopupBox/PopupBox"));
 const DataInput = lazy(() => import("../../../common/DataInput/DataInput"));
 
-const getSellerLabel = (seller) =>
-  (Array.isArray(seller?.companies) && seller.companies.length > 0
-    ? seller.companies.join(", ")
-    : seller?.sellerName) || "N/A";
+const getSellerName = (seller) => seller?.sellerName || "N/A";
+const getSellerCompanyLabel = (vendorCode) =>
+  vendorCode?.sellerCompany || vendorCode?.seller?.companies?.[0] || "N/A";
 
 const ListVendorCode = () => {
   const navigate = useNavigate();
@@ -35,14 +34,16 @@ const ListVendorCode = () => {
     group: null,
     buyer: null,
     seller: null,
+    sellerCompany: null,
     vendorCode: "",
   });
   const [fetchingBuyers, setFetchingBuyers] = useState(false);
+  const [fetchingSellers, setFetchingSellers] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const fetchVendorCodes = useCallback(async () => {
     try {
-      const res = await api.get("/vendor-codes", {
+      const res = await api.get("/vendor-company-codes", {
         params: {
           page: currentPage,
           limit: itemsPerPage,
@@ -83,8 +84,12 @@ const ListVendorCode = () => {
             .map((company) => ({
               value: company._id || company.id,
               label: company.companyName || company.name,
+              groupId:
+                typeof company.groupId === "object"
+                  ? company.groupId?._id || company.groupId?.id
+                  : company.groupId,
             }))
-            .filter((company) => company.value && company.label),
+            .filter((company) => company.value && company.label && company.groupId),
         );
       } catch {
         toast.error("Failed to load buyer companies");
@@ -92,16 +97,14 @@ const ListVendorCode = () => {
         setFetchingBuyers(false);
       }
 
+      setFetchingSellers(true);
       try {
         const data = await fetchAllPages("/sellers", { skipCache: true });
-        setSellers(
-          data.map((seller) => ({
-            value: seller._id,
-            label: getSellerLabel(seller),
-          })),
-        );
+        setSellers(data);
       } catch {
-        toast.error("Failed to load seller companies");
+        toast.error("Failed to load sellers");
+      } finally {
+        setFetchingSellers(false);
       }
     };
 
@@ -111,7 +114,7 @@ const ListVendorCode = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this vendor code?")) {
       try {
-        await api.delete(`/vendor-codes/${id}`);
+        await api.delete(`/vendor-company-codes/${id}`);
         clearApiCache();
         toast.success("Vendor code deleted successfully");
         fetchVendorCodes();
@@ -137,7 +140,10 @@ const ListVendorCode = () => {
         ? { value: item.buyer._id, label: item.buyer.companyName }
         : null,
       seller: item.seller
-        ? { value: item.seller._id, label: getSellerLabel(item.seller) }
+        ? { value: item.seller._id, label: getSellerName(item.seller) }
+        : null,
+      sellerCompany: item.sellerCompany
+        ? { value: item.sellerCompany, label: item.sellerCompany }
         : null,
       vendorCode: item.vendorCode || "",
     });
@@ -151,11 +157,48 @@ const ListVendorCode = () => {
     }));
   };
 
+  const handleEditGroupChange = (group) => {
+    setEditForm((previous) => ({
+      ...previous,
+      group,
+      buyer: null,
+    }));
+  };
+
+  const handleEditSellerChange = (seller) => {
+    setEditForm((previous) => ({
+      ...previous,
+      seller,
+      sellerCompany: null,
+    }));
+  };
+
+  const buyerOptions = buyers.filter(
+    (buyer) => String(buyer.groupId) === String(editForm.group?.value),
+  );
+  const sellerOptions = sellers
+    .map((seller) => ({
+      value: seller._id || seller.id,
+      label: seller.sellerName,
+    }))
+    .filter((seller) => seller.value && seller.label);
+  const selectedSeller = sellers.find(
+    (seller) => String(seller._id || seller.id) === String(editForm.seller?.value),
+  );
+  const sellerCompanyOptions = [
+    ...new Set(
+      (Array.isArray(selectedSeller?.companies) ? selectedSeller.companies : [])
+        .map((company) => String(company || "").trim())
+        .filter(Boolean),
+    ),
+  ].map((company) => ({ value: company, label: company }));
+
   const handleUpdate = async () => {
     if (
       !editForm.group ||
       !editForm.buyer ||
       !editForm.seller ||
+      !editForm.sellerCompany ||
       !editForm.vendorCode.trim()
     ) {
       toast.error("Please fill all required fields");
@@ -164,10 +207,11 @@ const ListVendorCode = () => {
 
     setIsSaving(true);
     try {
-      await api.put(`/vendor-codes/${selectedItem._id}`, {
+      await api.put(`/vendor-company-codes/${selectedItem._id}`, {
         group: editForm.group.value,
         buyer: editForm.buyer.value,
         seller: editForm.seller.value,
+        sellerCompany: editForm.sellerCompany.value,
         vendorCode: editForm.vendorCode,
       });
       clearApiCache();
@@ -198,7 +242,7 @@ const ListVendorCode = () => {
     (currentPage - 1) * itemsPerPage + index + 1,
     item.group?.groupName || "N/A",
     item.buyer?.companyName || "N/A",
-    getSellerLabel(item.seller),
+    getSellerCompanyLabel(item),
     <span key={item._id} className="font-mono font-bold text-lux-emerald bg-lux-emerald/10 px-2 py-1 rounded">
       {item.vendorCode}
     </span>,
@@ -260,7 +304,8 @@ const ListVendorCode = () => {
               {[
                 ["Group", selectedItem.group?.groupName],
                 ["Buyer Company", selectedItem.buyer?.companyName],
-                ["Seller Company", getSellerLabel(selectedItem.seller)],
+                ["Seller Name", getSellerName(selectedItem.seller)],
+                ["Seller Company", getSellerCompanyLabel(selectedItem)],
                 ["Vendor Code", selectedItem.vendorCode],
                 [
                   "Created At",
@@ -296,24 +341,44 @@ const ListVendorCode = () => {
                 placeholder="Select Group"
                 options={groups}
                 selectedOptions={editForm.group}
-                onChange={(value) => handleEditFieldChange("group", value)}
+                onChange={handleEditGroupChange}
                 required
               />
               <DataDropdown
                 label="Buyer Company"
-                placeholder="Select Buyer Company"
-                options={buyers}
+                placeholder={
+                  editForm.group
+                    ? "Select Buyer Company"
+                    : "Select Group First"
+                }
+                options={buyerOptions}
                 selectedOptions={editForm.buyer}
                 onChange={(value) => handleEditFieldChange("buyer", value)}
-                isDisabled={fetchingBuyers}
+                isDisabled={fetchingBuyers || !editForm.group}
+                required
+              />
+              <DataDropdown
+                label="Seller Name"
+                placeholder="Select Seller Name"
+                options={sellerOptions}
+                selectedOptions={editForm.seller}
+                onChange={handleEditSellerChange}
+                isDisabled={fetchingSellers}
                 required
               />
               <DataDropdown
                 label="Seller Company"
-                placeholder="Select Seller Company"
-                options={sellers}
-                selectedOptions={editForm.seller}
-                onChange={(value) => handleEditFieldChange("seller", value)}
+                placeholder={
+                  editForm.seller
+                    ? "Select Seller Company"
+                    : "Select Seller Name First"
+                }
+                options={sellerCompanyOptions}
+                selectedOptions={editForm.sellerCompany}
+                onChange={(value) =>
+                  handleEditFieldChange("sellerCompany", value)
+                }
+                isDisabled={!editForm.seller || fetchingSellers}
                 required
               />
               <div className="border-t border-[#ece4d2] pt-4">
@@ -345,9 +410,11 @@ const ListVendorCode = () => {
                   disabled={
                     isSaving ||
                     fetchingBuyers ||
+                    fetchingSellers ||
                     !editForm.group ||
                     !editForm.buyer ||
                     !editForm.seller ||
+                    !editForm.sellerCompany ||
                     !editForm.vendorCode
                   }
                   className="rounded-xl bg-gradient-to-r from-lux-emerald to-lux-deep px-6 py-2 font-bold text-white shadow-md transition-all hover:brightness-110 active:scale-95 disabled:opacity-60"

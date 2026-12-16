@@ -50,8 +50,12 @@ const AddVendorCode = () => {
           .map((company) => ({
             value: company._id || company.id,
             label: company.companyName || company.name,
+            groupId:
+              typeof company.groupId === "object"
+                ? company.groupId?._id || company.groupId?.id
+                : company.groupId,
           }))
-          .filter((company) => company.value && company.label),
+          .filter((company) => company.value && company.label && company.groupId),
       );
     } catch {
       toast.error("Failed to load buyer companies");
@@ -83,6 +87,14 @@ const AddVendorCode = () => {
     }));
   };
 
+  const handleGroupChange = (group) => {
+    setForm((previous) => ({
+      ...previous,
+      group,
+      buyer: null,
+    }));
+  };
+
   const handleSellerChange = (seller) => {
     setForm((previous) => ({
       ...previous,
@@ -107,6 +119,9 @@ const AddVendorCode = () => {
         .filter(Boolean),
     ),
   ].map((company) => ({ value: company, label: company }));
+  const buyerOptions = buyers.filter(
+    (buyer) => String(buyer.groupId) === String(form.group?.value),
+  );
 
   const handleVendorCodeChange = (e) => {
     let val = e.target.value.toUpperCase();
@@ -132,10 +147,11 @@ const AddVendorCode = () => {
 
     setLoading(true);
     try {
-      await api.post("/vendor-codes", {
+      await api.post("/vendor-company-codes", {
         group: form.group.value,
         buyer: form.buyer.value,
         seller: form.seller.value,
+        sellerCompany: form.sellerCompany.value,
         vendorCode: form.vendorCode,
       });
       clearApiCache();
@@ -195,18 +211,22 @@ const AddVendorCode = () => {
                     placeholder="Select Group"
                     options={groups}
                     selectedOptions={form.group}
-                    onChange={(val) => handleChange("group", val)}
+                    onChange={handleGroupChange}
                     required
                   />
 
                   <div className="relative">
                     <DataDropdown
                       label="Buyer Company"
-                      placeholder="Select Buyer Company"
-                      options={buyers}
+                      placeholder={
+                        form.group
+                          ? "Select Buyer Company"
+                          : "Select Group First"
+                      }
+                      options={buyerOptions}
                       selectedOptions={form.buyer}
                       onChange={(val) => handleChange("buyer", val)}
-                      isDisabled={fetchingBuyers}
+                      isDisabled={fetchingBuyers || !form.group}
                       required
                     />
                     {fetchingBuyers && (
