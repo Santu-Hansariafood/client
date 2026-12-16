@@ -15,7 +15,9 @@ const PopupBox = lazy(() => import("../../../common/PopupBox/PopupBox"));
 const DataInput = lazy(() => import("../../../common/DataInput/DataInput"));
 
 const getSellerLabel = (seller) =>
-  seller?.companies?.[0] || seller?.sellerName || "N/A";
+  (Array.isArray(seller?.companies) && seller.companies.length > 0
+    ? seller.companies.join(", ")
+    : seller?.sellerName) || "N/A";
 
 const ListVendorCode = () => {
   const navigate = useNavigate();
@@ -60,18 +62,14 @@ const ListVendorCode = () => {
   useEffect(() => {
     const fetchEditOptions = async () => {
       try {
-        const response = await api.get("/groups", {
-          params: { limit: 0 },
-          skipCache: true,
-        });
-        const data = Array.isArray(response.data)
-          ? response.data
-          : response.data?.data || [];
+        const data = await fetchAllPages("/groups", { skipCache: true });
         setGroups(
-          data.map((group) => ({
-            value: group._id,
-            label: group.groupName,
-          })),
+          data
+            .map((group) => ({
+              value: group._id || group.id,
+              label: group.groupName || group.name,
+            }))
+            .filter((group) => group.value && group.label),
         );
       } catch {
         toast.error("Failed to load groups");
@@ -81,10 +79,12 @@ const ListVendorCode = () => {
       try {
         const data = await fetchAllPages("/companies", { skipCache: true });
         setBuyers(
-          data.map((company) => ({
-            value: company._id,
-            label: company.companyName,
-          })),
+          data
+            .map((company) => ({
+              value: company._id || company.id,
+              label: company.companyName || company.name,
+            }))
+            .filter((company) => company.value && company.label),
         );
       } catch {
         toast.error("Failed to load buyer companies");

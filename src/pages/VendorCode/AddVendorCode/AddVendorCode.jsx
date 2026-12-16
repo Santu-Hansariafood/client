@@ -26,16 +26,14 @@ const AddVendorCode = () => {
 
   const fetchGroups = async () => {
     try {
-      const res = await api.get("/groups", {
-        params: { limit: 0 },
-        skipCache: true,
-      });
-      const data = Array.isArray(res.data) ? res.data : res.data.data || [];
+      const data = await fetchAllPages("/groups", { skipCache: true });
       setGroups(
-        data.map((g) => ({
-          value: g._id,
-          label: g.groupName,
-        })),
+        data
+          .map((group) => ({
+            value: group._id || group.id,
+            label: group.groupName || group.name,
+          }))
+          .filter((group) => group.value && group.label),
       );
     } catch {
       toast.error("Failed to load groups");
@@ -47,10 +45,12 @@ const AddVendorCode = () => {
     try {
       const data = await fetchAllPages("/companies", { skipCache: true });
       setBuyers(
-        data.map((c) => ({
-          value: c._id,
-          label: c.companyName,
-        })),
+        data
+          .map((company) => ({
+            value: company._id || company.id,
+            label: company.companyName || company.name,
+          }))
+          .filter((company) => company.value && company.label),
       );
     } catch {
       toast.error("Failed to load buyer companies");
@@ -62,11 +62,14 @@ const AddVendorCode = () => {
   const fetchSellers = async () => {
     try {
       const data = await fetchAllPages("/sellers", { skipCache: true });
-      const formatted = data.map((s) => ({
-        value: s._id,
-        label:
-          s.companies && s.companies.length > 0 ? s.companies[0] : s.sellerName,
-      }));
+      const formatted = data
+        .map((seller) => ({
+          value: seller._id || seller.id,
+          label: Array.isArray(seller.companies) && seller.companies.length > 0
+            ? seller.companies.join(", ")
+            : seller.sellerName,
+        }))
+        .filter((seller) => seller.value && seller.label);
       setSellers(formatted);
     } catch (err) {
       console.error(err);
