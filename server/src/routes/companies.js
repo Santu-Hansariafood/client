@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Company from "../models/Company.js";
 import Consignee from "../models/Consignee.js";
 import Group from "../models/Group.js";
+import { invalidate } from "../middleware/cache.js";
 
 const router = Router();
 
@@ -267,6 +268,7 @@ router.post("/", async (req, res) => {
     const created = await Company.findById(saved._id)
       .populate(companyPopulate)
       .lean();
+    invalidate("/api/companies");
     res.status(201).json(mapCompanyForClient(created));
   } catch (error) {
     res.status(400).json({
@@ -376,6 +378,7 @@ router.put("/:id", async (req, res) => {
       });
     }
 
+    invalidate("/api/companies");
     res.json(mapCompanyForClient(updated));
   } catch (error) {
     res.status(400).json({
@@ -394,6 +397,7 @@ router.delete("/:id", async (req, res) => {
       });
     }
 
+    invalidate("/api/companies");
     res.json({
       message: "Company deleted successfully",
     });

@@ -164,6 +164,7 @@ const AddVendorCode = () => {
                 <div className="space-y-4">
                   <DataDropdown
                     label="Select Group"
+                    placeholder="Select Group"
                     options={groups}
                     selectedOptions={form.group}
                     onChange={(val) => handleChange("group", val)}
@@ -173,6 +174,7 @@ const AddVendorCode = () => {
                   <div className="relative">
                     <DataDropdown
                       label="Buyer Company"
+                      placeholder="Select Buyer Company"
                       options={buyers}
                       selectedOptions={form.buyer}
                       onChange={(val) => handleChange("buyer", val)}
@@ -200,6 +202,7 @@ const AddVendorCode = () => {
 
                 <DataDropdown
                   label="Seller Company"
+                  placeholder="Select Seller Company"
                   options={sellers}
                   selectedOptions={form.seller}
                   onChange={(val) => handleChange("seller", val)}

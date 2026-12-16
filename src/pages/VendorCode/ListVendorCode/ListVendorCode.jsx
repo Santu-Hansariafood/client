@@ -293,6 +293,7 @@ const ListVendorCode = () => {
             <div className="space-y-5 p-2">
               <DataDropdown
                 label="Group"
+                placeholder="Select Group"
                 options={groups}
                 selectedOptions={editForm.group}
                 onChange={(value) => handleEditFieldChange("group", value)}
@@ -300,6 +301,7 @@ const ListVendorCode = () => {
               />
               <DataDropdown
                 label="Buyer Company"
+                placeholder="Select Buyer Company"
                 options={buyers}
                 selectedOptions={editForm.buyer}
                 onChange={(value) => handleEditFieldChange("buyer", value)}
@@ -308,6 +310,7 @@ const ListVendorCode = () => {
               />
               <DataDropdown
                 label="Seller Company"
+                placeholder="Select Seller Company"
                 options={sellers}
                 selectedOptions={editForm.seller}
                 onChange={(value) => handleEditFieldChange("seller", value)}

@@ -129,6 +129,7 @@ router.post("/", async (req, res) => {
   try {
     const seller = await Seller.create(req.body);
     invalidate("/api/bids");
+    invalidate("/api/sellers");
 
     res.status(201).json(seller);
   } catch (error) {
@@ -148,6 +149,7 @@ router.put("/:id", async (req, res) => {
     }
 
     invalidate("/api/bids");
+    invalidate("/api/sellers");
     res.json(updated);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -163,6 +165,7 @@ router.delete("/:id", async (req, res) => {
     }
 
     invalidate("/api/bids");
+    invalidate("/api/sellers");
     res.json({ message: "Seller deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
