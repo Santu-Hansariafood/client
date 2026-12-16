@@ -41,7 +41,7 @@ const Buttons = React.memo(({
     onClick(e);
   }, [onClick, disabled, loading, createRipple]);
 
-  const baseStyles = `relative overflow-hidden rounded-2xl font-bold tracking-tight focus:outline-none transition-all duration-300 font-serif select-none
+  const baseStyles = `relative overflow-hidden rounded-[1.125rem] sm:rounded-2xl font-bold tracking-tight focus:outline-none transition-all duration-300 font-serif select-none
     ${disabled || loading ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:shadow-xl active:scale-[0.97] hover:-translate-y-0.5"}
     ${fullWidth ? "w-full" : ""}`;
 

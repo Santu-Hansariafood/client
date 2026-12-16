@@ -1,10 +1,8 @@
 import { useMemo } from "react";
 
 export const MODERN_CHART_MARGIN = { top: 18, right: 16, left: 0, bottom: 10 };
-export const MODERN_CHART_MARGIN_MOBILE = { top: 14, right: 10, left: -6, bottom: 6 };
+export const MODERN_CHART_MARGIN_MOBILE = { top: 12, right: 8, left: -6, bottom: 4 };
 
-// SVG presentation attributes accept CSS custom properties, so the shared
-// chart ink follows the active colour scheme (see --chart-* in index.css).
 export const MODERN_AXIS_TICK = {
   fill: "var(--chart-tick)",
   fontSize: 11,
@@ -29,27 +27,27 @@ export const MODERN_BAR_CURSOR = {
 };
 
 export const MODERN_BAR_ANIMATION = {
-  animationDuration: 1600,
+  animationDuration: 1200,
+  animationEasing: "ease-out",
+  animationBegin: 40,
+};
+
+export const MODERN_AREA_ANIMATION = {
+  animationDuration: 1400,
   animationEasing: "ease-out",
   animationBegin: 60,
 };
 
-export const MODERN_AREA_ANIMATION = {
-  animationDuration: 1900,
-  animationEasing: "ease-out",
-  animationBegin: 100,
-};
-
 export const MODERN_LINE_ANIMATION = {
-  animationDuration: 2000,
+  animationDuration: 1500,
   animationEasing: "ease-out",
-  animationBegin: 140,
+  animationBegin: 80,
 };
 
 export const MODERN_PIE_ANIMATION = {
-  animationDuration: 1500,
+  animationDuration: 1100,
   animationEasing: "ease-out",
-  animationBegin: 120,
+  animationBegin: 60,
 };
 
 export const MODERN_LINE_DOT = {
@@ -232,7 +230,6 @@ export const modernActiveBar = (fillUrl) => ({
   filter: "brightness(1.12) drop-shadow(0 4px 8px rgba(0,0,0,0.12))",
 });
 
-/** Flat 2D rounded bar used as the shared `shape` for every bar series. */
 export const RoundedBarShape = ({ x, y, width, height, fill }) => {
   if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
     return null;

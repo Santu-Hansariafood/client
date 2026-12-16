@@ -33,11 +33,11 @@ const ExpandableCell = ({ content }) => {
           expanded
             ? undefined
             : {
-                display: "-webkit-box",
-                WebkitBoxOrient: "vertical",
-                WebkitLineClamp: 2,
-                overflow: "hidden",
-              }
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: 2,
+              overflow: "hidden",
+            }
         }
       >
         {content}
@@ -91,7 +91,7 @@ const Tables = React.memo(({ headers, rows, desktopOnly = false }) => {
               return (
                 <div
                   key={rowIndex}
-                  className="overflow-hidden rounded-2xl border border-[#e9e2d3] bg-lux-cream shadow-[0_10px_26px_-22px_rgba(6,95,70,0.4)]"
+                  className="overflow-hidden rounded-[1.125rem] border border-[#e9e2d3] bg-lux-cream shadow-[0_10px_26px_-22px_rgba(6,95,70,0.4)]"
                 >
                   <div className="flex items-start gap-3 border-b border-[#ece4d2]/70 bg-gradient-to-r from-lux-ivory to-lux-cream px-3.5 py-3 sm:px-4">
                     <span className="mt-0.5 inline-flex h-7 min-w-[1.75rem] shrink-0 items-center justify-center rounded-lg bg-lux-emerald/10 px-1.5 text-xs font-extrabold text-lux-emerald ring-1 ring-lux-emerald/15">

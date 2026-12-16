@@ -80,8 +80,8 @@ const PopupBox = ({
               title="Close"
               className="
                 flex items-center justify-center
-                w-10 h-10 sm:w-11 sm:h-11
-                rounded-2xl
+                w-11 h-11
+                rounded-[1.125rem] sm:rounded-2xl
                 text-lux-muted hover:text-lux-ink hover:bg-[#f2eee2]
                 transition-all duration-300 cubic-bezier(0.2, 0.8, 0.2, 1)
                 focus:outline-none focus:ring-2 focus:ring-lux-gold/50

@@ -48,7 +48,7 @@ const DataInput = ({
       <div className={`relative ${error ? "animate-shake" : ""}`}>
         <div
           className={`
-            absolute -inset-px rounded-2xl transition-all duration-400 ease-out pointer-events-none opacity-0 blur-sm
+            absolute -inset-px rounded-[1.125rem] sm:rounded-2xl transition-all duration-400 ease-out pointer-events-none opacity-0 blur-sm
             ${isFocused && !error && !disabled ? "opacity-100 bg-gradient-to-r from-lux-gold/30 via-lux-gold-soft/25 to-lux-emerald/20" : ""}
             ${error && !disabled ? "opacity-100 bg-gradient-to-r from-red-400/30 via-red-500/30 to-red-400/30" : ""}
           `}
@@ -119,7 +119,7 @@ const DataInput = ({
           className={`
             peer relative w-full ${iconPadding || (floatingLabel && label ? "px-4 sm:px-5 pt-5 sm:pt-5.5 pb-2.5 sm:pb-3" : "px-4 sm:px-5 py-3 sm:py-3.5")}
             ${sizeStyles}
-            bg-lux-cream rounded-2xl outline-none
+            bg-lux-cream rounded-[1.125rem] sm:rounded-2xl outline-none
             transition-all duration-300 cubic-bezier(0.2, 0.8, 0.2, 1)
             font-semibold tracking-tight text-lux-ink
             placeholder:text-transparent sm:placeholder:text-lux-muted

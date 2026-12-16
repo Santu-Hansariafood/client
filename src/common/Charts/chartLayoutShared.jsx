@@ -1,28 +1,15 @@
 import { useEffect, useState } from "react";
 import { FaChartLine } from "react-icons/fa";
 
-/** Responsive layout primitives for dashboard chart panels. */
-
-/** Chart plot area — scales with viewport, capped for large screens. */
 export const CHART_AREA_CLASS =
-  "relative w-full min-h-[210px] h-[clamp(210px,52vw,400px)] sm:min-h-[250px] transition-all duration-500 ease-out";
+  "relative w-full min-h-[230px] h-[clamp(230px,56vw,400px)] sm:min-h-[250px] transition-all duration-500 ease-out";
 
 export const CHART_LOADING_CLASS = `${CHART_AREA_CLASS} flex items-center justify-center`;
 
-/**
- * Framed 3D chart stage shared by every dashboard chart: the gold radial
- * backdrop + perspective from `.dashboard-chart-stage`, plus the cream
- * framed surface. Using one class keeps the Grid and Stack layouts uniform.
- */
 export const CHART_STAGE_CLASS = `${CHART_AREA_CLASS} dashboard-chart-stage rounded-2xl sm:rounded-3xl bg-gradient-to-br from-lux-cream via-[#f7f4ec] to-lux-cream border border-[#e9e2d3] shadow-sm overflow-hidden`;
 
-/** Inner padding wrapper so plots never touch the framed stage border. */
 export const CHART_STAGE_INNER_CLASS = "w-full h-full p-2 sm:p-3 animate-fade-in";
 
-/**
- * Modern animated multi-ring spinner + dots for chart loading states.
- * Matches the luxury emerald/gold visual language.
- */
 export const ChartSpinner = ({ colorClass = "border-lux-emerald", subtitle = "Loading data" }) => (
   <div className="flex flex-col items-center gap-3 animate-fade-in">
     <div className="relative flex items-center justify-center h-14 w-14 sm:h-16 sm:w-16">
@@ -152,11 +139,10 @@ export const ChartPeriodToggle = ({ options, value, onChange, activeClass }) => 
             key={type}
             type="button"
             onClick={() => onChange(type)}
-            className={`relative px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[9px] sm:text-[10px] font-black transition-all duration-350 uppercase tracking-widest whitespace-nowrap overflow-hidden ${
-              isActive
+            className={`relative px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[9px] sm:text-[10px] font-black transition-all duration-350 uppercase tracking-widest whitespace-nowrap overflow-hidden ${isActive
                 ? activeClass
                 : "text-lux-muted hover:text-lux-emerald hover:bg-white/60"
-            } ${isActive ? "active:scale-[0.97]" : "active:scale-[0.98]"}`}
+              } ${isActive ? "active:scale-[0.97]" : "active:scale-[0.98]"}`}
           >
             {isActive && (
               <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-lux-gold/70" />

@@ -47,11 +47,11 @@ const SearchBox = ({
     () =>
       Array.isArray(items)
         ? items.map((item) => {
-            if (typeof item === "object" && item !== null) {
-              return Object.values(item).join(" ");
-            }
-            return String(item ?? "");
-          })
+          if (typeof item === "object" && item !== null) {
+            return Object.values(item).join(" ");
+          }
+          return String(item ?? "");
+        })
         : [],
     [items],
   );
@@ -80,7 +80,7 @@ const SearchBox = ({
         className={`
           flex items-center justify-center shrink-0
           w-12 h-12 sm:w-11 sm:h-11
-          rounded-2xl
+          rounded-[1.125rem] sm:rounded-2xl
           bg-lux-cream border border-[#e6dcc4]
           text-lux-gold
           shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]
@@ -109,7 +109,7 @@ const SearchBox = ({
     >
       <div
         className={`
-          absolute -inset-0.5 rounded-2xl transition-all duration-400 ease-out pointer-events-none opacity-0 blur-md
+          absolute -inset-0.5 rounded-[1.125rem] sm:rounded-2xl transition-all duration-400 ease-out pointer-events-none opacity-0 blur-md
           ${isFocused ? "opacity-100 bg-gradient-to-r from-lux-gold/30 via-lux-gold-soft/25 to-lux-emerald/20" : ""}
         `}
       />
@@ -118,7 +118,8 @@ const SearchBox = ({
           relative flex items-center
           w-full sm:min-w-[280px] sm:max-w-sm
           bg-lux-cream border-2
-          rounded-2xl
+          rounded-[1.125rem] sm:rounded-2xl
+          min-h-[48px] sm:min-h-[52px]
           px-3.5 sm:px-4 py-2.5 sm:py-3
           transition-all duration-350 cubic-bezier(0.2, 0.8, 0.2, 1)
           ${isFocused
