@@ -70,24 +70,15 @@ const DataInput = ({
         {floatingLabel && label && (
           <label
             className={`
-              absolute z-10 pointer-events-none
-              font-bold uppercase tracking-widest font-serif truncate max-w-[calc(100%-3rem)]
+              absolute z-10 pointer-events-none font-serif
               transition-all duration-300 cubic-bezier(0.2, 0.8, 0.2, 1)
-              bg-lux-cream px-1 rounded
               ${Icon ? "left-10 sm:left-11" : "left-4 sm:left-5"}
-              top-0 -translate-y-0
-              text-[10px] sm:text-xs
               ${isActive
-                ? `text-lux-gold ${error ? "!text-red-500" : ""}`
-                : "text-lux-muted"
+                ? `top-0 -translate-y-0 max-w-[calc(100%-3rem)] truncate bg-lux-cream px-1 rounded text-[10px] sm:text-xs font-bold uppercase tracking-widest ${
+                    error ? "!text-red-500" : "text-lux-gold"
+                  }`
+                : "right-4 sm:right-5 top-1/2 -translate-y-1/2 px-0 text-sm sm:text-base font-semibold normal-case tracking-normal leading-snug text-lux-muted whitespace-normal break-words"
               }
-              ${!hasValue && !isFocused ? `
-                top-1/2 -translate-y-1/2
-                text-sm sm:text-base normal-case tracking-normal font-semibold text-lux-muted
-                px-0 bg-transparent
-                ${Icon ? "left-10 sm:left-11" : "left-4 sm:left-5"}
-              ` : ""}
-              ${error && isActive ? "!text-red-500" : ""}
             `}
           >
             {label} {required && <span className={isActive ? "text-red-500" : "text-red-400"}>*</span>}

@@ -26,7 +26,10 @@ const AddVendorCode = () => {
 
   const fetchGroups = async () => {
     try {
-      const res = await api.get("/groups", { params: { limit: 0 } });
+      const res = await api.get("/groups", {
+        params: { limit: 0 },
+        skipCache: true,
+      });
       const data = Array.isArray(res.data) ? res.data : res.data.data || [];
       setGroups(
         data.map((g) => ({
@@ -39,12 +42,10 @@ const AddVendorCode = () => {
     }
   };
 
-  const fetchBuyers = async (groupId) => {
+  const fetchBuyers = async () => {
     setFetchingBuyers(true);
     try {
-      const data = await fetchAllPages("/companies", {
-        params: { groupId },
-      });
+      const data = await fetchAllPages("/companies", { skipCache: true });
       setBuyers(
         data.map((c) => ({
           value: c._id,
@@ -60,7 +61,7 @@ const AddVendorCode = () => {
 
   const fetchSellers = async () => {
     try {
-      const data = await fetchAllPages("/sellers");
+      const data = await fetchAllPages("/sellers", { skipCache: true });
       const formatted = data.map((s) => ({
         value: s._id,
         label:
@@ -75,6 +76,7 @@ const AddVendorCode = () => {
 
   useEffect(() => {
     fetchGroups();
+    fetchBuyers();
     fetchSellers();
   }, []);
 
@@ -82,16 +84,7 @@ const AddVendorCode = () => {
     setForm((prev) => ({
       ...prev,
       [field]: value,
-      ...(field === "group" && { buyer: null }),
     }));
-
-    if (field === "group") {
-      if (value?.value) {
-        fetchBuyers(value.value);
-      } else {
-        setBuyers([]);
-      }
-    }
   };
 
   const handleVendorCodeChange = (e) => {
@@ -183,7 +176,7 @@ const AddVendorCode = () => {
                       options={buyers}
                       selectedOptions={form.buyer}
                       onChange={(val) => handleChange("buyer", val)}
-                      isDisabled={!form.group || fetchingBuyers}
+                      isDisabled={fetchingBuyers}
                       required
                     />
                     {fetchingBuyers && (

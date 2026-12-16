@@ -268,6 +268,10 @@ const DataDropdown = React.memo(({
               color: palette.placeholder,
               fontWeight: 500,
               fontSize: "14px",
+              whiteSpace: "normal",
+              overflowWrap: "anywhere",
+              textOverflow: "clip",
+              lineHeight: 1.35,
             }),
 
             singleValue: (provided) => ({
@@ -275,6 +279,10 @@ const DataDropdown = React.memo(({
               color: palette.singleValue,
               fontWeight: 600,
               fontSize: "14px",
+              whiteSpace: "normal",
+              overflowWrap: "anywhere",
+              textOverflow: "clip",
+              lineHeight: 1.35,
             }),
 
             multiValue: (provided) => ({
