@@ -103,7 +103,7 @@ const PaymentForm = ({
 
   return (
     <div className="fixed inset-0 z-[99999] flex items-end justify-center bg-[#062e25]/70 p-0 backdrop-blur-sm animate-modal-backdrop sm:items-center sm:p-4">
-      <div className="relative max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-t-[2rem] border border-[#e9e2d3] bg-lux-cream p-4 shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] animate-modal-mobile sm:rounded-[2rem] sm:p-6 md:p-8 md:animate-modal-desktop">
+      <div className="relative max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-t-[2rem] border border-[#e9e2d3] bg-lux-cream lux-pattern p-4 shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] animate-modal-mobile sm:rounded-[2rem] sm:p-6 md:p-8 md:animate-modal-desktop">
         <div className="mb-6 flex items-center justify-between gap-3 border-b border-[#ece4d2] pb-4">
           <h2 className="font-serif text-xl font-semibold uppercase tracking-tight text-lux-ink sm:text-2xl">
             {payment ? "Edit Payment" : "Add New Payment"}

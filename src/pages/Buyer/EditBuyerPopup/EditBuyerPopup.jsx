@@ -586,7 +586,7 @@ const EditBuyerPopup = ({ buyer, isOpen, onClose, onUpdate }) => {
       >
         <div
           ref={dialogPanelRef}
-          className="relative flex w-full max-w-5xl max-h-[94vh] flex-col overflow-hidden rounded-t-[2rem] border border-[#e9e2d3] bg-lux-cream shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] animate-modal-mobile sm:rounded-[2rem] md:animate-modal-desktop"
+          className="relative flex w-full max-w-5xl max-h-[94vh] flex-col overflow-hidden rounded-t-[2rem] border border-[#e9e2d3] bg-lux-cream lux-pattern shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] animate-modal-mobile sm:rounded-[2rem] md:animate-modal-desktop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-buyer-title"

@@ -45,7 +45,7 @@ const PopupBox = ({
       <div
         className={`
           relative ${width} ${height} max-w-full max-h-full
-          bg-lux-cream
+          bg-lux-cream lux-pattern
           sm:rounded-[2rem] rounded-t-[2rem] sm:rounded-b-[2rem] rounded-b-none
           shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]
           sm:border border-[#e9e2d3]

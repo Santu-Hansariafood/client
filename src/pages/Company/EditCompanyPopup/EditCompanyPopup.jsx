@@ -357,7 +357,7 @@ const EditCompanyPopup = ({ company, isOpen, onClose, onUpdate }) => {
   return (
     <Suspense fallback={<Loading />}>
       <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-[#062e25]/70 backdrop-blur-sm animate-modal-backdrop p-0 sm:p-4">
-        <div className="relative w-full max-w-5xl max-h-[94vh] overflow-y-auto rounded-t-[2rem] border border-[#e9e2d3] bg-lux-cream p-4 sm:p-8 shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] animate-modal-mobile sm:rounded-[2rem] md:animate-modal-desktop">
+        <div className="relative w-full max-w-5xl max-h-[94vh] overflow-y-auto rounded-t-[2rem] border border-[#e9e2d3] bg-lux-cream lux-pattern p-4 sm:p-8 shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] animate-modal-mobile sm:rounded-[2rem] md:animate-modal-desktop">
           <button
             className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-2xl text-lux-muted transition hover:bg-[#f2eee2] hover:text-lux-ink active:scale-90"
             onClick={onClose}

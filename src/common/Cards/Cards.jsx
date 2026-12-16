@@ -26,7 +26,7 @@ const Cards = ({ title, count, icon: Icon, link, state, color, index = 0 }) => {
         rounded-[1.125rem] sm:rounded-3xl
         p-3.5 sm:p-4 lg:p-6
         min-h-[110px] sm:min-h-[140px]
-        bg-lux-cream border border-[#e9e2d3] shadow-[0_1px_2px_rgba(16,42,34,0.06),0_14px_30px_-22px_rgba(6,95,70,0.38)] sm:shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]
+        bg-lux-cream lux-pattern border border-[#e9e2d3] shadow-[0_1px_2px_rgba(16,42,34,0.06),0_14px_30px_-22px_rgba(6,95,70,0.38)] sm:shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]
         backdrop-blur-xl
         transition-all duration-400 cubic-bezier(0.2, 0.8, 0.2, 1)
         hover:shadow-2xl hover:-translate-y-1.5 hover:border-[#dccfa8]

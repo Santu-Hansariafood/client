@@ -87,7 +87,7 @@ const EditEmployeePopup = ({ employee, isOpen, onClose, onUpdate }) => {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-[#062e25]/70 backdrop-blur-sm animate-modal-backdrop p-0 sm:p-4">
-      <div className="relative flex w-full max-w-2xl max-h-[94vh] flex-col overflow-y-auto rounded-t-[2rem] border border-[#e9e2d3] bg-lux-cream shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] animate-modal-mobile sm:rounded-[2rem] md:animate-modal-desktop">
+      <div className="relative flex w-full max-w-2xl max-h-[94vh] flex-col overflow-y-auto rounded-t-[2rem] border border-[#e9e2d3] bg-lux-cream lux-pattern shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] animate-modal-mobile sm:rounded-[2rem] md:animate-modal-desktop">
         <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#ece4d2] bg-lux-cream/95 px-4 py-4 backdrop-blur-xl sm:px-6">
           <h2 className="font-serif text-base font-bold uppercase tracking-tight text-lux-ink sm:text-lg md:text-xl">Edit Employee</h2>
           <button

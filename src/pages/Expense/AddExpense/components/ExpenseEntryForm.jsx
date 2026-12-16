@@ -70,7 +70,7 @@ const ExpenseEntryForm = ({
   }, 0);
 
   return (
-    <section className="overflow-hidden rounded-[1.5rem] border border-[#e7dec9] bg-white shadow-[0_18px_45px_rgba(41,77,65,0.08)]">
+    <section className="overflow-hidden rounded-[1.5rem] border border-[#e7dec9] bg-white lux-pattern shadow-[0_18px_45px_rgba(41,77,65,0.08)]">
       <div className="flex flex-col justify-between gap-3 border-b border-[#eee6d4] bg-gradient-to-r from-lux-ivory to-lux-cream px-4 py-5 sm:flex-row sm:items-center sm:px-6">
         <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-lux-ink">
           <FaPaperPlane className="text-sm text-lux-emerald" />{" "}

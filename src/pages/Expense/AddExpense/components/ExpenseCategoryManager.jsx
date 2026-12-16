@@ -38,7 +38,7 @@ const ExpenseCategoryManager = ({ categories, refreshCategories }) => {
   };
 
   return (
-    <section className="space-y-6 rounded-2xl border border-[#ece4d2] bg-lux-ivory p-4 sm:p-6">
+    <section className="space-y-6 rounded-2xl border border-[#ece4d2] bg-lux-ivory lux-pattern p-4 sm:p-6">
       <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-lux-ink">
         <FaPlus className="text-sm text-lux-emerald" /> Create Expense Category
       </h2>
