@@ -15,6 +15,7 @@ const AddVendorCode = () => {
     group: null,
     buyer: null,
     seller: null,
+    sellerCompany: null,
     vendorCode: "",
   });
 
@@ -62,15 +63,7 @@ const AddVendorCode = () => {
   const fetchSellers = async () => {
     try {
       const data = await fetchAllPages("/sellers", { skipCache: true });
-      const formatted = data
-        .map((seller) => ({
-          value: seller._id || seller.id,
-          label: Array.isArray(seller.companies) && seller.companies.length > 0
-            ? seller.companies.join(", ")
-            : seller.sellerName,
-        }))
-        .filter((seller) => seller.value && seller.label);
-      setSellers(formatted);
+      setSellers(data);
     } catch (err) {
       console.error(err);
       toast.error("Failed to load seller companies");
@@ -90,6 +83,31 @@ const AddVendorCode = () => {
     }));
   };
 
+  const handleSellerChange = (seller) => {
+    setForm((previous) => ({
+      ...previous,
+      seller,
+      sellerCompany: null,
+    }));
+  };
+
+  const sellerOptions = sellers
+    .map((seller) => ({
+      value: seller._id || seller.id,
+      label: seller.sellerName,
+    }))
+    .filter((seller) => seller.value && seller.label);
+  const selectedSeller = sellers.find(
+    (seller) => String(seller._id || seller.id) === String(form.seller?.value),
+  );
+  const sellerCompanyOptions = [
+    ...new Set(
+      (Array.isArray(selectedSeller?.companies) ? selectedSeller.companies : [])
+        .map((company) => String(company || "").trim())
+        .filter(Boolean),
+    ),
+  ].map((company) => ({ value: company, label: company }));
+
   const handleVendorCodeChange = (e) => {
     let val = e.target.value.toUpperCase();
     val = val.replace(/[^A-Z0-9]/g, "");
@@ -101,7 +119,13 @@ const AddVendorCode = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.group || !form.buyer || !form.seller || !form.vendorCode) {
+    if (
+      !form.group ||
+      !form.buyer ||
+      !form.seller ||
+      !form.sellerCompany ||
+      !form.vendorCode
+    ) {
       toast.error("Please fill all required fields");
       return;
     }
@@ -126,7 +150,8 @@ const AddVendorCode = () => {
     }
   };
 
-  const isReady = form.group && form.buyer && form.seller;
+  const isReady =
+    form.group && form.buyer && form.seller && form.sellerCompany;
 
   return (
     <AdminPageShell
@@ -204,11 +229,24 @@ const AddVendorCode = () => {
                 </div>
 
                 <DataDropdown
-                  label="Seller Company"
-                  placeholder="Select Seller Company"
-                  options={sellers}
+                  label="Seller Name"
+                  placeholder="Select Seller Name"
+                  options={sellerOptions}
                   selectedOptions={form.seller}
-                  onChange={(val) => handleChange("seller", val)}
+                  onChange={handleSellerChange}
+                  required
+                />
+                <DataDropdown
+                  label="Seller Company"
+                  placeholder={
+                    form.seller
+                      ? "Select Seller Company"
+                      : "Select Seller Name First"
+                  }
+                  options={sellerCompanyOptions}
+                  selectedOptions={form.sellerCompany}
+                  onChange={(val) => handleChange("sellerCompany", val)}
+                  isDisabled={!form.seller}
                   required
                 />
               </div>
