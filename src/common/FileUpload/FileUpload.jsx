@@ -191,7 +191,7 @@ const FileUpload = ({
   };
 
   return (
-    <div className="mb-6 w-full max-w-2xl mx-auto bg-lux-cream/80 rounded-2xl shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] p-6 border border-[#e9e2d3]">
+    <div className="mb-6 w-full max-w-2xl mx-auto bg-lux-cream/80 rounded-2xl shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] p-4 sm:p-6 border border-[#e9e2d3]">
       <div className="flex items-start justify-between mb-3 gap-3">
         <label className="block text-base font-semibold font-serif text-lux-ink">
           {label}
@@ -357,7 +357,7 @@ const FileUpload = ({
                     step={0.1}
                     value={zoom}
                     onChange={(e) => setZoom(Number(e.target.value))}
-                    className="w-48 accent-lux-emerald h-2 rounded-lg appearance-none bg-lux-ivory focus:outline-none focus:ring-2 focus:ring-lux-gold/50"
+                    className="flex-1 min-w-0 max-w-[12rem] accent-lux-emerald h-2 rounded-lg appearance-none bg-lux-ivory focus:outline-none focus:ring-2 focus:ring-lux-gold/50"
                   />
                   <span className="text-sm text-lux-muted w-12 text-center font-medium">
                     {Math.round(zoom * 100)}%
@@ -381,7 +381,7 @@ const FileUpload = ({
                 </div>
               </div>
 
-              <div className="flex justify-end mt-6 space-x-4">
+              <div className="flex flex-wrap justify-end gap-3 sm:gap-4 mt-6">
                 <button
                   onClick={handleUpload}
                   disabled={uploading}
@@ -415,7 +415,7 @@ const FileUpload = ({
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-4">
+              <div className="flex flex-wrap justify-end gap-3 sm:gap-4">
                 <button
                   onClick={handleUpload}
                   disabled={uploading}

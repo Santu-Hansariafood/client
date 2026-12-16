@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import PropTypes from "prop-types";
+import { clearApiCache } from "../../utils/apiClient/apiClient";
 import "react-toastify/dist/ReactToastify.css";
 
 const getPrimaryStorage = () => {
@@ -158,6 +159,10 @@ export const AuthProvider = ({ children }) => {
     const allowedPermissions =
       userData.allowedPermissions || userData.user?.allowedPermissions || [];
 
+    // Drop any cached GET responses from a previous session so the new user
+    // always sees fresh data.
+    clearApiCache();
+
     setIsAuthenticated(true);
     setMobile(mobileValue);
     setUserRole(role);
@@ -206,6 +211,10 @@ export const AuthProvider = ({ children }) => {
     setToken("");
     setRefreshToken("");
     setUser(null);
+
+    // Prevent a subsequent user from being served the previous user's cached
+    // responses.
+    clearApiCache();
 
     [
       "isAuthenticated",

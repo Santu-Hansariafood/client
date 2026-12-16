@@ -136,7 +136,7 @@ const LoginForm = () => {
                 </div>
 
                 {/* Password */}
-                <div className="relative focus-within:scale-[1.01] transition">
+                <div className="focus-within:scale-[1.01] transition">
                   <DataInput
                     label={loginLable.password}
                     placeholder={loginLable.password_placeholder}
@@ -145,19 +145,22 @@ const LoginForm = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     name="password"
                     required
+                    trailing={
+                      <button
+                        type="button"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        title={showPassword ? "Hide password" : "Show password"}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="p-1 -m-1 text-lux-muted hover:text-lux-gold transition-colors"
+                      >
+                        {showPassword ? (
+                          <AiOutlineEyeInvisible size={20} />
+                        ) : (
+                          <AiOutlineEye size={20} />
+                        )}
+                      </button>
+                    }
                   />
-
-                  <button
-                    type="button"
-                    className="absolute right-4 top-[38px] text-lux-muted hover:text-lux-gold transition"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? (
-                      <AiOutlineEye size={20} />
-                    ) : (
-                      <AiOutlineEyeInvisible size={20} />
-                    )}
-                  </button>
                 </div>
 
                 <div className="flex justify-end">

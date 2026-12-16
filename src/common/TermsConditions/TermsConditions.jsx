@@ -8,17 +8,17 @@ const TermsConditions = () => {
   }, []);
 
   return (
-    <div className="bg-gradient-to-br from-lux-cream via-[#f7f4ec] to-lux-cream min-h-screen py-20 px-6">
+    <div className="bg-gradient-to-br from-lux-cream via-[#f7f4ec] to-lux-cream min-h-screen py-20 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-14">
-          <h1 className="text-5xl font-serif font-bold text-lux-ink mb-4">
+          <h1 className="text-4xl sm:text-5xl font-serif font-bold text-lux-ink mb-4">
             Terms & Conditions
           </h1>
 
           <p className="text-lux-muted text-lg">Hansaria Food Private Limited</p>
         </div>
 
-        <div className="backdrop-blur-lg bg-lux-cream/80 border border-[#e9e2d3] shadow-xl rounded-3xl p-10 md:p-14">
+        <div className="backdrop-blur-lg bg-lux-cream/80 border border-[#e9e2d3] shadow-xl rounded-3xl p-6 sm:p-10 md:p-14">
           <Section title="1. Acceptance of Terms">
             These Terms and Conditions (&quot;Terms&quot;) govern access to and
             use of services provided by Hansaria Food Private Limited

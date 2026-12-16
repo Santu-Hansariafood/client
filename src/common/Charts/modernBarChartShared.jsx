@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export const MODERN_CHART_MARGIN = { top: 18, right: 16, left: 0, bottom: 10 };
 export const MODERN_CHART_MARGIN_MOBILE = { top: 12, right: 8, left: -6, bottom: 4 };
@@ -63,20 +63,35 @@ export const MODERN_ACTIVE_DOT = {
   stroke: "var(--chart-dot-ring)",
 };
 
+const DESKTOP_CONFIG = {
+  tick: MODERN_AXIS_TICK,
+  areaStrokeWidth: 5,
+  showFullLegend: true,
+};
+
 export const useResponsiveChartConfig = (viewType = "monthly") => {
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window === "undefined" ? 1280 : window.innerWidth,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setViewportWidth(window.innerWidth));
+    };
+    window.addEventListener("resize", update);
+    window.addEventListener("orientationchange", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("orientationchange", update);
+    };
+  }, []);
+
   return useMemo(() => {
-    if (typeof window === "undefined") {
-      return {
-        margin: MODERN_CHART_MARGIN,
-        tick: MODERN_AXIS_TICK,
-        maxBarSize: 32,
-        barCategoryGap: "24%",
-        areaStrokeWidth: 4,
-        showFullLegend: true,
-      };
-    }
-    const w = window.innerWidth;
-    if (w < 640) {
+    if (viewportWidth < 640) {
       return {
         margin: MODERN_CHART_MARGIN_MOBILE,
         tick: MODERN_AXIS_TICK_MOBILE,
@@ -86,7 +101,7 @@ export const useResponsiveChartConfig = (viewType = "monthly") => {
         showFullLegend: false,
       };
     }
-    if (w < 1024) {
+    if (viewportWidth < 1024) {
       return {
         margin: { ...MODERN_CHART_MARGIN, right: 12 },
         tick: MODERN_AXIS_TICK,
@@ -97,14 +112,12 @@ export const useResponsiveChartConfig = (viewType = "monthly") => {
       };
     }
     return {
+      ...DESKTOP_CONFIG,
       margin: MODERN_CHART_MARGIN,
-      tick: MODERN_AXIS_TICK,
       maxBarSize: viewType === "weekly" ? 52 : 32,
       barCategoryGap: "24%",
-      areaStrokeWidth: 5,
-      showFullLegend: true,
     };
-  }, [viewType]);
+  }, [viewportWidth, viewType]);
 };
 
 export const BarGradientDefs = ({

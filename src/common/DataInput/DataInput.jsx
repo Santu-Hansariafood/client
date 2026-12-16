@@ -22,6 +22,7 @@ const DataInput = ({
   size = "md",
   error,
   icon: Icon,
+  trailing,
   floatingLabel = true,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -36,6 +37,7 @@ const DataInput = ({
         : "px-4.5 sm:px-5 py-3 sm:py-3.5 text-sm sm:text-base min-h-[48px] sm:min-h-[52px]";
 
   const iconPadding = Icon ? "pl-11 sm:pl-12" : "";
+  const trailingPadding = trailing ? "pr-11 sm:pr-12" : "";
 
   return (
     <div className="mb-4 sm:mb-5 w-full animate-fade-in group">
@@ -69,7 +71,7 @@ const DataInput = ({
           <label
             className={`
               absolute z-10 pointer-events-none
-              font-bold uppercase tracking-widest font-serif whitespace-nowrap
+              font-bold uppercase tracking-widest font-serif truncate max-w-[calc(100%-3rem)]
               transition-all duration-300 cubic-bezier(0.2, 0.8, 0.2, 1)
               bg-lux-cream px-1 rounded
               ${Icon ? "left-10 sm:left-11" : "left-4 sm:left-5"}
@@ -132,8 +134,15 @@ const DataInput = ({
             }
             ${disabled ? "bg-lux-ivory cursor-not-allowed opacity-60 select-none" : readOnly ? "bg-lux-ivory/70 cursor-default" : "cursor-text"}
             ${readOnly ? "text-lux-muted" : ""}
+            ${trailingPadding}
           `}
         />
+
+        {trailing && !error && (
+          <div className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 flex items-center">
+            {trailing}
+          </div>
+        )}
 
         {error && (
           <div className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-10 animate-pop-in">
@@ -180,6 +189,7 @@ DataInput.propTypes = {
   size: PropTypes.oneOf(["sm", "md", "lg"]),
   error: PropTypes.string,
   icon: PropTypes.elementType,
+  trailing: PropTypes.node,
   floatingLabel: PropTypes.bool,
 };
 

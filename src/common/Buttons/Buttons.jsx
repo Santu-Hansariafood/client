@@ -41,7 +41,7 @@ const Buttons = React.memo(({
     onClick(e);
   }, [onClick, disabled, loading, createRipple]);
 
-  const baseStyles = `relative overflow-hidden rounded-[1.125rem] sm:rounded-2xl font-bold tracking-tight focus:outline-none transition-all duration-300 font-serif select-none
+  const baseStyles = `relative overflow-hidden rounded-[1.125rem] sm:rounded-2xl font-bold tracking-tight focus:outline-none transition-all duration-300 font-serif select-none max-w-full
     ${disabled || loading ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:shadow-xl active:scale-[0.97] hover:-translate-y-0.5"}
     ${fullWidth ? "w-full" : ""}`;
 
@@ -98,7 +98,7 @@ const Buttons = React.memo(({
       ) : (
         icon && <span className={`shrink-0 transition-transform duration-300 group-hover:scale-110 ${iconSpin}`}>{icon}</span>
       )}
-      <span className="leading-tight whitespace-nowrap">{label}</span>
+      <span className="leading-tight min-w-0 truncate">{label}</span>
     </button>
   );
 });

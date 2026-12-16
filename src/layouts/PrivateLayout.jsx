@@ -59,7 +59,7 @@ const PrivateLayout = () => {
 
         <main
           ref={mainRef}
-          className="flex-1 overflow-y-auto bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100"
+          className="app-main-safe flex-1 overflow-y-auto bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100"
         >
           <div className="min-h-full flex flex-col">
             <div className="flex-1 p-2.5 sm:p-6 lg:p-8">

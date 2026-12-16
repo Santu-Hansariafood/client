@@ -83,7 +83,7 @@ const Pagination = ({
         </span>
       </div>
 
-      <div className="sm:hidden flex items-center justify-between gap-1.5 rounded-2xl border border-[#e9e2d3] bg-gradient-to-br from-lux-cream via-lux-cream to-[#f7f4ec] p-2 shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]">
+      <div className="sm:hidden flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border border-[#e9e2d3] bg-gradient-to-br from-lux-cream via-lux-cream to-[#f7f4ec] p-2 shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]">
         <button
           onClick={() => onPageChange(1)}
           disabled={safeCurrentPage === 1}

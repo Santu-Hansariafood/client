@@ -56,7 +56,7 @@ const Teams = () => {
         <div className="absolute bottom-0 right-0 w-72 h-72 bg-lux-emerald rounded-full blur-3xl opacity-30"></div>
 
         <div className="relative z-10 max-w-3xl">
-          <h1 className="text-5xl md:text-6xl font-serif font-extrabold bg-gradient-to-r from-lux-emerald to-lux-gold bg-clip-text text-transparent">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-extrabold bg-gradient-to-r from-lux-emerald to-lux-gold bg-clip-text text-transparent">
             Our Leadership
           </h1>
 

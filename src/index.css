@@ -1546,3 +1546,88 @@
     display: none !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Mobile app layer (mobile only — web/desktop is untouched).
+   Gives the phone experience a native-app feel.
+------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    touch-action: manipulation;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  main,
+  .overflow-y-auto,
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* No sticky hover "lift" on touch screens */
+  .lux-card-hover:hover {
+    transform: none;
+  }
+
+  /* App bar / home-indicator safe areas (0 on non-notched screens) */
+  .app-header-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .app-main-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* App-style checkboxes: bigger tap target + custom tick (mobile only).
+     Add data-native-checkbox to opt a single control out. */
+  input[type="checkbox"]:not([data-native-checkbox]) {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    min-width: 1.375rem;
+    min-height: 1.375rem;
+    margin: 0;
+    border: 1.5px solid #cbbf9e;
+    border-radius: 0.5rem;
+    background-color: rgb(var(--lux-cream));
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 0.95rem;
+    flex-shrink: 0;
+    vertical-align: middle;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  input[type="checkbox"]:not([data-native-checkbox]):checked {
+    background-color: #065f46;
+    border-color: #065f46;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  input[type="checkbox"]:not([data-native-checkbox]):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.45);
+  }
+
+  input[type="checkbox"]:not([data-native-checkbox]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

@@ -2,6 +2,9 @@ import { useState, useMemo } from "react";
 import { FaFilePdf, FaCalendarAlt, FaBoxOpen } from "react-icons/fa";
 import { jsPDF } from "jspdf";
 import "jspdf-autotable";
+import Buttons from "../../../common/Buttons/Buttons";
+import DataInput from "../../../common/DataInput/DataInput";
+import DataDropdown from "../../../common/DataDropdown/DataDropdown";
 
 const LoadingOverviewTable = ({ loadingEntries }) => {
   const [filterDate, setFilterDate] = useState("");
@@ -113,50 +116,44 @@ const LoadingOverviewTable = ({ loadingEntries }) => {
         </div>
 
         <div className="flex w-full gap-3 sm:w-auto">
-          <button
+          <Buttons
+            label="Export PDF Report"
             onClick={downloadPDF}
             disabled={!sortedData.length}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-lux-emerald to-lux-deep px-5 py-2.5 text-sm font-bold text-lux-gold-soft shadow-lg shadow-lux-emerald/25 ring-1 ring-lux-gold/30 transition hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60 sm:flex-none"
-          >
-            <FaFilePdf size={16} />
-            Export PDF Report
-          </button>
+            icon={<FaFilePdf size={16} />}
+            variant="primary"
+            size="sm"
+            fullWidth
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#ece4d2] bg-lux-cream p-4 shadow-sm sm:p-5 md:grid-cols-3">
-        <div className="space-y-1.5">
-          <label className="ml-1 block text-xs font-bold uppercase tracking-widest text-lux-muted font-serif">
-            Select Month
-          </label>
-          <input
-            type="month"
-            value={filterDate}
-            onChange={(e) => setFilterDate(e.target.value)}
-            className="w-full rounded-xl border border-[#e6dcc4] bg-lux-ivory px-4 py-2.5 text-sm text-lux-ink transition focus:border-lux-gold focus:outline-none focus:ring-2 focus:ring-lux-gold/40"
-          />
-        </div>
+        <DataInput
+          label="Select Month"
+          inputType="month"
+          size="sm"
+          floatingLabel={false}
+          value={filterDate}
+          onChange={(e) => setFilterDate(e.target.value)}
+        />
         <div className="space-y-1.5">
           <label className="ml-1 block text-xs font-bold uppercase tracking-widest text-lux-muted font-serif">
             Commodity Type
           </label>
-          <div className="relative">
-            <select
-              value={filterCommodity}
-              onChange={(e) => setFilterCommodity(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-[#e6dcc4] bg-lux-ivory px-4 py-2.5 text-sm text-lux-ink transition focus:border-lux-gold focus:outline-none focus:ring-2 focus:ring-lux-gold/40"
-            >
-              <option value="">All Commodities</option>
-              {commodities.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-            <FaBoxOpen className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-lux-muted" />
-          </div>
+          <DataDropdown
+            options={[
+              { value: "", label: "All Commodities" },
+              ...commodities.map((c) => ({ value: c, label: c })),
+            ]}
+            selectedOptions={filterCommodity}
+            onChange={(selected) => setFilterCommodity(selected?.value || "")}
+            placeholder="All Commodities"
+            isClearable
+            disableSorting
+          />
         </div>
-        <div className="flex items-end">
+        <div className="flex items-end pb-4 sm:pb-5">
           <div className="flex w-full items-center justify-between rounded-xl border border-emerald-200 bg-emerald-100 p-2.5">
             <span className="text-xs font-bold uppercase text-emerald-700">
               Filtered Total:

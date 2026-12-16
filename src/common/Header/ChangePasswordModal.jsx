@@ -118,8 +118,11 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-lux-cream rounded-2xl shadow-[0_24px_50px_-30px_rgba(6,95,70,0.45)] border border-[#e9e2d3] w-full max-w-md overflow-hidden">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 backdrop-blur-sm p-0 sm:items-center sm:p-4 animate-modal-backdrop">
+      <div className="bg-lux-cream rounded-t-[2rem] sm:rounded-2xl shadow-[0_24px_50px_-30px_rgba(6,95,70,0.45)] border border-[#e9e2d3] w-full max-w-md max-h-[92vh] sm:max-h-[90vh] overflow-y-auto animate-modal-mobile md:animate-modal-desktop">
+        <div className="sm:hidden flex justify-center pt-3">
+          <div className="h-1.5 w-12 rounded-full bg-gradient-to-r from-[#e6dcc4] via-[#dccfa8] to-[#e6dcc4]" />
+        </div>
         <div className="p-6 border-b border-[#ece4d2] flex items-center justify-between">
           <h2 className="font-serif text-xl font-bold text-lux-ink">Change Password</h2>
           <button
@@ -127,7 +130,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
               onClose();
               resetForm();
             }}
-            className="text-lux-muted hover:text-lux-ink transition-colors"
+            className="-m-2 p-2 rounded-xl text-lux-muted hover:text-lux-ink transition-colors"
           >
             <AiOutlineClose size={24} />
           </button>
@@ -180,27 +183,31 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
 
           {step === 3 && (
             <div className="space-y-4">
-              <div className="relative">
-                <DataInput
-                  label="New Password"
-                  placeholder="Enter new password"
-                  inputType={showPassword ? "text" : "password"}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  className="absolute right-4 top-[38px] text-lux-muted hover:text-lux-emerald transition"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <AiOutlineEye size={20} />
-                  ) : (
-                    <AiOutlineEyeInvisible size={20} />
-                  )}
-                </button>
-              </div>
+              <DataInput
+                label="New Password"
+                placeholder="Enter new password"
+                inputType={showPassword ? "text" : "password"}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                trailing={
+                  <button
+                    type="button"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    title={showPassword ? "Hide password" : "Show password"}
+                    className="p-1 text-lux-muted transition hover:text-lux-emerald"
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? (
+                      <AiOutlineEyeInvisible size={20} />
+                    ) : (
+                      <AiOutlineEye size={20} />
+                    )}
+                  </button>
+                }
+              />
               <DataInput
                 label="Confirm Password"
                 placeholder="Confirm new password"

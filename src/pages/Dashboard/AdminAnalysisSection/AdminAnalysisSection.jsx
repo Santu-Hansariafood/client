@@ -1,31 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import html2canvas from "html2canvas";
 import { toast } from "react-toastify";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { FaBrain, FaChartPie, FaDownload, FaFilter, FaSyncAlt } from "react-icons/fa";
 import api from "../../../utils/apiClient/apiClient";
 import DataDropdown from "../../../common/DataDropdown/DataDropdown";
 import DateRangeSelector from "../../../common/DateSelector/DateRangeSelector";
 import Loading from "../../../common/Loading/Loading";
 
-const COLORS = ["#065f46", "#0d7a68", "#12a594", "#c9a227", "#e6cf86", "#b8860b"];
+// Chart code is split into its own chunk so the report stays light until it renders.
+const ModernChart = lazy(() => import("../../../common/Charts/ModernChart/ModernChart"));
+const ModernPieChart = lazy(() => import("../../../common/Charts/ModernPieChart/ModernPieChart"));
+
 const money = (value) => `Rs ${Math.round(Number(value) || 0).toLocaleString("en-IN")}`;
 const tons = (value) => `${(Number(value) || 0).toFixed(3)} tons`;
-const chartValue = (value, name) => [name?.toLowerCase().includes("ton") || name === "Quantity" ? tons(value) : money(value), name];
+const compactMoney = (value) => `Rs ${Number(value || 0).toLocaleString("en-IN", { notation: "compact", maximumFractionDigits: 1 })}`;
+const compactTons = (value) => `${Number(value || 0).toLocaleString("en-IN", { notation: "compact", maximumFractionDigits: 1 })}t`;
+const formatBySeries = (value, name) => (/ton/i.test(name || "") || name === "Quantity" ? tons(value) : money(value));
 
 const AdminAnalysisSection = () => {
   const [sellerCompanies, setSellerCompanies] = useState([]);
@@ -190,10 +180,59 @@ const AdminAnalysisSection = () => {
             </div>
             <div className="mt-4 flex items-start gap-3 rounded-2xl border border-lux-gold/30 bg-lux-cream p-4 text-sm text-lux-ink"><FaBrain className="mt-0.5 shrink-0 text-lux-emerald" /><span>{report?.insights}</span></div>
             <div ref={chartStackRef} className="mt-6 grid grid-cols-1 gap-6 sm:gap-8">
-              <Chart title="Monthly sauda value & quantity"><ResponsiveContainer width="100%" height={280}><LineChart data={monthly}><CartesianGrid stroke="#e0d8c6" strokeDasharray="3 3" /><XAxis dataKey="month" stroke="#5f6f68" /><YAxis yAxisId="left" stroke="#5f6f68" /><YAxis yAxisId="right" orientation="right" stroke="#5f6f68" /><Tooltip formatter={chartValue} /><Legend /><Line yAxisId="left" type="monotone" dataKey="value" name="Value" stroke="#065f46" strokeWidth={3} /><Line yAxisId="right" type="monotone" dataKey="quantity" name="Quantity" stroke="#c9a227" strokeWidth={3} /></LineChart></ResponsiveContainer></Chart>
-              <Chart title="Commodity value distribution"><ResponsiveContainer width="100%" height={280}><PieChart><Pie data={report?.commodityStats || []} dataKey="value" nameKey="commodity" cx="50%" cy="50%" outerRadius={95} label={(item) => item.commodity}>{(report?.commodityStats || []).map((item, index) => <Cell key={item.commodity} fill={COLORS[index % COLORS.length]} />)}</Pie><Tooltip formatter={(value) => money(value)} /><Legend /></PieChart></ResponsiveContainer></Chart>
-              <Chart title="Loading, unloading & payments by month"><ResponsiveContainer width="100%" height={280}><BarChart data={monthly}><CartesianGrid stroke="#e0d8c6" strokeDasharray="3 3" /><XAxis dataKey="month" stroke="#5f6f68" /><YAxis stroke="#5f6f68" /><Tooltip /><Legend /><Bar dataKey="loadedWeight" name="Loading (tons)" fill="#c9a227" radius={[5, 5, 0, 0]} /><Bar dataKey="unloadingWeight" name="Unloading (tons)" fill="#065f46" radius={[5, 5, 0, 0]} /><Bar dataKey="payments" name="Payments" fill="#0d7a68" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></Chart>
-              <Chart title="Commodity performance"><ResponsiveContainer width="100%" height={280}><BarChart data={report?.commodityStats || []} layout="vertical" margin={{ left: 20, right: 20 }}><CartesianGrid stroke="#e0d8c6" strokeDasharray="3 3" /><XAxis type="number" stroke="#5f6f68" /><YAxis type="category" dataKey="commodity" width={90} stroke="#5f6f68" /><Tooltip formatter={(value) => money(value)} /><Bar dataKey="value" name="Value" fill="#12a594" radius={[0, 5, 5, 0]} /></BarChart></ResponsiveContainer></Chart>
+              <Suspense fallback={<Loading />}>
+                <Chart title="Monthly sauda value & quantity">
+                  <ModernChart
+                    showHeader={false}
+                    chartType="line"
+                    xKey="month"
+                    data={monthly}
+                    series={[
+                      { key: "value", name: "Value", color: "#065f46", axis: "left" },
+                      { key: "quantity", name: "Quantity", color: "#c9a227", axis: "right" },
+                    ]}
+                    yTickFormatter={compactMoney}
+                    rightAxisTickFormatter={compactTons}
+                    valueFormatter={formatBySeries}
+                  />
+                </Chart>
+                <Chart title="Commodity value distribution">
+                  <ModernPieChart
+                    showHeader={false}
+                    data={report?.commodityStats || []}
+                    nameKey="commodity"
+                    valueKey="value"
+                    centerCaption="Total value"
+                    valueFormatter={(value) => money(value)}
+                  />
+                </Chart>
+                <Chart title="Loading, unloading & payments by month">
+                  <ModernChart
+                    showHeader={false}
+                    chartType="bar"
+                    xKey="month"
+                    data={monthly}
+                    series={[
+                      { key: "loadedWeight", name: "Loading (tons)", color: "#c9a227" },
+                      { key: "unloadingWeight", name: "Unloading (tons)", color: "#065f46" },
+                      { key: "payments", name: "Payments", color: "#0d7a68" },
+                    ]}
+                    valueFormatter={formatBySeries}
+                  />
+                </Chart>
+                <Chart title="Commodity performance">
+                  <ModernChart
+                    showHeader={false}
+                    chartType="bar"
+                    layout="vertical"
+                    xKey="commodity"
+                    data={report?.commodityStats || []}
+                    series={[{ key: "value", name: "Value", color: "#12a594" }]}
+                    yAxisWidth={100}
+                    valueFormatter={(value) => money(value)}
+                  />
+                </Chart>
+              </Suspense>
             </div>
           </>
         )}

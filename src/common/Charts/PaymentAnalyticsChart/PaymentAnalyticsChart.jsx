@@ -189,7 +189,7 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
         subtitle={`Pending vs received • ${currentMonthLabel}`}
       >
         {/* Month selector integrated into header */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <label htmlFor="month-select" className="sr-only">
             Select month
           </label>

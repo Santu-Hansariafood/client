@@ -93,7 +93,7 @@ const NotificationDropdown = ({
       </button>
 
       {showNotifications && (
-        <div className="absolute right-0 mt-3 w-[340px] sm:w-[390px] max-w-[95vw] bg-lux-cream rounded-3xl shadow-[0_24px_50px_-30px_rgba(6,95,70,0.45)] border border-[#e9e2d3] overflow-hidden z-50 animate-slide-down animate-fade-in">
+        <div className="absolute right-0 mt-3 w-[340px] sm:w-[390px] max-w-[calc(100vw-5.5rem)] bg-lux-cream rounded-3xl shadow-[0_24px_50px_-30px_rgba(6,95,70,0.45)] border border-[#e9e2d3] overflow-hidden z-50 animate-slide-down animate-fade-in">
           <div className="flex items-center justify-between px-4 py-3 bg-lux-ivory border-b border-[#ece4d2]">
             <div>
               <h3 className="font-serif font-bold text-lux-ink">Notifications</h3>
@@ -132,7 +132,7 @@ const NotificationDropdown = ({
             </button>
           </div>
 
-          <div className="max-h-[420px] overflow-y-auto">
+          <div className="max-h-[65vh] overflow-y-auto sm:max-h-[420px]">
             {Object.keys(groupedNotifications).length > 0 ? (
               (() => {
                 let globalIdx = 0;

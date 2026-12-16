@@ -40,7 +40,7 @@ const Actions = ({ onView, onEdit, onDelete, size = "md", labels = false }) => {
 
   return (
     <div className={`
-      inline-flex items-center ${cfg.wrap}
+      inline-flex flex-wrap items-center max-w-full ${cfg.wrap}
       bg-gradient-to-br from-lux-cream via-[#f7f4ec] to-lux-cream
       border border-[#e9e2d3] shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)]
       animate-fade-in

@@ -13,7 +13,7 @@ const BrokerCommissionPolicy = () => {
   }, []);
 
   return (
-    <div className="bg-gradient-to-br from-lux-cream via-[#f7f4ec] to-lux-cream min-h-screen py-14 px-6">
+    <div className="bg-gradient-to-br from-lux-cream via-[#f7f4ec] to-lux-cream min-h-screen py-14 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-lux-ink">
@@ -25,7 +25,7 @@ const BrokerCommissionPolicy = () => {
             facilitation for commodity transactions.
           </p>
         </div>
-        <div className="lux-card rounded-3xl p-10 md:p-14">
+        <div className="lux-card rounded-3xl p-6 sm:p-10 md:p-14">
           <Section icon={<FaHandshake />} title="1. Purpose">
             This Broker Commission Policy defines the brokerage and service
             charges applied by Hansaria Food Private Limited for facilitating

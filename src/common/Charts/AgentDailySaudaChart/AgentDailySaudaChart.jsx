@@ -114,7 +114,7 @@ const AgentDailySaudaChart = ({ data = [] }) => {
   }, [data, selectedAgent]);
 
   return (
-    <div className="space-y-3">
+    <div className="w-full min-w-0 space-y-3">
       <h3 className="font-serif text-base font-semibold text-lux-ink">
         Agent-wise daily Sauda · count and value
       </h3>

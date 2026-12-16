@@ -10,8 +10,8 @@ const DateRangeSelector = ({
     className = "" 
 }) => {
     return (
-        <div className={`group relative flex items-stretch gap-0 rounded-2xl border border-[#e6dcc4] bg-lux-cream shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] transition-all duration-200 hover:border-[#dccfa8] hover:shadow-[0_18px_40px_-22px_rgba(6,95,70,0.42)] focus-within:ring-2 focus-within:ring-lux-gold/50 focus-within:border-lux-gold ${className}`}>
-            <div className="flex items-center gap-2.5 flex-1 px-3.5 py-2.5 border-r border-[#ece4d2]">
+        <div className={`group relative flex flex-col sm:flex-row items-stretch gap-0 rounded-2xl border border-[#e6dcc4] bg-lux-cream shadow-[0_18px_40px_-28px_rgba(6,95,70,0.35)] transition-all duration-200 hover:border-[#dccfa8] hover:shadow-[0_18px_40px_-22px_rgba(6,95,70,0.42)] focus-within:ring-2 focus-within:ring-lux-gold/50 focus-within:border-lux-gold ${className}`}>
+            <div className="flex items-center gap-2.5 flex-1 px-3.5 py-2.5 border-b sm:border-b-0 sm:border-r border-[#ece4d2]">
                 <div className={`flex items-center justify-center w-8 h-8 shrink-0 rounded-xl transition-colors ${startDate ? 'bg-lux-emerald/10 text-lux-emerald' : 'bg-lux-ivory text-lux-muted'}`}>
                     <FaCalendarAlt size={13} />
                 </div>
@@ -27,13 +27,13 @@ const DateRangeSelector = ({
                 </div>
             </div>
             
-            <div className="flex items-center justify-center px-1">
+            <div className="flex items-center justify-center px-1 py-0.5 sm:py-0">
                 <div className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all duration-200 ${startDate && endDate ? 'bg-lux-emerald text-white shadow-sm shadow-[0_10px_24px_-10px_rgba(6,95,70,0.5)]' : 'bg-lux-ivory text-lux-muted group-hover:bg-[#f2eee2] group-hover:text-lux-ink'}`}>
-                    <FaArrowRight size={9} />
+                    <FaArrowRight size={9} className="rotate-90 sm:rotate-0" />
                 </div>
             </div>
             
-            <div className="flex items-center gap-2.5 flex-1 px-3.5 py-2.5 flex-row-reverse border-l border-[#ece4d2]">
+            <div className="flex items-center gap-2.5 flex-1 px-3.5 py-2.5 flex-row-reverse border-t sm:border-t-0 sm:border-l border-[#ece4d2]">
                 <div className={`flex items-center justify-center w-8 h-8 shrink-0 rounded-xl transition-colors ${endDate ? 'bg-lux-gold/10 text-[#a3873f]' : 'bg-lux-ivory text-lux-muted'}`}>
                     <FaCalendarAlt size={13} />
                 </div>
