@@ -8,6 +8,17 @@ const transporterSchema = new mongoose.Schema(
     mobile: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     passwordChangedAt: { type: Date },
+    panNumber: { type: String, default: "" },
+    aadhaarNumber: { type: String, default: "" },
+    gstNumber: { type: String, default: "0" },
+    address: { type: String, default: "" },
+    vehicles: [
+      {
+        number: { type: String },
+        type: { type: String },
+        ownerName: { type: String },
+      },
+    ],
     vehicleDetails: {
       number: { type: String },
       type: { type: String },

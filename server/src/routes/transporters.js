@@ -12,7 +12,7 @@ router.get("/", async (req, res) => {
 
     const transporters = await Transporter.find()
       .select(
-        "name mobile status vehicleDetails.number driverDetails.name driverDetails.licenseNumber",
+        "name mobile status vehicles.number vehicleDetails.number driverDetails.name driverDetails.licenseNumber",
       )
       .sort({ name: 1 })
       .skip(skip)

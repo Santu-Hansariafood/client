@@ -96,7 +96,9 @@ const ListTransporter = () => {
     (currentPage - 1) * itemsPerPage + index + 1,
     t.name,
     t.mobile,
-    t.vehicleDetails?.number || "N/A",
+    t.vehicles?.length
+      ? t.vehicles.map((vehicle) => vehicle.number).filter(Boolean).join(", ")
+      : t.vehicleDetails?.number || "N/A",
     t.driverDetails?.name || "N/A",
     t.driverDetails?.licenseNumber || "N/A",
     <span

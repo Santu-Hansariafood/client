@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import DataInput from "../../../common/DataInput/DataInput";
 import DataDropdown from "../../../common/DataDropdown/DataDropdown";
 import Buttons from "../../../common/Buttons/Buttons";
+import { FaPlus, FaTrash } from "react-icons/fa";
 
 const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
   const [formData, setFormData] = useState(null);
@@ -19,7 +20,22 @@ const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
     setLoading(true);
     try {
       const response = await api.get(`/transporters/${transporter._id}`);
-      setFormData(response.data);
+      const details = response.data;
+      setFormData({
+        ...details,
+        gstNumber: details.gstNumber ?? "0",
+        address: details.address || "",
+        vehicles:
+          details.vehicles?.length > 0
+            ? details.vehicles
+            : [
+                details.vehicleDetails || {
+                  number: "",
+                  type: "Lorry",
+                  ownerName: "",
+                },
+              ],
+      });
     } catch (error) {
       toast.error("Failed to fetch transporter details");
       onClose();
@@ -42,7 +58,17 @@ const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name.includes(".")) {
+    if (name.startsWith("vehicles.")) {
+      const [, index, field] = name.split(".");
+      setFormData((prev) => ({
+        ...prev,
+        vehicles: prev.vehicles.map((vehicle, vehicleIndex) =>
+          vehicleIndex === Number(index)
+            ? { ...vehicle, [field]: value }
+            : vehicle,
+        ),
+      }));
+    } else if (name.includes(".")) {
       const [parent, child] = name.split(".");
       setFormData((prev) => ({
         ...prev,
@@ -56,7 +82,17 @@ const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
   const handleDropdownChange = (selectedOption, actionMeta) => {
     const { name } = actionMeta;
     const value = selectedOption ? selectedOption.value : "";
-    if (name.includes(".")) {
+    if (name.startsWith("vehicles.")) {
+      const [, index, field] = name.split(".");
+      setFormData((prev) => ({
+        ...prev,
+        vehicles: prev.vehicles.map((vehicle, vehicleIndex) =>
+          vehicleIndex === Number(index)
+            ? { ...vehicle, [field]: value }
+            : vehicle,
+        ),
+      }));
+    } else if (name.includes(".")) {
       const [parent, child] = name.split(".");
       setFormData((prev) => ({
         ...prev,
@@ -67,10 +103,25 @@ const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
     }
   };
 
+  const addVehicle = () => {
+    setFormData((prev) => ({
+      ...prev,
+      vehicles: [...prev.vehicles, { number: "", type: "Lorry", ownerName: "" }],
+    }));
+  };
+
+  const removeVehicle = (indexToRemove) => {
+    setFormData((prev) => ({
+      ...prev,
+      vehicles: prev.vehicles.filter((_, index) => index !== indexToRemove),
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const { password, ...payload } = formData;
+      payload.vehicleDetails = formData.vehicles[0] || {};
       const response = await api.put(
         `/transporters/${transporter._id}`,
         payload,
@@ -135,6 +186,40 @@ const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
                   onChange={handleChange}
                   required
                 />
+                <DataInput
+                  label="PAN Number (Optional)"
+                  name="panNumber"
+                  value={formData.panNumber}
+                  onChange={handleChange}
+                />
+                <DataInput
+                  label="Aadhaar Number (Optional)"
+                  name="aadhaarNumber"
+                  value={formData.aadhaarNumber}
+                  onChange={handleChange}
+                />
+                <DataInput
+                  label="GST Number (enter 0 if unavailable)"
+                  name="gstNumber"
+                  value={formData.gstNumber}
+                  onChange={handleChange}
+                />
+                <div className="md:col-span-2 lg:col-span-3">
+                  <label
+                    htmlFor="edit-transporter-address"
+                    className="mb-2 block text-xs font-bold uppercase tracking-widest text-lux-muted"
+                  >
+                    Full Address
+                  </label>
+                  <textarea
+                    id="edit-transporter-address"
+                    name="address"
+                    value={formData.address || ""}
+                    onChange={handleChange}
+                    rows={3}
+                    className="w-full rounded-2xl border-2 border-[#e6dcc4] bg-lux-cream px-4 py-3 font-semibold text-lux-ink outline-none transition focus:border-lux-gold focus:ring-4 focus:ring-lux-gold/20"
+                  />
+                </div>
                 <DataDropdown
                   label="Status"
                   name="status"
@@ -149,34 +234,67 @@ const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
             </section>
 
             <section>
-              <h3 className="mb-4 border-b border-[#ece4d2] pb-2 font-serif text-lg font-semibold text-lux-ink">
-                Vehicle Details
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <DataInput
-                  label="Vehicle Number"
-                  name="vehicleDetails.number"
-                  value={formData.vehicleDetails?.number}
-                  onChange={handleChange}
-                  required
-                />
-                <DataDropdown
-                  label="Vehicle Type"
-                  name="vehicleDetails.type"
-                  options={vehicleTypeOptions}
-                  selectedOptions={vehicleTypeOptions.find(
-                    (o) => o.value === formData.vehicleDetails?.type,
-                  )}
-                  onChange={handleDropdownChange}
-                  required
-                />
-                <DataInput
-                  label="Owner Name"
-                  name="vehicleDetails.ownerName"
-                  value={formData.vehicleDetails?.ownerName}
-                  onChange={handleChange}
-                  required
-                />
+              <div className="mb-4 flex items-center justify-between border-b border-[#ece4d2] pb-2">
+                <h3 className="font-serif text-lg font-semibold text-lux-ink">
+                  Vehicle Details
+                </h3>
+                <button
+                  type="button"
+                  onClick={addVehicle}
+                  className="inline-flex items-center gap-2 rounded-xl border border-lux-emerald px-3 py-2 text-sm font-semibold text-lux-emerald transition hover:bg-lux-emerald/10"
+                >
+                  <FaPlus /> Add Vehicle
+                </button>
+              </div>
+              <div className="space-y-4">
+                {formData.vehicles.map((vehicle, index) => (
+                  <div
+                    key={`vehicle-${index}`}
+                    className="rounded-2xl border border-[#ece4d2] p-4"
+                  >
+                    <div className="mb-3 flex items-center justify-between">
+                      <h4 className="font-semibold text-lux-ink">
+                        Vehicle {index + 1}
+                      </h4>
+                      {formData.vehicles.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeVehicle(index)}
+                          aria-label={`Remove vehicle ${index + 1}`}
+                          className="rounded-lg p-2 text-rose-600 transition hover:bg-rose-50"
+                        >
+                          <FaTrash />
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                      <DataInput
+                        label="Vehicle Number"
+                        name={`vehicles.${index}.number`}
+                        value={vehicle.number}
+                        onChange={handleChange}
+                        required
+                      />
+                      <DataDropdown
+                        label="Vehicle Type"
+                        name={`vehicles.${index}.type`}
+                        options={vehicleTypeOptions}
+                        selectedOptions={vehicleTypeOptions.find(
+                          (o) => o.value === vehicle.type,
+                        )}
+                        onChange={handleDropdownChange}
+                        required
+                      />
+                      <DataInput
+                        label="Owner Name"
+                        name={`vehicles.${index}.ownerName`}
+                        value={vehicle.ownerName}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
 
