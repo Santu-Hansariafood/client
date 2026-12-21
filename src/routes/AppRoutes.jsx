@@ -11,7 +11,12 @@ import PrivateRoute from "./PrivateRoute/PrivateRoute";
 import PublicRoute from "./PublicRoute/PublicRoute";
 import { useAuth } from "../context/AuthContext/AuthContext";
 
-const RoleBasedRoute = ({ children, allowedRoles, path }) => {
+const RoleBasedRoute = ({
+  children,
+  allowedRoles,
+  path,
+  permissionRequired = false,
+}) => {
   const { userRole, user } = useAuth();
 
   if (!allowedRoles) return children;
@@ -25,6 +30,19 @@ const RoleBasedRoute = ({ children, allowedRoles, path }) => {
       Transporter: "/transporter/dashboard",
     };
     return <Navigate to={roleDashboards[userRole] || "/login"} replace />;
+  }
+
+  if (userRole === "Employee" && permissionRequired) {
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+    const hasPermission = (user?.allowedPermissions || []).some((permission) => {
+      const normalizedPermission = permission.startsWith("/")
+        ? permission
+        : `/${permission}`;
+      return normalizedPermission === normalizedPath;
+    });
+    if (!hasPermission) {
+      return <Navigate to="/employee/dashboard" replace />;
+    }
   }
 
   if (
@@ -310,6 +328,18 @@ const privateRoutes = [
     roles: ["Admin", "Employee"],
   },
   {
+    path: "transporter-bids/create",
+    component: LazyPages.AddTransporterBid,
+    roles: ["Admin", "Employee"],
+    permissionRequired: true,
+  },
+  {
+    path: "transporter-bids/list",
+    component: LazyPages.TransporterBidList,
+    roles: ["Admin", "Employee"],
+    permissionRequired: true,
+  },
+  {
     path: "loading-entry-sauda/:id",
     component: LazyPages.LoadingEntrySauda,
     roles: ["Admin", "Employee"],
@@ -513,17 +543,23 @@ const AppRoutes = ({ hydrated }) => {
       />
       <Route path="/teams" element={<LazyPages.Teams />} />
       <Route element={<PrivateRoute />}>
-        {privateRoutes.map(({ path, component: Component, roles }) => (
-          <Route
-            key={path}
-            path={path}
-            element={
-              <RoleBasedRoute allowedRoles={roles} path={path}>
-                <Component />
-              </RoleBasedRoute>
-            }
-          />
-        ))}
+        {privateRoutes.map(
+          ({ path, component: Component, roles, permissionRequired }) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <RoleBasedRoute
+                  allowedRoles={roles}
+                  path={path}
+                  permissionRequired={permissionRequired}
+                >
+                  <Component />
+                </RoleBasedRoute>
+              }
+            />
+          ),
+        )}
       </Route>
       <Route path="*" element={<LazyPages.NotFound />} />
     </Routes>

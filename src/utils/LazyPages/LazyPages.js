@@ -57,6 +57,10 @@ const loaders = {
     import("../../pages/Transporter/AddTransporter/AddTransporter"),
   ListTransporter: () =>
     import("../../pages/Transporter/ListTransporter/ListTransporter"),
+  AddTransporterBid: () =>
+    import("../../pages/TransporterBids/AddTransporterBid"),
+  TransporterBidList: () =>
+    import("../../pages/TransporterBids/TransporterBidList"),
   SellerDashboard: () =>
     import("../../components/SellerDashboard/SellerDashboard"),
   BuyerDashboard: () =>
@@ -181,6 +185,8 @@ const pathToKey = {
   "/employee/list": "ListEmployee",
   "/transporter/add": "AddTransporter",
   "/transporter/list": "ListTransporter",
+  "/transporter-bids/create": "AddTransporterBid",
+  "/transporter-bids/list": "TransporterBidList",
   "/vendor-code/add": "AddVendorCode",
   "/vendor-code/list": "ListVendorCode",
   "/Supplier-Bid-List": "SellerBidList",
@@ -283,6 +289,8 @@ const LazyPages = {
   ListEmployee: lazy(loaders.ListEmployee),
   AddTransporter: lazy(loaders.AddTransporter),
   ListTransporter: lazy(loaders.ListTransporter),
+  AddTransporterBid: lazy(loaders.AddTransporterBid),
+  TransporterBidList: lazy(loaders.TransporterBidList),
   SellerDashboard: lazy(loaders.SellerDashboard),
   BuyerDashboard: lazy(loaders.BuyerDashboard),
   TransporterDashboard: lazy(loaders.TransporterDashboard),

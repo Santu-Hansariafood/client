@@ -327,6 +327,26 @@
       ]
     },
     {
+      "section": "Transporter Bids",
+      "icon": "FaTruckMoving",
+      "actions": [
+        {
+          "name": "Create Transporter Bid",
+          "link": "/transporter-bids/create",
+          "icon": "FaPlus",
+          "roles": ["Admin", "Employee"],
+          "permissionRequired": true
+        },
+        {
+          "name": "Transporter Bid List",
+          "link": "/transporter-bids/list",
+          "icon": "FaList",
+          "roles": ["Admin", "Employee"],
+          "permissionRequired": true
+        }
+      ]
+    },
+    {
       "section": "Vendor Code",
       "icon": "FaBarcode",
       "actions": [

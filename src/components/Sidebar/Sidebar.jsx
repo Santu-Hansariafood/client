@@ -132,6 +132,18 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
                   return true;
                 }
 
+                if (userRole === "Employee" && action.permissionRequired) {
+                  return (user?.allowedPermissions || []).some((permission) => {
+                    const normalizedPermission = permission.startsWith("/")
+                      ? permission
+                      : `/${permission}`;
+                    const normalizedLink = action.link.startsWith("/")
+                      ? action.link
+                      : `/${action.link}`;
+                    return normalizedLink === normalizedPermission;
+                  });
+                }
+
                 if (userRole === "Employee" && user?.allowedPermissions && user.allowedPermissions.length > 0) {
                   if (
                     action.link === "/expense/list" &&
