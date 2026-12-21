@@ -340,6 +340,11 @@ const privateRoutes = [
     permissionRequired: true,
   },
   {
+    path: "transporter-bids/respond/:bidId",
+    component: LazyPages.SubmitTransporterBid,
+    roles: ["Transporter"],
+  },
+  {
     path: "loading-entry-sauda/:id",
     component: LazyPages.LoadingEntrySauda,
     roles: ["Admin", "Employee"],

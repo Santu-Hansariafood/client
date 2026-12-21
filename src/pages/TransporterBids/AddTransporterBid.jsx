@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { FaMapMarkerAlt, FaSearch, FaTruckMoving } from "react-icons/fa";
+import { FaMapMarkerAlt, FaTruckMoving } from "react-icons/fa";
 import AdminPageShell from "../../common/AdminPageShell/AdminPageShell";
 import Buttons from "../../common/Buttons/Buttons";
+import DataDropdown from "../../common/DataDropdown/DataDropdown";
 import DataInput from "../../common/DataInput/DataInput";
 import api, { clearApiCache } from "../../utils/apiClient/apiClient";
 
@@ -14,6 +15,7 @@ const initialFormData = {
   destinationConsignee: "",
   destinationAddress: "",
   totalDistance: "",
+  freightPerKm: "",
 };
 
 const AddTransporterBid = () => {
@@ -25,7 +27,40 @@ const AddTransporterBid = () => {
     destination: false,
   });
   const [saving, setSaving] = useState(false);
+  const [transporterOptions, setTransporterOptions] = useState([]);
+  const [selectedTransporters, setSelectedTransporters] = useState([]);
   const lookupIds = useRef({ source: 0, destination: 0 });
+  const totalValue = Math.round(
+    (Number(formData.totalDistance) || 0) *
+      (Number(formData.freightPerKm) || 0) *
+      100,
+  ) / 100;
+
+  useEffect(() => {
+    const fetchTransporters = async () => {
+      try {
+        const response = await api.get("/transporters", {
+          params: { limit: 0 },
+        });
+        const transporters = response.data.data || [];
+        setTransporterOptions(
+          transporters
+            .filter((transporter) => transporter.status === "Active")
+            .map((transporter) => ({
+              value: transporter._id,
+              label: `${transporter.name} - ${transporter.mobile}`,
+            })),
+        );
+      } catch (error) {
+        toast.error(
+          error.response?.data?.message ||
+            "Failed to load active transporters.",
+        );
+      }
+    };
+
+    fetchTransporters();
+  }, []);
 
   const lookupAddress = async (kind, pinValue) => {
     const pinField = kind === "source" ? "sourcePin" : "destinationPin";
@@ -134,6 +169,11 @@ const AddTransporterBid = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (selectedTransporters.length === 0) {
+      toast.error("Select at least one transporter for this bid.");
+      return;
+    }
+
     setSaving(true);
     try {
       await api.post("/transporter-bids", {
@@ -142,10 +182,15 @@ const AddTransporterBid = () => {
         destinationPin: formData.destinationPin,
         destinationConsignee: formData.destinationConsignee,
         totalDistance: formData.totalDistance,
+        freightPerKm: formData.freightPerKm,
+        transporterIds: selectedTransporters.map(
+          (transporter) => transporter.value,
+        ),
       });
       clearApiCache();
       toast.success("Transporter bid created successfully.");
       setFormData(initialFormData);
+      setSelectedTransporters([]);
       setSourceAddresses([]);
       setDestinationAddresses([]);
     } catch (error) {
@@ -174,7 +219,7 @@ const AddTransporterBid = () => {
           <FaMapMarkerAlt className="text-lux-emerald" />
           {isSource ? "Source" : "Destination"}
         </h3>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
           <DataInput
             label={`${isSource ? "Seller" : "Consignee"} PIN Number`}
             name={pinField}
@@ -183,15 +228,15 @@ const AddTransporterBid = () => {
             maxLength={6}
             required
           />
-          <button
-            type="button"
-            onClick={() => lookupAddress(kind)}
-            disabled={loadingLookup[kind]}
-            className="mb-4 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-lux-emerald px-4 font-semibold text-lux-emerald transition hover:bg-lux-emerald/10 disabled:cursor-wait disabled:opacity-60"
-          >
-            <FaSearch />
-            {loadingLookup[kind] ? "Looking up..." : "Find Address"}
-          </button>
+          <p className="-mt-3 text-xs font-medium text-lux-muted" aria-live="polite">
+            {loadingLookup[kind]
+              ? "Searching for a registered address..."
+              : addresses.length
+                ? "Address found and filled automatically."
+                : /^[1-9]\d{5}$/.test(formData[pinField])
+                  ? "No registered address found for this PIN."
+                  : "The address will be searched automatically when you enter all 6 digits."}
+          </p>
         </div>
         {addresses.length > 1 && (
           <div>
@@ -229,7 +274,7 @@ const AddTransporterBid = () => {
             value={addressValue}
             readOnly
             rows={3}
-            placeholder="Enter the PIN and find the registered address"
+            placeholder="The registered address will appear after PIN lookup"
             className="w-full rounded-2xl border-2 border-[#e6dcc4] bg-lux-ivory px-4 py-3 font-semibold text-lux-ink outline-none"
           />
         </div>
@@ -240,7 +285,7 @@ const AddTransporterBid = () => {
   return (
     <AdminPageShell
       title="Create Transporter Bid"
-      subtitle="Set the source and destination route and enter the total distance."
+      subtitle="Set the route, distance, and freight rate to calculate the total value."
       icon={FaTruckMoving}
     >
       <form
@@ -249,7 +294,7 @@ const AddTransporterBid = () => {
       >
         {renderLocationFields("source")}
         {renderLocationFields("destination")}
-        <section className="max-w-md">
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <DataInput
             label="Total Distance (km)"
             name="totalDistance"
@@ -265,6 +310,45 @@ const AddTransporterBid = () => {
             }
             required
           />
+          <DataInput
+            label="Freight per km (₹)"
+            name="freightPerKm"
+            inputType="number"
+            min="0.01"
+            step="any"
+            value={formData.freightPerKm}
+            onChange={(event) =>
+              setFormData((prev) => ({
+                ...prev,
+                freightPerKm: event.target.value,
+              }))
+            }
+            required
+          />
+          <DataInput
+            label="Total Value (₹)"
+            name="totalValue"
+            value={totalValue ? totalValue.toFixed(2) : ""}
+            readOnly
+          />
+        </section>
+        <section className="max-w-3xl rounded-2xl border border-[#ece4d2] p-4 sm:p-6">
+          <h3 className="mb-3 border-b border-[#ece4d2] pb-3 font-serif text-lg font-semibold text-lux-ink">
+            Offer this bid to transporters
+          </h3>
+          <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-lux-muted">
+            Select one or more active transporters
+          </label>
+          <DataDropdown
+            options={transporterOptions}
+            selectedOptions={selectedTransporters}
+            onChange={(options) => setSelectedTransporters(options || [])}
+            isMulti
+            placeholder="Choose transporters"
+          />
+          <p className="-mt-2 text-xs text-lux-muted">
+            The first selected transporter to accept will claim this bid.
+          </p>
         </section>
         <div className="flex justify-end">
           <Buttons

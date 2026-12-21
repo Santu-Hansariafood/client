@@ -61,6 +61,8 @@ const loaders = {
     import("../../pages/TransporterBids/AddTransporterBid"),
   TransporterBidList: () =>
     import("../../pages/TransporterBids/TransporterBidList"),
+  SubmitTransporterBid: () =>
+    import("../../pages/TransporterBids/SubmitTransporterBid"),
   SellerDashboard: () =>
     import("../../components/SellerDashboard/SellerDashboard"),
   BuyerDashboard: () =>
@@ -187,6 +189,7 @@ const pathToKey = {
   "/transporter/list": "ListTransporter",
   "/transporter-bids/create": "AddTransporterBid",
   "/transporter-bids/list": "TransporterBidList",
+  "/transporter-bids/respond/:bidId": "SubmitTransporterBid",
   "/vendor-code/add": "AddVendorCode",
   "/vendor-code/list": "ListVendorCode",
   "/Supplier-Bid-List": "SellerBidList",
@@ -246,6 +249,8 @@ export function prefetchRouteByPathname(pathname) {
   if (!key && pathname.startsWith("/loading-entry-sauda/"))
     key = "LoadingEntrySauda";
   if (!key && pathname.startsWith("/commodity/edit/")) key = "EditCommodity";
+  if (!key && pathname.startsWith("/transporter-bids/respond/"))
+    key = "SubmitTransporterBid";
   if (key && loaders[key]) {
     prefetched.add(pathname);
     loaders[key]();
@@ -291,6 +296,7 @@ const LazyPages = {
   ListTransporter: lazy(loaders.ListTransporter),
   AddTransporterBid: lazy(loaders.AddTransporterBid),
   TransporterBidList: lazy(loaders.TransporterBidList),
+  SubmitTransporterBid: lazy(loaders.SubmitTransporterBid),
   SellerDashboard: lazy(loaders.SellerDashboard),
   BuyerDashboard: lazy(loaders.BuyerDashboard),
   TransporterDashboard: lazy(loaders.TransporterDashboard),

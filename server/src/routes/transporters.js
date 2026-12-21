@@ -1,5 +1,6 @@
 import { Router } from "express";
 import Transporter from "../models/Transporter.js";
+import { invalidate } from "../middleware/cache.js";
 
 const router = Router();
 
@@ -47,6 +48,7 @@ router.post("/", async (req, res) => {
   try {
     const transporter = new Transporter(req.body);
     const saved = await transporter.save();
+    invalidate("/api/transporters");
     res.status(201).json(saved);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -65,6 +67,7 @@ router.put("/:id", async (req, res) => {
     );
     if (!updated)
       return res.status(404).json({ message: "Transporter not found" });
+    invalidate("/api/transporters");
     res.json(updated);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -76,6 +79,7 @@ router.delete("/:id", async (req, res) => {
     const deleted = await Transporter.findByIdAndDelete(req.params.id);
     if (!deleted)
       return res.status(404).json({ message: "Transporter not found" });
+    invalidate("/api/transporters");
     res.json({ message: "Transporter deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });

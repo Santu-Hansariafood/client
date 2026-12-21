@@ -17,6 +17,22 @@ const transporterBidSchema = new mongoose.Schema(
       required: true,
     },
     totalDistance: { type: Number, required: true, min: 0.1 },
+    freightPerKm: { type: Number, required: true, min: 0.01 },
+    totalValue: { type: Number, required: true, min: 0 },
+    invitedTransporters: [
+      { type: mongoose.Schema.Types.ObjectId, ref: "Transporter" },
+    ],
+    status: {
+      type: String,
+      enum: ["open", "accepted"],
+      default: "open",
+    },
+    acceptedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Transporter",
+      default: null,
+    },
+    acceptedAt: { type: Date, default: null },
     createdBy: { type: mongoose.Schema.Types.ObjectId, required: true },
     createdByRole: { type: String, required: true },
   },
