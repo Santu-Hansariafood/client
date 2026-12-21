@@ -16,7 +16,10 @@ const createInitialFormData = () => ({
   panNumber: "",
   aadhaarNumber: "",
   gstNumber: "0",
-  address: "",
+  villageOrTown: "",
+  district: "",
+  state: "",
+  pinCode: "",
   vehicles: [{ number: "", type: "Lorry", ownerName: "" }],
   driverDetails: {
     name: "",
@@ -178,22 +181,35 @@ const AddTransporter = () => {
               value={formData.gstNumber}
               onChange={handleChange}
             />
-            <div className="md:col-span-2 lg:col-span-3">
-              <label
-                htmlFor="transporter-address"
-                className="mb-2 block text-xs font-bold uppercase tracking-widest text-lux-muted"
-              >
-                Full Address
-              </label>
-              <textarea
-                id="transporter-address"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                rows={3}
-                className="w-full rounded-2xl border-2 border-[#e6dcc4] bg-lux-cream px-4 py-3 font-semibold text-lux-ink outline-none transition focus:border-lux-gold focus:ring-4 focus:ring-lux-gold/20"
-              />
-            </div>
+            <DataInput
+              label="Village / Town"
+              name="villageOrTown"
+              value={formData.villageOrTown}
+              onChange={handleChange}
+              required
+            />
+            <DataInput
+              label="District"
+              name="district"
+              value={formData.district}
+              onChange={handleChange}
+              required
+            />
+            <DataInput
+              label="State"
+              name="state"
+              value={formData.state}
+              onChange={handleChange}
+              required
+            />
+            <DataInput
+              label="PIN Code"
+              name="pinCode"
+              value={formData.pinCode}
+              onChange={handleChange}
+              maxLength={6}
+              required
+            />
             <DataInput
               label="Password"
               name="password"

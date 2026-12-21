@@ -12,6 +12,15 @@ const transporterSchema = new mongoose.Schema(
     aadhaarNumber: { type: String, default: "" },
     gstNumber: { type: String, default: "0" },
     address: { type: String, default: "" },
+    villageOrTown: { type: String, required: true, trim: true },
+    district: { type: String, required: true, trim: true },
+    state: { type: String, required: true, trim: true },
+    pinCode: {
+      type: String,
+      required: true,
+      trim: true,
+      match: [/^[1-9]\d{5}$/, "Please enter a valid 6-digit PIN code."],
+    },
     vehicles: [
       {
         number: { type: String },

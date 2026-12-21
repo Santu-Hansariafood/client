@@ -24,7 +24,10 @@ const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
       setFormData({
         ...details,
         gstNumber: details.gstNumber ?? "0",
-        address: details.address || "",
+        villageOrTown: details.villageOrTown || "",
+        district: details.district || "",
+        state: details.state || "",
+        pinCode: details.pinCode || "",
         vehicles:
           details.vehicles?.length > 0
             ? details.vehicles
@@ -204,22 +207,35 @@ const EditTransporterPopup = ({ transporter, isOpen, onClose, onUpdate }) => {
                   value={formData.gstNumber}
                   onChange={handleChange}
                 />
-                <div className="md:col-span-2 lg:col-span-3">
-                  <label
-                    htmlFor="edit-transporter-address"
-                    className="mb-2 block text-xs font-bold uppercase tracking-widest text-lux-muted"
-                  >
-                    Full Address
-                  </label>
-                  <textarea
-                    id="edit-transporter-address"
-                    name="address"
-                    value={formData.address || ""}
-                    onChange={handleChange}
-                    rows={3}
-                    className="w-full rounded-2xl border-2 border-[#e6dcc4] bg-lux-cream px-4 py-3 font-semibold text-lux-ink outline-none transition focus:border-lux-gold focus:ring-4 focus:ring-lux-gold/20"
-                  />
-                </div>
+                <DataInput
+                  label="Village / Town"
+                  name="villageOrTown"
+                  value={formData.villageOrTown}
+                  onChange={handleChange}
+                  required
+                />
+                <DataInput
+                  label="District"
+                  name="district"
+                  value={formData.district}
+                  onChange={handleChange}
+                  required
+                />
+                <DataInput
+                  label="State"
+                  name="state"
+                  value={formData.state}
+                  onChange={handleChange}
+                  required
+                />
+                <DataInput
+                  label="PIN Code"
+                  name="pinCode"
+                  value={formData.pinCode}
+                  onChange={handleChange}
+                  maxLength={6}
+                  required
+                />
                 <DataDropdown
                   label="Status"
                   name="status"
