@@ -7,6 +7,7 @@ import DataInput from "../../../common/DataInput/DataInput";
 import DataDropdown from "../../../common/DataDropdown/DataDropdown";
 import Buttons from "../../../common/Buttons/Buttons";
 import { FaPlus, FaTrash } from "react-icons/fa";
+import stateCityData from "../../../data/state-city.json";
 
 const createInitialFormData = () => ({
   name: "",
@@ -50,6 +51,14 @@ const AddTransporter = () => {
     { value: "Active", label: "Active" },
     { value: "Inactive", label: "Inactive" },
   ];
+  const stateOptions = stateCityData.map((item) => ({
+    value: item.state,
+    label: item.state,
+  }));
+  const districtOptions =
+    stateCityData
+      .find((item) => item.state === formData.state)
+      ?.district.map((district) => ({ value: district, label: district })) || [];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -77,6 +86,10 @@ const AddTransporter = () => {
   const handleDropdownChange = (selectedOption, actionMeta) => {
     const { name } = actionMeta;
     const value = selectedOption ? selectedOption.value : "";
+    if (name === "state") {
+      setFormData((prev) => ({ ...prev, state: value, district: "" }));
+      return;
+    }
     if (name.startsWith("vehicles.")) {
       const [, index, field] = name.split(".");
       setFormData((prev) => ({
@@ -114,6 +127,11 @@ const AddTransporter = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.state || !formData.district) {
+      toast.error("Select a state and district.");
+      return;
+    }
+
     try {
       const payload = {
         ...formData,
@@ -188,20 +206,37 @@ const AddTransporter = () => {
               onChange={handleChange}
               required
             />
-            <DataInput
-              label="District"
-              name="district"
-              value={formData.district}
-              onChange={handleChange}
-              required
-            />
-            <DataInput
-              label="State"
-              name="state"
-              value={formData.state}
-              onChange={handleChange}
-              required
-            />
+            <div>
+              <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-lux-muted">
+                State
+              </label>
+              <DataDropdown
+                name="state"
+                options={stateOptions}
+                selectedOptions={stateOptions.find(
+                  (option) => option.value === formData.state,
+                )}
+                onChange={handleDropdownChange}
+                placeholder="Select state"
+              />
+            </div>
+            <div>
+              <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-lux-muted">
+                District
+              </label>
+              <DataDropdown
+                name="district"
+                options={districtOptions}
+                selectedOptions={districtOptions.find(
+                  (option) => option.value === formData.district,
+                )}
+                onChange={handleDropdownChange}
+                placeholder={
+                  formData.state ? "Select district" : "Select state first"
+                }
+                isDisabled={!formData.state}
+              />
+            </div>
             <DataInput
               label="PIN Code"
               name="pinCode"
