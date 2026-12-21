@@ -35,6 +35,9 @@ const AddTransporterBid = () => {
       (Number(formData.freightPerKm) || 0) *
       100,
   ) / 100;
+  const allTransportersSelected =
+    transporterOptions.length > 0 &&
+    selectedTransporters.length === transporterOptions.length;
 
   useEffect(() => {
     const fetchTransporters = async () => {
@@ -339,6 +342,20 @@ const AddTransporterBid = () => {
           <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-lux-muted">
             Select one or more active transporters
           </label>
+          <button
+            type="button"
+            onClick={() =>
+              setSelectedTransporters(
+                allTransportersSelected ? [] : transporterOptions,
+              )
+            }
+            disabled={transporterOptions.length === 0}
+            className="mb-3 rounded-lg border border-lux-emerald px-3 py-2 text-xs font-bold text-lux-emerald transition hover:bg-lux-emerald/10 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {allTransportersSelected
+              ? "Clear Selection"
+              : "Select All Active Transporters"}
+          </button>
           <DataDropdown
             options={transporterOptions}
             selectedOptions={selectedTransporters}
@@ -347,7 +364,8 @@ const AddTransporterBid = () => {
             placeholder="Choose transporters"
           />
           <p className="-mt-2 text-xs text-lux-muted">
-            The first selected transporter to accept will claim this bid.
+            Each selected transporter can submit an offer. Admin will select
+            the winner.
           </p>
         </section>
         <div className="flex justify-end">
