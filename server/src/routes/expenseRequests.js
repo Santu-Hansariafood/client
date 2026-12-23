@@ -77,7 +77,7 @@ const prepareExpenseData = async (expense, includeRecoveries = false) => {
   if (
     !expense.seller ||
     !expense.sellerCompany ||
-    !["Seller", "Office"].includes(expense.receivedFrom) ||
+    !["Buyer", "Seller", "Driver", "Office"].includes(expense.receivedFrom) ||
     !Array.isArray(expense.items) ||
     expense.items.length === 0
   ) {

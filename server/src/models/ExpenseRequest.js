@@ -10,7 +10,7 @@ const expenseRequestSchema = new mongoose.Schema(
     consignee: { type: mongoose.Schema.Types.ObjectId, ref: "Consignee" },
     receivedFrom: {
       type: String,
-      enum: ["Seller", "Office"],
+      enum: ["Buyer", "Seller", "Driver", "Office"],
     },
     lineItems: [
       {

@@ -48,8 +48,9 @@ const ExpenseEntryForm = ({
     label: consignee.name,
   }));
   const receivedFromOptions = [
+    { value: "Buyer", label: "Buyer" },
     { value: "Seller", label: "Seller" },
-    { value: "Office", label: "Office" },
+    { value: "Driver", label: "Driver" },
   ];
   const assignableEmployeeOptions = safeEmployees
     .filter((employee) => employee.status === "Active")
@@ -109,6 +110,10 @@ const ExpenseEntryForm = ({
         className="space-y-5 p-4 sm:p-6"
       >
         {safeExpenseItems.map((expense, index) => {
+          const expenseReceivedFromOptions =
+            expense.receivedFrom === "Office"
+              ? [...receivedFromOptions, { value: "Office", label: "Office" }]
+              : receivedFromOptions;
           const expenseLineItems = Array.isArray(expense.items)
             ? expense.items
             : [];
@@ -209,8 +214,8 @@ const ExpenseEntryForm = ({
                 />
                 <DataDropdown
                   label="Received From"
-                  options={receivedFromOptions}
-                  selectedOptions={receivedFromOptions.find(
+                  options={expenseReceivedFromOptions}
+                  selectedOptions={expenseReceivedFromOptions.find(
                     (option) => option.value === expense.receivedFrom,
                   )}
                   onChange={(option) =>
