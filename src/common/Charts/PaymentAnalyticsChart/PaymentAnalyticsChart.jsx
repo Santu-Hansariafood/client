@@ -8,6 +8,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  ReferenceLine,
   ResponsiveContainer,
 } from "recharts";
 import api, { clearApiCache } from "../../../utils/apiClient/apiClient";
@@ -75,9 +76,48 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+const createDailyChartData = (monthlyStats, month, year) => {
+  const statsByDate = new Map(
+    monthlyStats.map((item) => {
+      const dateKey = String(item?._id || "").slice(0, 10);
+      const pending = Number(item?.pending ?? 0);
+      const received = Number(item?.received ?? 0);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        throw new Error("Payment analytics returned an invalid date");
+      }
+      if (!Number.isFinite(pending) || !Number.isFinite(received)) {
+        throw new Error("Payment analytics returned invalid amounts");
+      }
+      return [dateKey, { pending, received }];
+    }),
+  );
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  return Array.from({ length: daysInMonth }, (_, index) => {
+    const day = index + 1;
+    const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const stats = statsByDate.get(dateKey) || { pending: 0, received: 0 };
+    return {
+      date: new Date(year, month, day).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+      }),
+      pending: stats.pending,
+      received: stats.received,
+      rawDate: dateKey,
+    };
+  });
+};
+
+const formatAxisAmount = (value) =>
+  value >= 1000
+    ? `₹${(value / 1000).toLocaleString("en-IN")}k`
+    : `₹${Number(value).toLocaleString("en-IN")}`;
+
 const PaymentAnalyticsChart = ({ chartType = "line" }) => {
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const now = new Date();
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth()); // 0-11
@@ -105,6 +145,7 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
   useEffect(() => {
     const fetchAnalytics = async () => {
       setLoading(true);
+      setLoadError("");
       try {
         clearApiCache();
         const response = await api.get("/payments/analytics", {
@@ -113,18 +154,16 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
             year: selectedYear,
           },
         });
-        const processedData = response.data.map((item) => ({
-          date: new Date(item._id).toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-          }),
-          pending: item.pending,
-          received: item.received,
-          rawDate: item._id,
-        }));
-        setData(processedData);
+        if (!Array.isArray(response.data)) {
+          throw new Error("Payment analytics response is not a list");
+        }
+        setData(
+          createDailyChartData(response.data, selectedMonth, selectedYear),
+        );
       } catch (error) {
         console.error("Failed to fetch payment analytics", error);
+        setData([]);
+        setLoadError("Payment graph could not be loaded. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -145,21 +184,14 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
     return option ? option.label : "";
   }, [selectedMonth, selectedYear, monthOptions]);
 
+  const hasPaymentData = data.some(
+    (item) => item.pending > 0 || item.received > 0,
+  );
+
   if (loading)
     return (
       <div className={CHART_LOADING_CLASS}>
         <ChartSpinner colorClass="border-lux-emerald" />
-      </div>
-    );
-
-  if (!data.length)
-    return (
-      <div
-        className={`${CHART_STAGE_CLASS} flex flex-col items-center justify-center text-lux-muted px-4 text-center`}
-      >
-        <p className="font-serif text-sm font-semibold text-lux-ink">
-          No payment data for {currentMonthLabel}
-        </p>
       </div>
     );
 
@@ -186,7 +218,13 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
         accentClass="bg-gradient-to-b from-lux-gold to-lux-emerald"
         title="Payment"
         highlight={{ text: "Settlement", className: "text-lux-gold" }}
-        subtitle={`Pending vs received • ${currentMonthLabel}`}
+        subtitle={
+          loadError
+            ? loadError
+            : hasPaymentData
+              ? `Pending vs received • ${currentMonthLabel}`
+              : `No transactions • showing daily zero values • ${currentMonthLabel}`
+        }
       >
         {/* Month selector integrated into header */}
         <div className="flex flex-wrap items-center gap-2">
@@ -234,8 +272,16 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
       </ChartPanelHeader>
 
       <div className={CHART_STAGE_CLASS}>
-        <div className={CHART_STAGE_INNER_CLASS}>
-          <ResponsiveContainer width="100%" height="100%">
+        {loadError ? (
+          <div
+            className="flex h-full items-center justify-center px-4 text-center text-sm font-semibold text-rose-700"
+            role="alert"
+          >
+            {loadError}
+          </div>
+        ) : (
+          <div className={CHART_STAGE_INNER_CLASS}>
+            <ResponsiveContainer width="100%" height="100%">
             {chartType === "bar" ? (
             <BarChart
               data={data}
@@ -260,6 +306,7 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
                 bottomColor={BAR_SERIES_THEMES.received.bottom}
               />
               <CartesianGrid {...MODERN_GRID_PROPS} />
+              <ReferenceLine y={0} stroke="#8a968f" strokeDasharray="4 4" />
               <XAxis
                 dataKey="date"
                 axisLine={false}
@@ -272,9 +319,12 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
                 axisLine={false}
                 tickLine={false}
                 tick={MODERN_AXIS_TICK}
-                tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
+                tickFormatter={formatAxisAmount}
                 width={44}
-                domain={[0, (dataMax) => Math.ceil(dataMax * 1.1)]}
+                domain={[
+                  0,
+                  (dataMax) => Math.max(1000, Math.ceil(dataMax * 1.1)),
+                ]}
               />
               <Tooltip content={<CustomTooltip />} cursor={MODERN_BAR_CURSOR} />
               <Bar
@@ -316,6 +366,7 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
                 </linearGradient>
               </defs>
               <CartesianGrid {...MODERN_GRID_PROPS} />
+              <ReferenceLine y={0} stroke="#8a968f" strokeDasharray="4 4" />
               <XAxis
                 dataKey="date"
                 axisLine={false}
@@ -328,8 +379,12 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
                 axisLine={false}
                 tickLine={false}
                 tick={MODERN_AXIS_TICK}
-                tickFormatter={(value) => `₹${(value / 1000).toFixed(0)}k`}
+                tickFormatter={formatAxisAmount}
                 width={44}
+                domain={[
+                  0,
+                  (dataMax) => Math.max(1000, Math.ceil(dataMax * 1.1)),
+                ]}
               />
               <Tooltip content={<CustomTooltip />} />
               <Area
@@ -358,8 +413,9 @@ const PaymentAnalyticsChart = ({ chartType = "line" }) => {
               />
             </AreaChart>
           )}
-          </ResponsiveContainer>
-        </div>
+            </ResponsiveContainer>
+          </div>
+        )}
       </div>
     </div>
   );

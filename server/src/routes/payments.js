@@ -350,15 +350,40 @@ router.patch("/:id/status", async (req, res) => {
 
 router.get("/analytics", async (req, res) => {
   try {
-    const days = parseInt(req.query.days || "30", 10);
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    const hasMonthOrYear =
+      req.query.month !== undefined || req.query.year !== undefined;
+    let unloadingDateRange;
+    if (hasMonthOrYear) {
+      const month = Number(req.query.month);
+      const year = Number(req.query.year);
+      if (
+        !Number.isInteger(month) ||
+        month < 1 ||
+        month > 12 ||
+        !Number.isInteger(year) ||
+        year < 1000 ||
+        year > 9999
+      ) {
+        return res.status(400).json({
+          message: "A valid month and year are required for payment analytics",
+        });
+      }
+      unloadingDateRange = {
+        $gte: new Date(Date.UTC(year, month - 1, 1)),
+        $lt: new Date(Date.UTC(year, month, 1)),
+      };
+    } else {
+      const days = parseInt(req.query.days || "30", 10);
+      const startDate = new Date();
+      startDate.setDate(startDate.getDate() - days);
+      unloadingDateRange = { $gte: startDate };
+    }
 
     const stats = await LoadingEntry.aggregate([
       {
         $match: {
           unloadingWeight: { $gt: 0 },
-          unloadingDate: { $gte: startDate },
+          unloadingDate: unloadingDateRange,
         },
       },
       {
