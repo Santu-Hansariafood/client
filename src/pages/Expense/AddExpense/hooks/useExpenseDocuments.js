@@ -6,7 +6,6 @@ import api from "../../../../utils/apiClient/apiClient";
 import { downloadFile } from "../../../../utils/fileDownloader";
 import generateExcel from "../../../../common/GenerateExcel/GenerateExcel";
 import { calculateLineTotal } from "../utils/expenseCalculations";
-import { extractUploadUrl } from "../../../../utils/saudaPdf/resolveUploadUrl";
 import hansLogo from "../../../../assets/Hans.png";
 
 const toTitleCase = (value) =>
@@ -167,7 +166,10 @@ const createExpenseVoucherPdf = async (request) => {
     body: [[
       `Employee: ${toTitleCase(employee.name || "N/A")}\nAdded By: ${toTitleCase(request.createdBy?.name || employee.name || "N/A")}`,
       `${toTitleCase(seller)}\nCompany: ${toTitleCase(request.sellerCompany || "N/A")}`,
-      `Received From: ${toTitleCase(request.receivedFrom || "N/A")}`,
+      [
+        `Received From: ${toTitleCase(request.receivedFrom || "N/A")}`,
+        `Consignee: ${toTitleCase(request.consignee?.name || "N/A")}`,
+      ].join("\n"),
     ]],
     margin: { left: margin, right: margin },
     styles: { ...tableStyles, valign: "top" },
@@ -181,18 +183,16 @@ const createExpenseVoucherPdf = async (request) => {
 
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 3,
-    head: [["Particulars", "Description", "Qty", "Rate (Rs.)", "Amount (Rs.)"]],
+    head: [["Particulars", "Qty", "Rate (Rs.)", "Amount (Rs.)"]],
     body: lineItems.length > 0
       ? lineItems.map((item) => [
             toTitleCase(item.category?.name || "Expense"),
-            toTitleCase(item.description || "-"),
             Number(item.quantity ?? 1),
             Number(item.amount || 0).toFixed(2),
             calculateLineTotal(item),
           ])
       : [[
           toTitleCase(request.category?.name || "Expense"),
-          "-",
           "1",
           Number(request.amount || 0).toFixed(2),
           Number(request.amount || 0).toFixed(2),
@@ -202,11 +202,10 @@ const createExpenseVoucherPdf = async (request) => {
     styles: tableStyles,
     headStyles: tableHeadStyles,
     columnStyles: {
-      0: { cellWidth: 39 },
-      1: { cellWidth: 67 },
-      2: { cellWidth: 14, halign: "right" },
-      3: { cellWidth: 27, halign: "right" },
-      4: { cellWidth: 35, halign: "right" },
+      0: { cellWidth: 75 },
+      1: { cellWidth: 20, halign: "right" },
+      2: { cellWidth: 40, halign: "right" },
+      3: { cellWidth: 55, halign: "right" },
     },
   });
 
@@ -406,51 +405,55 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
     const fileName = `Expense-Voucher-${voucherNumber}.pdf`;
     const shareText = `Expense voucher ${request.voucherNumber || ""} for ${employee.name || "employee"}.`;
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const shareWindow = !isMobile ? window.open("about:blank", "_blank") : null;
+    const canShareFiles =
+      typeof navigator.share === "function" &&
+      typeof navigator.canShare === "function" &&
+      typeof File === "function" &&
+      navigator.canShare({
+        files: [new File([], fileName, { type: "application/pdf" })],
+      });
+    const shareWindow =
+      !canShareFiles && !isMobile && whatsappNumber
+        ? window.open("about:blank", "_blank")
+        : null;
 
     try {
-      if (!whatsappNumber) {
-        await downloadFile(await createExpenseVoucherPdf(request), fileName);
-        toast.error(
-          "Employee WhatsApp number is unavailable; the voucher PDF was downloaded.",
-        );
-        shareWindow?.close();
-        return;
-      }
-
       const doc = await createExpenseVoucherPdf(request);
       const voucherBlob = doc.output("blob");
       if (!voucherBlob.size) {
         throw new Error("Generated expense voucher PDF is empty");
       }
-      const uploadFormData = new FormData();
-      uploadFormData.append("file", voucherBlob, fileName);
-      uploadFormData.append("saudaNo", `Expense-Voucher-${voucherNumber}`);
-
-      const uploadResponse = await api.post(
-        "/uploads/whatsapp",
-        uploadFormData,
-      );
-      const fileUrl = extractUploadUrl(uploadResponse.data);
-      if (!fileUrl || !/^https?:\/\//i.test(fileUrl)) {
-        throw new Error("The uploaded voucher did not return a shareable PDF link");
+      if (canShareFiles) {
+        const pdfFile = new File([voucherBlob], fileName, {
+          type: "application/pdf",
+        });
+        await navigator.share({
+          files: [pdfFile],
+          title: `Expense Voucher ${request.voucherNumber || ""}`.trim(),
+          text: shareText,
+        });
+        toast.success("Select WhatsApp in the share menu to send the PDF.");
+        return;
       }
 
-      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${shareText}\n\nView / Download Expense Voucher PDF:\n${fileUrl}`)}`;
-      if (isMobile) {
-        window.location.assign(whatsappUrl);
-        toast.success("WhatsApp opened with the expense voucher PDF link.");
-      } else if (shareWindow) {
-        shareWindow.location = whatsappUrl;
-        toast.success("WhatsApp opened with the expense voucher PDF link.");
-      } else {
-        await downloadFile(doc, fileName);
-        toast.error("WhatsApp could not open. The voucher PDF was downloaded.");
+      await downloadFile(doc, fileName);
+      if (!whatsappNumber) {
+        toast.error(
+          "The PDF was downloaded, but the employee WhatsApp number is unavailable.",
+        );
+        return;
       }
+
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(shareText)}`;
+      if (isMobile) window.location.assign(whatsappUrl);
+      else if (shareWindow) shareWindow.location = whatsappUrl;
+      toast.info("The PDF was downloaded. Attach it in the WhatsApp chat.");
     } catch (error) {
       shareWindow?.close();
+      if (error.name === "AbortError") return;
+      console.error("Expense voucher WhatsApp share failed:", error);
       toast.error(
-        error.message || "Failed to prepare the expense voucher for WhatsApp",
+        error.message || "Failed to share the expense voucher PDF",
       );
     }
   }, []);

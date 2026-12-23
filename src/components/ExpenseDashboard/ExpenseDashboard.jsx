@@ -9,7 +9,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { FaCalendarAlt, FaDownload, FaFileInvoiceDollar } from "react-icons/fa";
+import {
+  FaCalendarAlt,
+  FaDownload,
+  FaFileInvoiceDollar,
+  FaSlidersH,
+} from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext/AuthContext";
 import api from "../../utils/apiClient/apiClient";
@@ -29,7 +34,8 @@ const ExpenseDashboard = () => {
   const [year, setYear] = useState(CURRENT_YEAR);
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [employeeId, setEmployeeId] = useState("");
-  const [expenseSort, setExpenseSort] = useState("amount-desc");
+  const [expenseSort, setExpenseSort] = useState("date-desc");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [employees, setEmployees] = useState([]);
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -206,30 +212,49 @@ const ExpenseDashboard = () => {
         </div>
         <div data-export-control="true" className="flex flex-wrap gap-2">
           {isAdmin && (
-            <>
-              <button
-                type="button"
-                onClick={downloadExpenseImage}
-                disabled={loading || exporting || !analytics}
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-lux-emerald to-lux-deep px-3 text-xs font-bold text-lux-gold-soft shadow-sm transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <FaDownload aria-hidden />
-                {exporting ? "Preparing image..." : "Download image"}
-              </button>
-              <select
-                aria-label="Filter expenses by employee"
-                value={employeeId}
-                onChange={(event) => setEmployeeId(event.target.value)}
-                className="min-h-10 rounded-xl border border-[#e6dcc4] bg-white px-3 text-sm text-lux-ink outline-none focus:border-lux-emerald"
-              >
-                <option value="">All employees</option>
-                {employees.map((employee) => (
-                  <option key={employee._id} value={employee._id}>
-                    {employee.name || "Unnamed employee"}
-                  </option>
-                ))}
-              </select>
-            </>
+            <button
+              type="button"
+              onClick={downloadExpenseImage}
+              disabled={loading || exporting || !analytics}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-lux-emerald to-lux-deep px-3 text-xs font-bold text-lux-gold-soft shadow-sm transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <FaDownload aria-hidden />
+              {exporting ? "Preparing image..." : "Download image"}
+            </button>
+          )}
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="expense-dashboard-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#e6dcc4] bg-white px-3 text-sm text-lux-ink outline-none transition hover:border-lux-emerald focus:border-lux-emerald"
+          >
+            <FaSlidersH aria-hidden />
+            Filters
+          </button>
+        </div>
+      </div>
+
+      {filtersOpen && (
+        <div
+          id="expense-dashboard-filters"
+          data-export-control="true"
+          className="grid gap-3 rounded-xl border border-[#e6dcc4] bg-white p-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {isAdmin && (
+            <select
+              aria-label="Filter expenses by employee"
+              value={employeeId}
+              onChange={(event) => setEmployeeId(event.target.value)}
+              className="min-h-10 rounded-xl border border-[#e6dcc4] bg-white px-3 text-sm text-lux-ink outline-none focus:border-lux-emerald"
+            >
+              <option value="">All employees</option>
+              {employees.map((employee) => (
+                <option key={employee._id} value={employee._id}>
+                  {employee.name || "Unnamed employee"}
+                </option>
+              ))}
+            </select>
           )}
           <select
             data-export-control="true"
@@ -260,7 +285,7 @@ const ExpenseDashboard = () => {
             ))}
           </select>
         </div>
-      </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <article className="rounded-xl border border-[#e6dcc4] bg-white p-4">
@@ -459,10 +484,10 @@ const ExpenseDashboard = () => {
                     onChange={(event) => setExpenseSort(event.target.value)}
                     className="min-h-9 rounded-lg border border-[#e6dcc4] bg-white px-2 text-xs text-lux-ink outline-none focus:border-lux-emerald"
                   >
-                    <option value="amount-desc">Amount: high to low</option>
-                    <option value="amount-asc">Amount: low to high</option>
                     <option value="date-desc">Date: newest first</option>
                     <option value="date-asc">Date: oldest first</option>
+                    <option value="amount-desc">Amount: high to low</option>
+                    <option value="amount-asc">Amount: low to high</option>
                   </select>
                 )}
               </div>

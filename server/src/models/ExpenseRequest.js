@@ -7,6 +7,7 @@ const expenseRequestSchema = new mongoose.Schema(
     seller: { type: mongoose.Schema.Types.ObjectId, ref: "Seller" },
     sellerName: { type: String, trim: true },
     sellerCompany: { type: String, trim: true },
+    consignee: { type: mongoose.Schema.Types.ObjectId, ref: "Consignee" },
     receivedFrom: {
       type: String,
       enum: ["Seller", "Office"],

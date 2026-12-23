@@ -13,6 +13,7 @@ const ExpenseEntryForm = ({
   user,
   categories = [],
   sellers = [],
+  consignees = [],
   employees = [],
   requests = [],
   expenseItems = [],
@@ -30,6 +31,7 @@ const ExpenseEntryForm = ({
 }) => {
   const safeCategories = Array.isArray(categories) ? categories : [];
   const safeSellers = Array.isArray(sellers) ? sellers : [];
+  const safeConsignees = Array.isArray(consignees) ? consignees : [];
   const safeEmployees = Array.isArray(employees) ? employees : [];
   const safeRequests = Array.isArray(requests) ? requests : [];
   const safeExpenseItems = Array.isArray(expenseItems) ? expenseItems : [];
@@ -40,6 +42,10 @@ const ExpenseEntryForm = ({
   const sellerOptions = safeSellers.map((seller) => ({
     value: seller._id,
     label: seller.sellerName,
+  }));
+  const consigneeOptions = safeConsignees.map((consignee) => ({
+    value: consignee._id,
+    label: consignee.name,
   }));
   const receivedFromOptions = [
     { value: "Seller", label: "Seller" },
@@ -191,6 +197,17 @@ const ExpenseEntryForm = ({
                   placeholder="Select company..."
                 />
                 <DataDropdown
+                  label="Consignee"
+                  options={consigneeOptions}
+                  selectedOptions={consigneeOptions.find(
+                    (option) => option.value === expense.consignee,
+                  )}
+                  onChange={(option) =>
+                    onExpenseChange(index, "consignee", option?.value || "")
+                  }
+                  placeholder="Select consignee..."
+                />
+                <DataDropdown
                   label="Received From"
                   options={receivedFromOptions}
                   selectedOptions={receivedFromOptions.find(
@@ -300,7 +317,7 @@ const ExpenseEntryForm = ({
                 {expenseLineItems.map((item, itemIndex) => (
                   <div
                     key={itemIndex}
-                    className="relative grid grid-cols-1 items-end gap-3 rounded-xl border border-[#eee6d4] bg-lux-ivory/40 p-3 pt-10 sm:grid-cols-2 sm:pt-3 lg:grid-cols-5"
+                    className="relative grid grid-cols-1 items-end gap-3 rounded-xl border border-[#eee6d4] bg-lux-ivory/40 p-3 pt-10 sm:grid-cols-2 sm:pt-3 lg:grid-cols-4"
                   >
                     <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-widest text-lux-muted sm:hidden">
                       Item {itemIndex + 1}
@@ -363,29 +380,12 @@ const ExpenseEntryForm = ({
                       }
                       required
                     />
-                    <div className="lg:col-span-2">
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <DataInput
-                          label="Item Description"
-                          value={item.description}
-                          onChange={(event) =>
-                            onLineItemChange(
-                              index,
-                              itemIndex,
-                              "description",
-                              event.target.value,
-                            )
-                          }
-                          placeholder="Optional item details..."
-                        />
-                        <DataInput
-                          label="Line Total (Rs.)"
-                          inputType="number"
-                          value={calculateLineTotal(item)}
-                          readOnly
-                        />
-                      </div>
-                    </div>
+                    <DataInput
+                      label="Line Total (Rs.)"
+                      inputType="number"
+                      value={calculateLineTotal(item)}
+                      readOnly
+                    />
                   </div>
                 ))}
               </div>

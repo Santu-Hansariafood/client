@@ -49,8 +49,7 @@ const ExpenseRequestsPanel = ({
     })),
   ];
   const statusOptions = [
-    { value: "", label: "All Status" },
-    { value: "pending", label: "Pending" },
+    { value: "", label: "All statuses" },
     { value: "approved", label: "Approved" },
     { value: "rejected", label: "Rejected" },
   ];
@@ -125,9 +124,6 @@ const ExpenseRequestsPanel = ({
             <span className="text-lux-muted">
               {`: ${Number(item.quantity ?? 1)} x Rs. ${Number(item.amount || 0).toFixed(2)} = Rs. ${calculateLineTotal(item)}`}
             </span>
-            {item.description && (
-              <span className="block text-xs text-lux-muted">{item.description}</span>
-            )}
           </div>
         ))
       : request.category?.name
@@ -267,10 +263,10 @@ const ExpenseRequestsPanel = ({
     "Voucher No.",
     ...(isAdmin ? ["Employee"] : []),
     "Seller / Company",
+    "Consignee",
     "Received From",
     "Items",
     "Final Amount",
-    "Description",
     "Status",
     "Approved By",
     "Actions",
@@ -300,6 +296,7 @@ const ExpenseRequestsPanel = ({
         <div className="text-xs text-lux-muted">{request.sellerCompany}</div>
       )}
     </div>,
+    request.consignee?.name || "-",
     request.receivedFrom || "-",
     <div key={`items-${request._id}`} className="min-w-40 space-y-2">
       {renderItems(request)}
@@ -320,7 +317,6 @@ const ExpenseRequestsPanel = ({
         </div>
       )}
     </div>,
-    request.description || "-",
     renderStatus(request),
     request.status === "approved"
       ? <div key={`approved-by-${request._id}`} className="min-w-32">
@@ -349,6 +345,21 @@ const ExpenseRequestsPanel = ({
           {isAdmin ? "Recent Expense Requests" : "Your Expense History"}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Filter recent expense requests by status"
+            value={filters.status || ""}
+            onChange={(event) => {
+              setPage(1);
+              setFilters({ ...filters, status: event.target.value });
+            }}
+            className="min-h-10 rounded-xl border border-[#e4dbc6] bg-white px-3 text-sm text-lux-ink outline-none focus:border-lux-emerald"
+          >
+            {statusOptions.map((option) => (
+              <option key={option.value || "all"} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             onClick={onExportExcel}
@@ -383,7 +394,7 @@ const ExpenseRequestsPanel = ({
       </button>
       <div
         id="expense-request-filters"
-        className={`${areFiltersExpanded ? "grid" : "hidden"} grid-cols-1 gap-4 rounded-2xl border border-[#ece4d2] bg-lux-cream p-4 sm:p-5 md:grid lg:grid-cols-5`}
+        className={`${areFiltersExpanded ? "grid" : "hidden"} grid-cols-1 gap-4 rounded-2xl border border-[#ece4d2] bg-lux-cream p-4 sm:p-5 md:grid lg:grid-cols-4`}
       >
         <DataDropdown
           label="Financial Year (April–March)"
@@ -424,16 +435,6 @@ const ExpenseRequestsPanel = ({
           value={filters.endDate}
           onChange={(event) =>
             setFilters({ ...filters, endDate: event.target.value })
-          }
-        />
-        <DataDropdown
-          label="Status"
-          options={statusOptions}
-          selectedOptions={statusOptions.find(
-            (option) => option.value === filters.status,
-          )}
-          onChange={(option) =>
-            setFilters({ ...filters, status: option?.value || "" })
           }
         />
       </div>
@@ -558,16 +559,16 @@ const ExpenseRequestsPanel = ({
                       </p>
                     </div>
                     <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Consignee</p>
+                      <p className="text-lux-ink">{request.consignee?.name || "-"}</p>
+                    </div>
+                    <div>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Received From</p>
                       <p className="text-lux-ink">{request.receivedFrom || "-"}</p>
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Items</p>
                       <div className="mt-1 space-y-2 text-lux-ink">{renderItems(request)}</div>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Description</p>
-                      <p className="break-words text-lux-ink">{request.description || "-"}</p>
                     </div>
                     {request.status === "rejected" && request.rejectionReason && (
                       <div>
@@ -616,6 +617,7 @@ const ExpenseRequestsPanel = ({
                 selectedRequest.sellerName || selectedRequest.seller?.sellerName,
                 selectedRequest.sellerCompany,
               ].filter(Boolean).join(" · ") || "-"],
+              ["Consignee", selectedRequest.consignee?.name || "-"],
               ["Received From", selectedRequest.receivedFrom || "-"],
               ["Date", new Date(selectedRequest.createdAt).toLocaleDateString()],
               ["Status", selectedRequest.status || "-"],
@@ -637,9 +639,6 @@ const ExpenseRequestsPanel = ({
                       <p className="text-sm text-lux-muted">
                         {Number(item.quantity ?? 1)} × Rs. {Number(item.amount || 0).toFixed(2)} = Rs. {calculateLineTotal(item)}
                       </p>
-                      {item.description && (
-                        <p className="mt-1 break-words text-sm text-lux-ink">{item.description}</p>
-                      )}
                     </div>
                   ))
                 : <p className="text-sm text-lux-muted">No item details provided.</p>}

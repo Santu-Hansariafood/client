@@ -4,6 +4,9 @@ import ExpenseRequest from "../models/ExpenseRequest.js";
 import User from "../models/User.js";
 import Employee from "../models/Employee.js";
 import Seller from "../models/Seller.js";
+import Consignee from "../models/Consignee.js";
+import { createExpenseVoucherPdf } from "../utils/expenseVoucherPdf.js";
+import { sendPaymentMailboxEmail } from "../utils/paymentMailer.js";
 import authJwt from "../middleware/authJwt.js";
 import {
   adminOnly,
@@ -98,6 +101,17 @@ const prepareExpenseData = async (expense, includeRecoveries = false) => {
     throw new Error("Selected company does not belong to this seller");
   }
 
+  let selectedConsignee = null;
+  if (expense.consignee) {
+    if (!mongoose.isValidObjectId(expense.consignee)) {
+      throw new Error("Selected consignee is invalid");
+    }
+    selectedConsignee = await Consignee.findById(expense.consignee).select("_id");
+    if (!selectedConsignee) {
+      throw new Error("Selected consignee was not found");
+    }
+  }
+
   const lineItems = expense.items.map((item) => {
     const rawAmount = Number(item.amount);
     const quantity = item.quantity === undefined ? 1 : Number(item.quantity);
@@ -137,6 +151,7 @@ const prepareExpenseData = async (expense, includeRecoveries = false) => {
     seller: seller._id,
     sellerName: seller.sellerName,
     sellerCompany: selectedCompany,
+    consignee: selectedConsignee?._id || null,
     receivedFrom: expense.receivedFrom,
     description: expense.description || "",
     transportDetails: {
@@ -229,7 +244,7 @@ router.get("/analytics", authJwt, employeeOrAdmin, async (req, res) => {
         $lt: new Date(Date.UTC(year + 1, 0, 1) - INDIA_OFFSET_MS),
       },
     };
-    const expenseSort = String(req.query.expenseSort || "amount-desc");
+    const expenseSort = String(req.query.expenseSort || "date-desc");
     const expenseSortOptions = {
       "amount-desc": { amount: -1, createdAt: -1 },
       "amount-asc": { amount: 1, createdAt: -1 },
@@ -359,6 +374,7 @@ router.get("/analytics", authJwt, employeeOrAdmin, async (req, res) => {
           .populate("lineItems.category", "name")
           .populate("employee", "name")
           .populate("seller", "sellerName")
+          .populate("consignee", "name")
           .sort(expenseSortOptions[expenseSort])
           .limit(50)
           .lean(),
@@ -452,6 +468,7 @@ router.get("/", authJwt, employeeOrAdmin, async (req, res) => {
       .populate("approvedBy", "name")
       .populate("rejectedBy", "name")
       .populate("seller", "sellerName")
+      .populate("consignee", "name")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit));
@@ -713,7 +730,59 @@ router.put("/:id/status", authJwt, employeeOrAdmin, async (req, res) => {
         request.rejectionReason = rejectionReason;
       }
       const updatedRequest = await request.save();
-      res.json(updatedRequest);
+      const responseData = updatedRequest.toObject();
+      if (status === "approved") {
+        try {
+          const voucher = await ExpenseRequest.findById(updatedRequest._id)
+            .populate("lineItems.category", "name")
+            .populate("category", "name")
+            .populate("employee", "name email")
+            .populate("createdBy", "name")
+            .populate("approvedBy", "name")
+            .populate("seller", "sellerName")
+            .populate("consignee", "name")
+            .lean();
+          if (!voucher) {
+            throw new Error("Approved expense voucher could not be reloaded");
+          }
+          const recipientEmail = String(voucher.employee?.email || "").trim();
+          if (!recipientEmail) {
+            throw new Error("The employee does not have an email address");
+          }
+
+          const pdf = createExpenseVoucherPdf(voucher);
+          const voucherNumber = voucher.voucherNumber || voucher._id;
+          const { result } = await sendPaymentMailboxEmail({
+            to: recipientEmail,
+            subject: `Approved Expense Voucher #${voucherNumber}`,
+            text: `Expense voucher #${voucherNumber} has been approved.\nEmployee: ${voucher.employee?.name || "N/A"}\nPlease find the voucher PDF attached.`,
+            attachments: [{
+              filename: `Expense-Voucher-${voucherNumber}.pdf`,
+              content: pdf,
+              contentType: "application/pdf",
+            }],
+          });
+          if (!result.accepted?.length) {
+            throw new Error("The employee email server did not accept the voucher");
+          }
+
+          responseData.emailSent = true;
+          console.info("[EXPENSE APPROVAL EMAIL] Voucher sent:", {
+            messageId: result.messageId,
+            voucherNumber,
+            recipientEmail,
+          });
+        } catch (emailError) {
+          console.error(
+            "[EXPENSE APPROVAL EMAIL] Voucher email failed:",
+            emailError,
+          );
+          responseData.emailSent = false;
+          responseData.emailError =
+            "The expense was approved, but its voucher could not be emailed to the employee. Check the employee email and payments mailbox settings.";
+        }
+      }
+      res.json(responseData);
     } else {
       res.status(404).json({ message: "Request not found" });
     }

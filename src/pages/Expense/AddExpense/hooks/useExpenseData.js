@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import api from "../../../../utils/apiClient/apiClient";
+import { fetchAllPages } from "../../../../utils/apiClient/fetchAllPages";
 
 const useExpenseData = ({
   canManageExpenses,
@@ -13,6 +14,7 @@ const useExpenseData = ({
   const [employees, setEmployees] = useState([]);
   const [requests, setRequests] = useState([]);
   const [sellers, setSellers] = useState([]);
+  const [consignees, setConsignees] = useState([]);
   const [total, setTotal] = useState(0);
   const [trackedAmount, setTrackedAmount] = useState(0);
   const [financialYears, setFinancialYears] = useState([]);
@@ -56,6 +58,16 @@ const useExpenseData = ({
     }
   }, []);
 
+  const fetchConsignees = useCallback(async () => {
+    try {
+      const consigneeList = await fetchAllPages("/consignees", { limit: 200 });
+      setConsignees(consigneeList);
+    } catch (error) {
+      console.error("Failed to fetch consignees:", error);
+      toast.error(error.response?.data?.message || "Failed to fetch consignees");
+    }
+  }, []);
+
   const fetchRequests = useCallback(async () => {
     try {
       const queryParams = new URLSearchParams({
@@ -81,8 +93,21 @@ const useExpenseData = ({
   const handleStatusUpdate = useCallback(
     async (id, status) => {
       try {
-        await api.put(`/expense-requests/${id}/status`, { status });
-        toast.success(`Request ${status} successfully`);
+        const response = await api.put(`/expense-requests/${id}/status`, {
+          status,
+        });
+        if (status === "approved") {
+          if (response.data.emailSent === true) {
+            toast.success("Expense approved and voucher emailed to employee.");
+          } else {
+            toast.error(
+              response.data.emailError ||
+                "Expense approved, but the voucher email could not be sent.",
+            );
+          }
+        } else {
+          toast.success(`Request ${status} successfully`);
+        }
         await fetchRequests();
       } catch (error) {
         toast.error(error.response?.data?.message || "Failed to update status");
@@ -115,8 +140,9 @@ const useExpenseData = ({
     if (loadExpenseEntryOptions) {
       fetchCategories();
       fetchSellers();
+      fetchConsignees();
     }
-  }, [fetchCategories, fetchSellers, loadExpenseEntryOptions]);
+  }, [fetchCategories, fetchConsignees, fetchSellers, loadExpenseEntryOptions]);
 
   useEffect(() => {
     if (canManageExpenses) {
@@ -130,6 +156,7 @@ const useExpenseData = ({
 
   return {
     categories,
+    consignees,
     employees,
     fetchCategories,
     fetchRequests,

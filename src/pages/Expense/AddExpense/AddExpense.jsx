@@ -13,6 +13,7 @@ import { getCurrentFinancialYear } from "./utils/financialYear";
 const createEmptyExpense = () => ({
   seller: "",
   sellerCompany: "",
+  consignee: "",
   receivedFrom: "",
   description: "",
   rejectedLorryNo: "",
@@ -27,7 +28,7 @@ const createEmptyExpense = () => ({
   createdByName: "",
   receivedFromParty: "0",
   receivedFromDriver: "0",
-  items: [{ category: "", description: "", quantity: "1", amount: "" }],
+  items: [{ category: "", quantity: "1", amount: "" }],
 });
 
 const AddExpense = () => {
@@ -62,6 +63,7 @@ const AddExpense = () => {
 
   const {
     categories,
+    consignees,
     employees,
     fetchRequests,
     requests,
@@ -109,7 +111,7 @@ const AddExpense = () => {
               ...expense,
               items: [
                 ...expense.items,
-                { category: "", description: "", quantity: "1", amount: "" },
+                { category: "", quantity: "1", amount: "" },
               ],
             }
           : expense,
@@ -225,7 +227,6 @@ const AddExpense = () => {
               typeof item.category === "object"
                 ? item.category?._id
                 : item.category || "",
-            description: item.description || "",
             quantity: String(item.quantity ?? 1),
             amount: String(item.amount ?? ""),
           }))
@@ -235,7 +236,6 @@ const AddExpense = () => {
                 typeof request.category === "object"
                   ? request.category?._id
                   : request.category || "",
-              description: "",
               quantity: "1",
               amount: String(request.amount ?? ""),
             },
@@ -245,6 +245,10 @@ const AddExpense = () => {
       {
         seller: requestSellerId || "",
         sellerCompany: request.sellerCompany || "",
+        consignee:
+          typeof request.consignee === "object"
+            ? request.consignee?._id || ""
+            : request.consignee || "",
         receivedFrom: request.receivedFrom || "",
         description: request.description || "",
         rejectedLorryNo: request.transportDetails?.rejectedLorryNo || "",
@@ -299,6 +303,7 @@ const AddExpense = () => {
           canManageRecoveryAmounts={canManageRecoveryAmounts}
           user={user}
           categories={categories}
+          consignees={consignees}
           sellers={sellers}
           employees={employees}
           requests={requests}
