@@ -1,7 +1,7 @@
 import { lazy, useCallback, useEffect, useState } from "react";
 import { FaUserCheck } from "react-icons/fa";
 import { toast } from "react-toastify";
-import api, { clearApiCache } from "../../../api/api";
+import api, { clearApiCache } from "../../../utils/apiClient/apiClient";
 const AdminPageShell = lazy(() => import("../../../common/AdminPageShell/AdminPageShell"));
 const Tables = lazy(() => import("../../../common/Tables/Tables"));
 const Loading = lazy(() => import("../../../common/Loading/Loading"));
