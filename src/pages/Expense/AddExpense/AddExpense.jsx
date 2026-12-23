@@ -139,6 +139,8 @@ const AddExpense = () => {
         expense.seller &&
         expense.sellerCompany &&
         expense.receivedFrom &&
+        typeof expense.description === "string" &&
+        expense.description.trim() &&
         (!isAdmin || expense.employeeId) &&
         expense.items.length > 0 &&
         expense.items.every(
@@ -153,8 +155,8 @@ const AddExpense = () => {
     if (!isValid) {
       toast.error(
         isAdmin
-          ? "Select an employee, then complete all expense fields"
-          : "Complete seller details and all expense item fields",
+          ? "Select an employee and complete the expense description and item fields"
+          : "Complete seller details, expense description, and all expense item fields",
       );
       return;
     }

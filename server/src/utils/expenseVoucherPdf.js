@@ -63,6 +63,27 @@ export const createExpenseVoucherPdf = (request) => {
   });
 
   autoTable(doc, {
+    startY: doc.lastAutoTable.finalY + 3,
+    body: [[
+      "Expense Description",
+      String(request.description || "").trim() || "N/A",
+    ]],
+    margin: { left: margin, right: margin },
+    theme: "grid",
+    styles: {
+      fontSize: 9,
+      cellPadding: 3,
+      fontStyle: "bold",
+      fillColor: [255, 248, 220],
+      textColor: [35, 44, 39],
+    },
+    columnStyles: {
+      0: { cellWidth: contentWidth * 0.25 },
+      1: { cellWidth: contentWidth * 0.75 },
+    },
+  });
+
+  autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 4,
     head: [["Expense Item", "Quantity", "Rate", "Amount"]],
     body: lineItems.map((item) => [

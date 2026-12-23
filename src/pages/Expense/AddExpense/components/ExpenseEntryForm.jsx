@@ -171,6 +171,17 @@ const ExpenseEntryForm = ({
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#eee6d4] bg-white p-3 md:grid-cols-2 lg:grid-cols-3 sm:p-4">
+                <div className="md:col-span-2 lg:col-span-3">
+                  <DataInput
+                    label="Expense Description"
+                    value={expense.description}
+                    onChange={(event) =>
+                      onExpenseChange(index, "description", event.target.value)
+                    }
+                    placeholder="Enter a description..."
+                    required
+                  />
+                </div>
                 <DataDropdown
                   label="Seller Name"
                   options={sellerOptions}
@@ -200,17 +211,6 @@ const ExpenseEntryForm = ({
                   required
                   disabled={!expense.seller}
                   placeholder="Select company..."
-                />
-                <DataDropdown
-                  label="Consignee"
-                  options={consigneeOptions}
-                  selectedOptions={consigneeOptions.find(
-                    (option) => option.value === expense.consignee,
-                  )}
-                  onChange={(option) =>
-                    onExpenseChange(index, "consignee", option?.value || "")
-                  }
-                  placeholder="Select consignee..."
                 />
                 <DataDropdown
                   label="Received From"
@@ -265,14 +265,6 @@ const ExpenseEntryForm = ({
                   }
                   readOnly
                 />
-                <DataInput
-                  label="Expense Description"
-                  value={expense.description}
-                  onChange={(event) =>
-                    onExpenseChange(index, "description", event.target.value)
-                  }
-                  placeholder="Enter a description..."
-                />
               </div>
 
               <div className="space-y-3 rounded-xl border border-[#eee6d4] bg-white p-3 sm:p-4">
@@ -302,6 +294,17 @@ const ExpenseEntryForm = ({
                       maxLength={100}
                     />
                   ))}
+                  <DataDropdown
+                    label="Consignee"
+                    options={consigneeOptions}
+                    selectedOptions={consigneeOptions.find(
+                      (option) => option.value === expense.consignee,
+                    )}
+                    onChange={(option) =>
+                      onExpenseChange(index, "consignee", option?.value || "")
+                    }
+                    placeholder="Select consignee..."
+                  />
                 </div>
               </div>
 

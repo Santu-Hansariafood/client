@@ -7,6 +7,19 @@ import PopupBox from "../../../../common/PopupBox/PopupBox";
 import Tables from "../../../../common/Tables/Tables";
 import { calculateLineTotal } from "../utils/expenseCalculations";
 
+const lorryNumberFields = [
+  ["Reject Lorry No", "rejectedLorryNo"],
+  ["New Lorry No", "newLorryNo"],
+];
+const additionalDetailFields = [
+  ["Loading", "loading"],
+  ["Unloading", "unloading"],
+  ["Balance", "balance"],
+  ["Net Weight", "netWeight"],
+  ["New Weight", "newWeight"],
+  ["Challan Weight", "challanWeight"],
+];
+
 const ExpenseRequestsPanel = ({
   isAdmin,
   canManageExpenses,
@@ -129,6 +142,28 @@ const ExpenseRequestsPanel = ({
       : request.category?.name
         ? `${request.category.name}: 1 x Rs. ${Number(request.amount || 0).toFixed(2)} = Rs. ${Number(request.amount || 0).toFixed(2)}`
         : "-";
+
+  const renderTransportDetails = (request, fields, className = "") => {
+    const availableFields = fields.filter(([, field]) => {
+      const value = request.transportDetails?.[field];
+      return value !== null && value !== undefined && String(value).trim() !== "";
+    });
+
+    if (availableFields.length === 0) {
+      return <span className="text-lux-muted">—</span>;
+    }
+
+    return (
+      <div className={className}>
+        {availableFields.map(([label, field]) => (
+          <p key={field} className="break-words">
+            <span className="font-semibold">{label}:</span>{" "}
+            {request.transportDetails[field]}
+          </p>
+        ))}
+      </div>
+    );
+  };
 
   const renderStatus = (request) => (
     <div className="flex flex-col items-start gap-1">
@@ -265,6 +300,8 @@ const ExpenseRequestsPanel = ({
     "Seller / Company",
     "Consignee",
     "Received From",
+    "Lorry Number",
+    "Additional Details",
     "Items",
     "Final Amount",
     "Status",
@@ -298,6 +335,8 @@ const ExpenseRequestsPanel = ({
     </div>,
     request.consignee?.name || "-",
     request.receivedFrom || "-",
+    renderTransportDetails(request, lorryNumberFields, "min-w-40 space-y-1 text-xs"),
+    renderTransportDetails(request, additionalDetailFields, "min-w-48 space-y-1 text-xs"),
     <div key={`items-${request._id}`} className="min-w-40 space-y-2">
       {renderItems(request)}
     </div>,
@@ -565,6 +604,22 @@ const ExpenseRequestsPanel = ({
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Received From</p>
                       <p className="text-lux-ink">{request.receivedFrom || "-"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Lorry Number</p>
+                      {renderTransportDetails(
+                        request,
+                        lorryNumberFields,
+                        "mt-1 space-y-1 text-lux-ink",
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Additional Details</p>
+                      {renderTransportDetails(
+                        request,
+                        additionalDetailFields,
+                        "mt-1 grid grid-cols-2 gap-x-3 gap-y-2 text-lux-ink",
+                      )}
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-lux-muted">Items</p>

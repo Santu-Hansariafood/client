@@ -74,15 +74,18 @@ const prepareRecoveryAmounts = (expense, totalCents) => {
 };
 
 const prepareExpenseData = async (expense, includeRecoveries = false) => {
+  const description =
+    typeof expense.description === "string" ? expense.description.trim() : "";
   if (
     !expense.seller ||
     !expense.sellerCompany ||
     !["Buyer", "Seller", "Driver", "Office"].includes(expense.receivedFrom) ||
+    !description ||
     !Array.isArray(expense.items) ||
     expense.items.length === 0
   ) {
     throw new Error(
-      "Seller, seller company, received-from source, and at least one item are required",
+      "Seller, seller company, expense description, received-from source, and at least one item are required",
     );
   }
 
@@ -153,7 +156,7 @@ const prepareExpenseData = async (expense, includeRecoveries = false) => {
     sellerCompany: selectedCompany,
     consignee: selectedConsignee?._id || null,
     receivedFrom: expense.receivedFrom,
-    description: expense.description || "",
+    description,
     transportDetails: {
       rejectedLorryNo: getOptionalDetail(expense.rejectedLorryNo),
       loading: getOptionalDetail(expense.loading),

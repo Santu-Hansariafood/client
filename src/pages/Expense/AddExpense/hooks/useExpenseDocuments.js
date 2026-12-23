@@ -182,6 +182,27 @@ const createExpenseVoucherPdf = async (request) => {
   });
 
   autoTable(doc, {
+    startY: doc.lastAutoTable.finalY + 2,
+    body: [[
+      "Expense Description",
+      String(request.description || "").trim() || "N/A",
+    ]],
+    margin: { left: margin, right: margin },
+    theme: "grid",
+    styles: {
+      ...tableStyles,
+      fontSize: 9,
+      fontStyle: "bold",
+      fillColor: [255, 248, 220],
+      cellPadding: 2.5,
+    },
+    columnStyles: {
+      0: { cellWidth: contentWidth * 0.25 },
+      1: { cellWidth: contentWidth * 0.75 },
+    },
+  });
+
+  autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 3,
     head: [["Particulars", "Qty", "Rate (Rs.)", "Amount (Rs.)"]],
     body: lineItems.length > 0
@@ -279,9 +300,6 @@ const createExpenseVoucherPdf = async (request) => {
   }
   if (request.rejectionReason) {
     notes.push(`Rejection Reason: ${toTitleCase(request.rejectionReason)}`);
-  }
-  if (request.description) {
-    notes.push(`Notes: ${toTitleCase(request.description)}`);
   }
   let footerStartY = doc.lastAutoTable.finalY + 4;
   if (notes.length) {
