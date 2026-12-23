@@ -24,6 +24,17 @@ const CATEGORIES = [
   "Company Update",
 ];
 
+const getTodayPublicationDate = () => {
+  const dateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const getPart = (type) => dateParts.find((part) => part.type === type)?.value;
+  return `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+};
+
 const BlogManagement = () => {
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +60,7 @@ const BlogManagement = () => {
     ],
     imageUrl: "",
     images: [],
-    date: new Date().toISOString().split("T")[0],
+    date: getTodayPublicationDate(),
     isPublished: true,
   });
 
@@ -133,6 +144,16 @@ const BlogManagement = () => {
       });
 
       const results = await Promise.all(uploadPromises);
+      const failedImageKitUpload = results.find(
+        ({ data }) =>
+          !data?.url ||
+          data.isLocal ||
+          data.warning ||
+          /^data:/i.test(data.url),
+      );
+      if (failedImageKitUpload) {
+        throw new Error("ImageKit is unavailable. Please try uploading again.");
+      }
       const urls = results.map((res) => res.data.url);
 
       setFormData((prev) => ({
@@ -143,7 +164,7 @@ const BlogManagement = () => {
       }));
       toast.success("Images uploaded successfully");
     } catch (error) {
-      toast.error("Image upload failed");
+      toast.error(error.message || "Image upload failed");
     }
   };
 
@@ -166,6 +187,15 @@ const BlogManagement = () => {
       formData.content.some((c) => c.type !== "list" && !c.text)
     ) {
       toast.warning("Please fill all required fields");
+      return;
+    }
+
+    if (
+      formData.isPublished &&
+      !formData.imageUrl.trim() &&
+      formData.images.length === 0
+    ) {
+      toast.warning("Add at least one image before publishing this news");
       return;
     }
 
@@ -194,7 +224,7 @@ const BlogManagement = () => {
           ],
           imageUrl: "",
           images: [],
-          date: new Date().toISOString().split("T")[0],
+          date: getTodayPublicationDate(),
           isPublished: true,
         });
         fetchBlogs();
@@ -320,7 +350,7 @@ const BlogManagement = () => {
                 </div>
                 <div className="space-y-2">
                   <label className="block text-xs font-bold uppercase tracking-widest text-lux-muted font-serif">
-                    Publication Date
+                    Publication Date · Asia/Kolkata
                   </label>
                   <input
                     type="date"
@@ -330,6 +360,10 @@ const BlogManagement = () => {
                     }
                     className="h-12 w-full rounded-xl border border-[#e6dcc4] bg-lux-cream px-4 font-bold text-lux-ink outline-none transition-all focus:border-lux-emerald focus:ring-2 focus:ring-lux-gold/30"
                   />
+                  <p className="text-xs text-lux-muted">
+                    The daily edition defaults to today. Publish a fresh,
+                    image-backed story each day.
+                  </p>
                 </div>
               </div>
 
@@ -524,7 +558,14 @@ const BlogManagement = () => {
               <div className="space-y-2">
                 <label className="block text-xs font-bold uppercase tracking-widest text-lux-muted font-serif">
                   Featured Gallery (Multiple Images)
+                  {formData.isPublished && (
+                    <span className="ml-2 text-rose-600">Required to publish</span>
+                  )}
                 </label>
+                <p className="text-xs text-lux-muted">
+                  Upload at least one ImageKit image for published news. Drafts
+                  can be saved without an image.
+                </p>
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-6">
                     {formData.images.map((url, idx) => (

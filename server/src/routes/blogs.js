@@ -6,6 +6,11 @@ import authJwt from "../middleware/authJwt.js";
 
 const router = Router();
 
+const hasNewsImage = (imageUrl, images) =>
+  (typeof imageUrl === "string" && imageUrl.trim().length > 0) ||
+  (Array.isArray(images) &&
+    images.some((image) => typeof image === "string" && image.trim().length > 0));
+
 // Helper function to check if user is admin
 const isAdminUser = (req) => {
   try {
@@ -137,6 +142,13 @@ router.post("/", authJwt, async (req, res) => {
     }
 
     const { title, heading, content, imageUrl, images, date, category, isPublished } = req.body;
+    const shouldPublish = isPublished !== undefined ? isPublished : true;
+
+    if (shouldPublish && !hasNewsImage(imageUrl, images)) {
+      return res.status(400).json({
+        message: "Add at least one image before publishing this news",
+      });
+    }
     
     // Extract author ID from token (handles both 'id' and 'sub' naming conventions)
     const authorId = req.user.id || req.user.sub;
@@ -154,7 +166,7 @@ router.post("/", authJwt, async (req, res) => {
       date: date || new Date(),
       author: authorId,
       category: category || "General",
-      isPublished: isPublished !== undefined ? isPublished : true,
+      isPublished: shouldPublish,
     });
 
     await blog.save();
@@ -170,7 +182,30 @@ router.patch("/:id", authJwt, async (req, res) => {
       return res.status(403).json({ message: "Access denied" });
     }
 
-    const blog = await Blog.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const currentBlog = await Blog.findById(req.params.id);
+    if (!currentBlog) return res.status(404).json({ message: "Blog not found" });
+
+    const nextIsPublished =
+      req.body.isPublished !== undefined
+        ? req.body.isPublished
+        : currentBlog.isPublished;
+    const nextImageUrl =
+      req.body.imageUrl !== undefined
+        ? req.body.imageUrl
+        : currentBlog.imageUrl;
+    const nextImages =
+      req.body.images !== undefined ? req.body.images : currentBlog.images;
+
+    if (nextIsPublished && !hasNewsImage(nextImageUrl, nextImages)) {
+      return res.status(400).json({
+        message: "Add at least one image before publishing this news",
+      });
+    }
+
+    const blog = await Blog.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
     if (!blog) return res.status(404).json({ message: "Blog not found" });
     res.json(blog);
   } catch (error) {
