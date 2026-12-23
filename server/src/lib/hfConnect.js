@@ -34,18 +34,14 @@ const buildVariables = ({ bid, participation, sellerMobile, notes }) => ({
   notes: toTemplateString(notes ?? bid.notes),
 });
 
-const sendMessage = async (toUserId, payload) => {
+const sendMessage = async (payload) => {
   const response = await fetch(HF_CONNECT_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${process.env.HANSARIA_API_KEY}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      templateId: HF_CONNECT_TEMPLATE_ID,
-      toUserId,
-      variables: payload,
-    }),
+    body: JSON.stringify(payload),
     signal: AbortSignal.timeout(15000),
   });
 
@@ -68,6 +64,18 @@ const sendMessage = async (toUserId, payload) => {
   }
 
   return result;
+};
+
+export const sendOtpMessage = async (recipient, text) => {
+  const toUserId = normalizeRecipient(recipient);
+  if (!toUserId) {
+    throw new Error("HF Connect requires a valid mobile number.");
+  }
+  if (!process.env.HANSARIA_API_KEY) {
+    throw new Error("HF Connect is not configured: HANSARIA_API_KEY is missing.");
+  }
+
+  return sendMessage({ toUserId, text: String(text) });
 };
 
 export const sendBidMessages = async ({
@@ -113,15 +121,16 @@ export const sendBidMessages = async ({
 
   const results = await Promise.allSettled(
     toUserIds.map((toUserId) =>
-      sendMessage(
+      sendMessage({
+        templateId: HF_CONNECT_TEMPLATE_ID,
         toUserId,
-        buildVariables({
+        variables: buildVariables({
           bid,
           participation,
           sellerMobile: toUserId,
           notes,
         }),
-      ),
+      }),
     ),
   );
   const failed = results.filter((result) => result.status === "rejected");

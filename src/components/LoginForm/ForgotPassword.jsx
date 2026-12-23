@@ -29,8 +29,18 @@ const ForgotPassword = ({ onBack, userRole: initialRole }) => {
 
     setLoading(true);
     try {
-      await api.post("/forgot-password", { mobile, role: userRole });
-      toast.success("OTP sent to your registered email address.");
+      const response = await api.post("/forgot-password", {
+        mobile,
+        role: userRole,
+      });
+      if (response.data?.delivery === "partial") {
+        toast.warning(response.data.message);
+      } else {
+        toast.success(
+          response.data?.message ||
+            "OTP sent to your registered email and mobile number.",
+        );
+      }
       setStep(2);
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to send OTP.");
@@ -102,8 +112,8 @@ const ForgotPassword = ({ onBack, userRole: initialRole }) => {
       <div className="text-center">
         <h2 className="text-2xl font-bold text-lux-ink font-serif">Reset Password</h2>
         <p className="text-sm text-lux-muted mt-1">
-          {step === 1 && "Enter your mobile to receive an OTP on your email"}
-          {step === 2 && "Enter the 6-digit OTP sent to your email"}
+          {step === 1 && "Enter your mobile to receive an OTP"}
+          {step === 2 && "Enter the 6-digit OTP sent to your mobile"}
           {step === 3 &&
             "Create a new secure password and confirm logout from all devices"}
         </p>

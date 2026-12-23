@@ -5,6 +5,7 @@ import nodemailer from "nodemailer";
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -15,8 +16,16 @@ import Employee from "../models/Employee.js";
 import Transporter from "../models/Transporter.js";
 import authJwt from "../middleware/authJwt.js";
 import { getModelByRole } from "../utils/authSession.js";
+import { sendOtpMessage } from "../lib/hfConnect.js";
 
 const router = Router();
+const transporter = nodemailer.createTransport({
+  service: process.env.EMAIL_SERVICE,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
 
 const getClientIp = (req) => {
   const forwardedFor = req.headers["x-forwarded-for"];
@@ -88,14 +97,6 @@ const markUserSessionState = async (Model, userId, isLoggedIn) => {
   });
 };
 
-const transporter = nodemailer.createTransport({
-  service: process.env.EMAIL_SERVICE,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
-
 const getEmailByRole = (user, role) => {
   switch (role) {
     case "Admin":
@@ -112,32 +113,93 @@ const getEmailByRole = (user, role) => {
 };
 
 const renderOtpTemplate = (template, payload) => {
-  const otp = String(payload.otp || "");
-  const digits = otp.padStart(6, "0").split("");
+  const digits = String(payload.otp).padStart(6, "0").split("");
   const replacements = [
-    ["{{otp}}", otp],
-    ["{{otpDigit1}}", digits[0] || "0"],
-    ["{{otpDigit2}}", digits[1] || "0"],
-    ["{{otpDigit3}}", digits[2] || "0"],
-    ["{{otpDigit4}}", digits[3] || "0"],
-    ["{{otpDigit5}}", digits[4] || "0"],
-    ["{{otpDigit6}}", digits[5] || "0"],
-    ["{{year}}", String(payload.year || new Date().getFullYear())],
-    ["{{userName}}", payload.userName || "Valued User"],
-    ["{{actionType}}", payload.actionType || "Verification"],
-    ["{{subjectTag}}", payload.subjectTag || "SECURE OTP"],
-    ["{{refId}}", payload.refId || `OTP-${Date.now().toString().slice(-8)}`],
-    ["{{actionDescription}}", payload.actionDescription || "verify your account"],
-    ["{{device}}", payload.device || "your registered device"],
-    ["{{requestTime}}", payload.requestTime || new Date().toLocaleString("en-IN")],
-    ["{{subject}}", payload.subject || "OTP Verification"],
+    ["{{otp}}", payload.otp],
+    ["{{otpDigit1}}", digits[0]],
+    ["{{otpDigit2}}", digits[1]],
+    ["{{otpDigit3}}", digits[2]],
+    ["{{otpDigit4}}", digits[3]],
+    ["{{otpDigit5}}", digits[4]],
+    ["{{otpDigit6}}", digits[5]],
+    ["{{year}}", new Date().getFullYear()],
+    ["{{userName}}", payload.userName],
+    ["{{actionType}}", payload.actionType],
+    ["{{subjectTag}}", payload.subjectTag],
+    ["{{refId}}", payload.refId],
+    ["{{actionDescription}}", payload.actionDescription],
+    ["{{device}}", payload.device],
+    ["{{requestTime}}", new Date().toLocaleString("en-IN")],
+    ["{{subject}}", payload.subject],
   ];
-  let output = template;
-  replacements.forEach(([placeholder, value]) => {
-    const escaped = String(value).replace(/[$]/g, "$$$$");
-    output = output.split(placeholder).join(escaped);
+
+  return replacements.reduce(
+    (output, [placeholder, value]) =>
+      output.split(placeholder).join(String(value).replace(/[$]/g, "$$$$")),
+    template,
+  );
+};
+
+const sendOtpEmail = async (email, user, otp, action, device) => {
+  const templatePath = path.join(__dirname, "../templates/otp-email.html");
+  const emailTemplate = await fs.readFile(templatePath, "utf8");
+  const isPasswordReset = action === "Password Reset";
+  const subject = `${action} OTP - Hansaria Food Private Limited`;
+  const displayName =
+    user.name || user.sellerName || user.buyerName || "Valued User";
+  const html = renderOtpTemplate(emailTemplate, {
+    otp,
+    userName: displayName,
+    actionType: action,
+    subjectTag: isPasswordReset ? "RESET OTP" : "CHANGE OTP",
+    refId: `${isPasswordReset ? "PWR" : "CHG"}-${Date.now().toString().slice(-8)}`,
+    actionDescription: isPasswordReset
+      ? "reset your password"
+      : "change your account password",
+    device,
+    subject,
   });
-  return output;
+
+  await transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to: email,
+    subject,
+    html,
+  });
+};
+
+const sendOtpToBothChannels = async ({
+  email,
+  mobile,
+  user,
+  otp,
+  action,
+  device,
+}) => {
+  const messageAction =
+    action === "Password Reset" ? "password reset" : "password change";
+  const [emailResult, mobileResult] = await Promise.allSettled([
+    sendOtpEmail(email, user, otp, action, device),
+    sendOtpMessage(
+      mobile,
+      `Your Hansaria Food ${messageAction} OTP is ${otp}. It expires in 10 minutes. Do not share this code with anyone.`,
+    ),
+  ]);
+
+  if (emailResult.status === "rejected") {
+    console.error("OTP email delivery failed:", emailResult.reason?.message);
+  }
+  if (mobileResult.status === "rejected") {
+    console.error(
+      "HF Connect OTP delivery failed:",
+      mobileResult.reason?.message,
+    );
+  }
+
+  return {
+    emailSent: emailResult.status === "fulfilled",
+    mobileSent: mobileResult.status === "fulfilled",
+  };
 };
 
 router.post("/forgot-password", async (req, res) => {
@@ -166,7 +228,6 @@ router.post("/forgot-password", async (req, res) => {
     }
 
     const email = getEmailByRole(user, role);
-
     if (!email) {
       return res
         .status(202)
@@ -182,47 +243,37 @@ router.post("/forgot-password", async (req, res) => {
     user.otpVerifiedAt = undefined;
     await user.save();
 
-    const templatePath = path.join(__dirname, "../templates/otp-email.html");
-    let emailTemplate;
-    try {
-      emailTemplate = await fs.readFile(templatePath, "utf8");
-    } catch (readError) {
-      return res
-        .status(500)
-        .json({ message: "Failed to load email template." });
-    }
-
-    const displayName =
-      user.name || user.sellerName || user.buyerName || normalizedMobile;
-
-    emailTemplate = renderOtpTemplate(emailTemplate, {
+    const delivery = await sendOtpToBothChannels({
+      email,
+      mobile: normalizedMobile,
+      user,
       otp,
-      year: new Date().getFullYear(),
-      userName: displayName,
-      actionType: "Password Reset",
-      subjectTag: "RESET OTP",
-      subject: "Password Reset OTP - Hansaria Food Private Limited",
-      refId: `PWR-${Date.now().toString().slice(-8)}`,
-      actionDescription: "reset your password",
+      action: "Password Reset",
       device: getClientDevice(req),
-      requestTime: new Date().toLocaleString("en-IN"),
     });
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: "Password Reset OTP - Hansaria Food Private Limited",
-      html: emailTemplate,
-    };
-
-    try {
-      await transporter.sendMail(mailOptions);
-    } catch (mailError) {
-      return res.status(500).json({ message: "Failed to send OTP email." });
+    if (!delivery.emailSent && !delivery.mobileSent) {
+      user.otp = undefined;
+      user.otpExpires = undefined;
+      user.otpVerified = false;
+      user.otpVerifiedAt = undefined;
+      await user.save();
+      return res
+        .status(502)
+        .json({ message: "Failed to send OTP. Please try again later." });
     }
-    res
-      .status(202)
-      .json({ message: "If the account is eligible, an OTP will be sent." });
+    if (!delivery.emailSent || !delivery.mobileSent) {
+      return res.status(202).json({
+        message: `OTP sent to your ${
+          delivery.emailSent ? "email" : "mobile"
+        } only. Delivery to your ${
+          delivery.emailSent ? "mobile" : "email"
+        } failed.`,
+        delivery: "partial",
+      });
+    }
+    res.status(202).json({
+      message: "OTP sent to your registered email and mobile number.",
+    });
   } catch (error) {
     res.status(500).json({ message: "Internal server error" });
   }
@@ -317,41 +368,35 @@ router.post("/change-password-otp", authJwt, async (req, res) => {
     user.otpVerifiedAt = undefined;
     await user.save();
 
-    const templatePath = path.join(__dirname, "../templates/otp-email.html");
-    let emailTemplate;
-    try {
-      emailTemplate = await fs.readFile(templatePath, "utf8");
-    } catch (readError) {
-      return res
-        .status(500)
-        .json({ message: "Failed to load email template." });
-    }
-
-    const displayName =
-      user.name || user.sellerName || user.buyerName || normalizedMobile;
-
-    emailTemplate = renderOtpTemplate(emailTemplate, {
+    const delivery = await sendOtpToBothChannels({
+      email,
+      mobile: normalizedMobile,
+      user,
       otp,
-      year: new Date().getFullYear(),
-      userName: displayName,
-      actionType: "Change Password",
-      subjectTag: "CHANGE OTP",
-      subject: "Change Password OTP - Hansaria Food Private Limited",
-      refId: `CHG-${Date.now().toString().slice(-8)}`,
-      actionDescription: "change your account password",
+      action: "Change Password",
       device: getClientDevice(req),
-      requestTime: new Date().toLocaleString("en-IN"),
     });
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: "Change Password OTP - Hansaria Food Private Limited",
-      html: emailTemplate,
-    };
-
-    await transporter.sendMail(mailOptions);
-    res.json({ message: "OTP sent to your registered email address" });
+    if (!delivery.emailSent && !delivery.mobileSent) {
+      user.otp = undefined;
+      user.otpExpires = undefined;
+      user.otpVerified = false;
+      user.otpVerifiedAt = undefined;
+      await user.save();
+      return res
+        .status(502)
+        .json({ message: "Failed to send OTP. Please try again later." });
+    }
+    if (!delivery.emailSent || !delivery.mobileSent) {
+      return res.status(202).json({
+        message: `OTP sent to your ${
+          delivery.emailSent ? "email" : "mobile"
+        } only. Delivery to your ${
+          delivery.emailSent ? "mobile" : "email"
+        } failed.`,
+        delivery: "partial",
+      });
+    }
+    res.json({ message: "OTP sent to your registered email and mobile number." });
   } catch (error) {
     res.status(500).json({ message: "Internal server error" });
   }

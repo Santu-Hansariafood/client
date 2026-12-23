@@ -24,8 +24,18 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
   const handleSendOTP = async () => {
     setLoading(true);
     try {
-      await api.post("/change-password-otp", { mobile, role: userRole });
-      toast.success("OTP sent to your registered email address.");
+      const response = await api.post("/change-password-otp", {
+        mobile,
+        role: userRole,
+      });
+      if (response.data?.delivery === "partial") {
+        toast.warning(response.data.message);
+      } else {
+        toast.success(
+          response.data?.message ||
+            "OTP sent to your registered email and mobile number.",
+        );
+      }
       setStep(2);
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to send OTP.");
