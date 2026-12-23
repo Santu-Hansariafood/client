@@ -29,7 +29,7 @@ const AssignPermissionsPopup = ({ employee, isOpen, onClose, onUpdate }) => {
   const toggleSection = (section) => {
     const sectionLinks = section.actions.map(a => a.link);
     const allSelected = sectionLinks.every(link => selectedPermissions.includes(link));
-    
+
     if (allSelected) {
       setSelectedPermissions(prev => prev.filter(link => !sectionLinks.includes(link)));
     } else {
@@ -81,7 +81,7 @@ const AssignPermissionsPopup = ({ employee, isOpen, onClose, onUpdate }) => {
         <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
           {dashboardData.sections.map((section, idx) => (
             <div key={idx} className="overflow-hidden rounded-2xl border border-[#ece4d2] shadow-sm transition-shadow hover:shadow-md">
-              <div 
+              <div
                 className="flex items-center justify-between gap-2 border-b border-[#ece4d2] bg-lux-ivory p-4 cursor-pointer group"
                 onClick={() => toggleSection(section)}
               >
@@ -96,14 +96,13 @@ const AssignPermissionsPopup = ({ employee, isOpen, onClose, onUpdate }) => {
               </div>
               <div className="p-2 space-y-1">
                 {section.actions.map((action, actionIdx) => (
-                  <div 
+                  <div
                     key={actionIdx}
                     onClick={() => togglePermission(action.link)}
-                    className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${
-                      selectedPermissions.includes(action.link)
+                    className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${selectedPermissions.includes(action.link)
                         ? "bg-lux-ivory font-bold text-lux-emerald"
                         : "text-lux-muted hover:bg-lux-ivory"
-                    }`}
+                      }`}
                   >
                     <span className="text-xs">{action.name}</span>
                     {selectedPermissions.includes(action.link) ? (

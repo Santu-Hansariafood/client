@@ -14,7 +14,7 @@ const ListEmployee = () => {
   const [employees, setEmployees] = useState([]);
   const [allEmployeeNames, setAllEmployeeNames] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -113,7 +113,7 @@ const ListEmployee = () => {
   };
 
   const headers = ["Sl No", "Name", "Emp ID", "Email", "Mobile", "Sex", "Status", "Expense Approval", "Actions"];
-  
+
   const rows = useMemo(() => {
     const startSlNo = (currentPage - 1) * itemsPerPage;
     return employees.map((emp, index) => [
@@ -130,8 +130,8 @@ const ListEmployee = () => {
         {emp.expenseApprovalAuthority ? "Yes" : "No"}
       </span>,
       <div key={`actions-${emp._id}`} className="flex flex-wrap gap-2">
-        <button 
-          onClick={() => handleAssignPermissions(emp)} 
+        <button
+          onClick={() => handleAssignPermissions(emp)}
           className="rounded-xl p-2 text-lux-emerald transition hover:bg-lux-ivory hover:text-lux-deep"
           title="Assign Permissions"
         >
@@ -164,7 +164,7 @@ const ListEmployee = () => {
         ) : (
           <>
             <Tables headers={headers} rows={rows} />
-            
+
             {totalItems > 0 && (
               <div className="mt-6">
                 <Pagination

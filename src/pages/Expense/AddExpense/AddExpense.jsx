@@ -93,11 +93,11 @@ const AddExpense = () => {
       current.map((expense, index) =>
         index === expenseIndex
           ? {
-              ...expense,
-              items: expense.items.map((item, lineIndex) =>
-                lineIndex === itemIndex ? { ...item, [field]: value } : item,
-              ),
-            }
+            ...expense,
+            items: expense.items.map((item, lineIndex) =>
+              lineIndex === itemIndex ? { ...item, [field]: value } : item,
+            ),
+          }
           : expense,
       ),
     );
@@ -108,12 +108,12 @@ const AddExpense = () => {
       current.map((expense, index) =>
         index === expenseIndex
           ? {
-              ...expense,
-              items: [
-                ...expense.items,
-                { category: "", quantity: "1", amount: "" },
-              ],
-            }
+            ...expense,
+            items: [
+              ...expense.items,
+              { category: "", quantity: "1", amount: "" },
+            ],
+          }
           : expense,
       ),
     );
@@ -124,9 +124,9 @@ const AddExpense = () => {
       current.map((expense, index) =>
         index === expenseIndex && expense.items.length > 1
           ? {
-              ...expense,
-              items: expense.items.filter((_, lineIndex) => lineIndex !== itemIndex),
-            }
+            ...expense,
+            items: expense.items.filter((_, lineIndex) => lineIndex !== itemIndex),
+          }
           : expense,
       ),
     );
@@ -225,23 +225,23 @@ const AddExpense = () => {
     const items =
       request.lineItems?.length > 0
         ? request.lineItems.map((item) => ({
-            category:
-              typeof item.category === "object"
-                ? item.category?._id
-                : item.category || "",
-            quantity: String(item.quantity ?? 1),
-            amount: String(item.amount ?? ""),
-          }))
+          category:
+            typeof item.category === "object"
+              ? item.category?._id
+              : item.category || "",
+          quantity: String(item.quantity ?? 1),
+          amount: String(item.amount ?? ""),
+        }))
         : [
-            {
-              category:
-                typeof request.category === "object"
-                  ? request.category?._id
-                  : request.category || "",
-              quantity: "1",
-              amount: String(request.amount ?? ""),
-            },
-          ];
+          {
+            category:
+              typeof request.category === "object"
+                ? request.category?._id
+                : request.category || "",
+            quantity: "1",
+            amount: String(request.amount ?? ""),
+          },
+        ];
 
     setExpenseItems([
       {

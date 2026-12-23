@@ -64,7 +64,9 @@ const useExpenseData = ({
       setConsignees(consigneeList);
     } catch (error) {
       console.error("Failed to fetch consignees:", error);
-      toast.error(error.response?.data?.message || "Failed to fetch consignees");
+      toast.error(
+        error.response?.data?.message || "Failed to fetch consignees",
+      );
     }
   }, []);
 
@@ -92,6 +94,17 @@ const useExpenseData = ({
 
   const handleStatusUpdate = useCallback(
     async (id, status) => {
+      const previousRequest = requests.find((request) => request._id === id);
+      if (previousRequest) {
+        setRequests((current) =>
+          current.map((request) =>
+            request._id === id
+              ? { ...request, status, updatedAt: new Date().toISOString() }
+              : request,
+          ),
+        );
+      }
+
       try {
         const response = await api.put(`/expense-requests/${id}/status`, {
           status,
@@ -108,12 +121,20 @@ const useExpenseData = ({
         } else {
           toast.success(`Request ${status} successfully`);
         }
-        await fetchRequests();
+        void fetchRequests();
       } catch (error) {
+        if (previousRequest) {
+          setRequests((current) =>
+            current.map((request) =>
+              request._id === id ? previousRequest : request,
+            ),
+          );
+        }
         toast.error(error.response?.data?.message || "Failed to update status");
+        void fetchRequests();
       }
     },
-    [fetchRequests],
+    [fetchRequests, requests],
   );
 
   const handleRecoveryUpdate = useCallback(

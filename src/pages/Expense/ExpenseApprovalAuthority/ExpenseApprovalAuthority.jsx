@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, useCallback, useEffect, useState } from "react";
 import { FaUserCheck } from "react-icons/fa";
 import { toast } from "react-toastify";
-import AdminPageShell from "../../../common/AdminPageShell/AdminPageShell";
-import Tables from "../../../common/Tables/Tables";
-import Loading from "../../../common/Loading/Loading";
-import SearchBox from "../../../common/SearchBox/SearchBox";
-import Pagination from "../../../common/Paginations/Paginations";
-import api, { clearApiCache } from "../../../utils/apiClient/apiClient";
+import api, { clearApiCache } from "../../../api/api";
+const AdminPageShell = lazy(() => import("../../../common/AdminPageShell/AdminPageShell"));
+const Tables = lazy(() => import("../../../common/Tables/Tables"));
+const Loading = lazy(() => import("../../../common/Loading/Loading"));
+const SearchBox = lazy(() => import("../../../common/SearchBox/SearchBox"));
+const Pagination = lazy(() => import("../../../common/Paginations/Paginations"));
 
 const ExpenseApprovalAuthority = () => {
   const [employees, setEmployees] = useState([]);
@@ -89,7 +89,7 @@ const ExpenseApprovalAuthority = () => {
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-          "Failed to update approval authority",
+        "Failed to update approval authority",
       );
     } finally {
       setUpdatingId("");
@@ -116,11 +116,10 @@ const ExpenseApprovalAuthority = () => {
     employee.email || "-",
     <span
       key={`status-${employee._id}`}
-      className={`inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${
-        employee.status === "Active"
+      className={`inline-flex rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${employee.status === "Active"
           ? "border-emerald-200 bg-emerald-100 text-emerald-700"
           : "border-[#e6dcc4] bg-[#f2eee2] text-lux-muted"
-      }`}
+        }`}
     >
       {employee.status || "Inactive"}
     </span>,

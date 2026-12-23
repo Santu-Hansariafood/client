@@ -259,8 +259,8 @@ const ExpenseEntryForm = ({
                   value={
                     editingExpenseId
                       ? safeRequests.find(
-                          (request) => request._id === editingExpenseId,
-                        )?.voucherNumber || "Existing voucher"
+                        (request) => request._id === editingExpenseId,
+                      )?.voucherNumber || "Existing voucher"
                       : "Assigned automatically in serial order"
                   }
                   readOnly

@@ -6,24 +6,50 @@ import api from "../../../../utils/apiClient/apiClient";
 import { downloadFile } from "../../../../utils/fileDownloader";
 import generateExcel from "../../../../common/GenerateExcel/GenerateExcel";
 import { calculateLineTotal } from "../utils/expenseCalculations";
-import hansLogo from "../../../../assets/Hans.png";
 
 const toTitleCase = (value) =>
   String(value ?? "")
     .toLocaleLowerCase("en-IN")
-    .replace(/(^|[\s([{/-])([a-z])/g, (_, boundary, letter) =>
-      `${boundary}${letter.toLocaleUpperCase("en-IN")}`,
+    .replace(
+      /(^|[\s([{/-])([a-z])/g,
+      (_, boundary, letter) =>
+        `${boundary}${letter.toLocaleUpperCase("en-IN")}`,
     );
 
 const wordsBelowHundred = (number) => {
   const ones = [
-    "Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight",
-    "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen",
-    "Sixteen", "Seventeen", "Eighteen", "Nineteen",
+    "Zero",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+    "Eleven",
+    "Twelve",
+    "Thirteen",
+    "Fourteen",
+    "Fifteen",
+    "Sixteen",
+    "Seventeen",
+    "Eighteen",
+    "Nineteen",
   ];
   const tens = [
-    "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy",
-    "Eighty", "Ninety",
+    "",
+    "",
+    "Twenty",
+    "Thirty",
+    "Forty",
+    "Fifty",
+    "Sixty",
+    "Seventy",
+    "Eighty",
+    "Ninety",
   ];
   if (number < 20) return ones[number];
   return `${tens[Math.floor(number / 10)]}${number % 10 ? ` ${ones[number % 10]}` : ""}`;
@@ -70,19 +96,23 @@ const amountInWords = (amount) => {
 };
 
 const loadLogoAsDataUrl = async () => {
-  try {
-    const response = await fetch(hansLogo);
-    if (!response.ok) return null;
-    const blob = await response.blob();
-    return await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return null;
+  const response = await fetch("/logo/logo.png");
+  if (!response.ok) {
+    throw new Error(`Failed to load voucher logo (${response.status})`);
   }
+  const blob = await response.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+      } else {
+        reject(new Error("Failed to read voucher logo"));
+      }
+    };
+    reader.onerror = () => reject(new Error("Failed to read voucher logo"));
+    reader.readAsDataURL(blob);
+  });
 };
 
 const createExpenseVoucherPdf = async (request) => {
@@ -91,6 +121,7 @@ const createExpenseVoucherPdf = async (request) => {
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 10;
+  const contentTop = 31;
   const contentWidth = pageWidth - margin * 2;
   const status = toTitleCase(request.status || "Pending");
   const isApprovedCopy = request.status === "approved";
@@ -99,78 +130,100 @@ const createExpenseVoucherPdf = async (request) => {
   const tableStyles = {
     font: "helvetica",
     fontSize: 8,
-    textColor: [0, 0, 0],
-    lineColor: [0, 0, 0],
+    textColor: [35, 44, 39],
+    lineColor: [222, 226, 218],
     lineWidth: 0.15,
     cellPadding: 1.5,
     overflow: "linebreak",
   };
   const tableHeadStyles = {
-    fillColor: [255, 255, 255],
-    textColor: [0, 0, 0],
-    lineColor: [0, 0, 0],
+    fillColor: [6, 78, 59],
+    textColor: [255, 255, 255],
+    lineColor: [6, 78, 59],
     lineWidth: 0.15,
     fontStyle: "bold",
     fontSize: 7,
   };
 
   const logo = await loadLogoAsDataUrl();
-  if (logo) {
-    doc.addImage(logo, "PNG", margin, 3.5, 16, 16);
-  }
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(0);
-  doc.text("HANSARIA FOOD PRIVATE LIMITED", margin + 20, 10);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.text("Farm 2 Factory", margin + 20, 14);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "bold");
-  doc.text("EXPENSE VOUCHER", pageWidth - margin, 11, { align: "right" });
-  doc.setDrawColor(0);
-  doc.setLineWidth(0.35);
-  doc.line(margin, 20, pageWidth - margin, 20);
+  const drawHeader = () => {
+    doc.setFillColor(6, 78, 59);
+    doc.rect(0, 0, pageWidth, 27, "F");
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(margin, 3.5, 52, 18, 2, 2, "F");
+    doc.addImage(logo, "PNG", margin + 2, 4.3, 48, 16.32);
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text(
+      isApprovedCopy ? "APPROVED EXPENSE VOUCHER" : "EXPENSE VOUCHER",
+      pageWidth - margin,
+      10,
+      { align: "right" },
+    );
+    doc.setTextColor(232, 205, 115);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.text(
+      isApprovedCopy ? "PAYMENT COPY" : "EMPLOYEE CLAIM COPY",
+      pageWidth - margin,
+      16,
+      { align: "right" },
+    );
+    doc.setTextColor(255, 255, 255);
+    doc.text(
+      `Voucher No. ${request.voucherNumber || request._id || "N/A"}`,
+      pageWidth - margin,
+      22,
+      { align: "right" },
+    );
+    doc.setFillColor(201, 162, 39);
+    doc.rect(0, 26, pageWidth, 1, "F");
+  };
+  drawHeader();
 
   autoTable(doc, {
-    startY: 23,
+    startY: contentTop,
     theme: "grid",
     head: [["Voucher Number", "Date", "Status", "Authorized Signatory"]],
-    body: [[
-      request.voucherNumber || "N/A",
-      request.createdAt
-        ? new Date(request.createdAt).toLocaleDateString()
-        : "N/A",
-      status,
-      isApprovedCopy
-        ? toTitleCase(request.approvedBy?.name || "Authorized Signatory")
-        : "UnAuthorized PDF Signatory",
-    ]],
+    body: [
+      [
+        request.voucherNumber || "N/A",
+        request.createdAt
+          ? new Date(request.createdAt).toLocaleDateString()
+          : "N/A",
+        status,
+        isApprovedCopy
+          ? toTitleCase(request.approvedBy?.name || "Authorized Signatory")
+          : "UnAuthorized PDF Signatory",
+      ],
+    ],
     margin: { left: margin, right: margin },
     styles: tableStyles,
     headStyles: tableHeadStyles,
     columnStyles: {
       0: { cellWidth: contentWidth * 0.28 },
-      1: { cellWidth: contentWidth * 0.20 },
+      1: { cellWidth: contentWidth * 0.2 },
       2: { cellWidth: contentWidth * 0.18 },
       3: { cellWidth: contentWidth * 0.34 },
     },
   });
 
-  const seller =
-    request.sellerName || request.seller?.sellerName || "N/A";
+  const seller = request.sellerName || request.seller?.sellerName || "N/A";
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 2,
     theme: "grid",
     head: [["Employee / Claimant", "Seller / Vendor", "Payment Details"]],
-    body: [[
-      `Employee: ${toTitleCase(employee.name || "N/A")}\nAdded By: ${toTitleCase(request.createdBy?.name || employee.name || "N/A")}`,
-      `${toTitleCase(seller)}\nCompany: ${toTitleCase(request.sellerCompany || "N/A")}`,
+    body: [
       [
-        `Received From: ${toTitleCase(request.receivedFrom || "N/A")}`,
-        `Consignee: ${toTitleCase(request.consignee?.name || "N/A")}`,
-      ].join("\n"),
-    ]],
+        `Employee: ${toTitleCase(employee.name || "N/A")}\nAdded By: ${toTitleCase(request.createdBy?.name || employee.name || "N/A")}`,
+        `${toTitleCase(seller)}\nCompany: ${toTitleCase(request.sellerCompany || "N/A")}`,
+        [
+          `Received From: ${toTitleCase(request.receivedFrom || "N/A")}`,
+          `Consignee: ${toTitleCase(request.consignee?.name || "N/A")}`,
+        ].join("\n"),
+      ],
+    ],
     margin: { left: margin, right: margin },
     styles: { ...tableStyles, valign: "top" },
     headStyles: tableHeadStyles,
@@ -183,10 +236,12 @@ const createExpenseVoucherPdf = async (request) => {
 
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 2,
-    body: [[
-      "Expense Description",
-      String(request.description || "").trim() || "N/A",
-    ]],
+    body: [
+      [
+        "Expense Description",
+        String(request.description || "").trim() || "N/A",
+      ],
+    ],
     margin: { left: margin, right: margin },
     theme: "grid",
     styles: {
@@ -205,19 +260,22 @@ const createExpenseVoucherPdf = async (request) => {
   autoTable(doc, {
     startY: doc.lastAutoTable.finalY + 3,
     head: [["Particulars", "Qty", "Rate (Rs.)", "Amount (Rs.)"]],
-    body: lineItems.length > 0
-      ? lineItems.map((item) => [
+    body:
+      lineItems.length > 0
+        ? lineItems.map((item) => [
             toTitleCase(item.category?.name || "Expense"),
             Number(item.quantity ?? 1),
             Number(item.amount || 0).toFixed(2),
             calculateLineTotal(item),
           ])
-      : [[
-          toTitleCase(request.category?.name || "Expense"),
-          "1",
-          Number(request.amount || 0).toFixed(2),
-          Number(request.amount || 0).toFixed(2),
-        ]],
+        : [
+            [
+              toTitleCase(request.category?.name || "Expense"),
+              "1",
+              Number(request.amount || 0).toFixed(2),
+              Number(request.amount || 0).toFixed(2),
+            ],
+          ],
     margin: { left: margin, right: margin, bottom: 20 },
     theme: "grid",
     styles: tableStyles,
@@ -294,9 +352,7 @@ const createExpenseVoucherPdf = async (request) => {
     : "UnAuthorized PDF Signatory";
   const notes = [];
   if (decidedBy) {
-    notes.push(
-      `${toTitleCase(request.status)} By: ${toTitleCase(decidedBy)}`,
-    );
+    notes.push(`${toTitleCase(request.status)} By: ${toTitleCase(decidedBy)}`);
   }
   if (request.rejectionReason) {
     notes.push(`Rejection Reason: ${toTitleCase(request.rejectionReason)}`);
@@ -307,7 +363,7 @@ const createExpenseVoucherPdf = async (request) => {
     let noteY = footerStartY;
     if (noteY + noteLines.length * 3.5 > pageHeight - 42) {
       doc.addPage();
-      noteY = margin;
+      noteY = contentTop;
     }
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
@@ -318,7 +374,7 @@ const createExpenseVoucherPdf = async (request) => {
 
   if (footerStartY > pageHeight - 36) {
     doc.addPage();
-    footerStartY = margin;
+    footerStartY = contentTop;
   }
   const total = Math.max(
     0,
@@ -331,12 +387,9 @@ const createExpenseVoucherPdf = async (request) => {
   doc.setFontSize(9);
   doc.setTextColor(0);
   doc.text("Final Amount", margin, footerStartY + 6);
-  doc.text(
-    `Rs. ${total.toFixed(2)}`,
-    pageWidth - margin,
-    footerStartY + 6,
-    { align: "right" },
-  );
+  doc.text(`Rs. ${total.toFixed(2)}`, pageWidth - margin, footerStartY + 6, {
+    align: "right",
+  });
   doc.setFontSize(7);
   doc.text("Amount In Words:", margin, footerStartY + 12);
   doc.setFont("helvetica", "normal");
@@ -366,12 +419,9 @@ const createExpenseVoucherPdf = async (request) => {
   );
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
-  doc.text(
-    "Internal Purpose Only",
-    pageWidth / 2,
-    signatureY + 15,
-    { align: "center" },
-  );
+  doc.text("Internal Purpose Only", pageWidth / 2, signatureY + 15, {
+    align: "center",
+  });
   doc.setFontSize(9);
   doc.text(
     isApprovedCopy ? "ORIGINAL COPY" : "UNAUTHORIZED PDF SIGNATORY",
@@ -382,9 +432,10 @@ const createExpenseVoucherPdf = async (request) => {
 
   for (let page = 1; page <= doc.internal.getNumberOfPages(); page += 1) {
     doc.setPage(page);
+    drawHeader();
     doc.setFont("helvetica", "normal");
     doc.setFontSize(6);
-    doc.setTextColor(0);
+    doc.setTextColor(91, 106, 99);
     doc.text(
       "Hansaria Food Private Limited | Expense Voucher",
       margin,
@@ -450,7 +501,9 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
           title: `Expense Voucher ${request.voucherNumber || ""}`.trim(),
           text: shareText,
         });
-        toast.success("Select WhatsApp in the share menu to send the PDF.");
+        toast.success(
+          "Choose WhatsApp, then select the employee chat to send the PDF attachment.",
+        );
         return;
       }
 
@@ -470,9 +523,7 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
       shareWindow?.close();
       if (error.name === "AbortError") return;
       console.error("Expense voucher WhatsApp share failed:", error);
-      toast.error(
-        error.message || "Failed to share the expense voucher PDF",
-      );
+      toast.error(error.message || "Failed to share the expense voucher PDF");
     }
   }, []);
 
@@ -551,7 +602,10 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
         new Date(request.createdAt).toLocaleDateString(),
         request.voucherNumber || "-",
         request.employee?.name || "N/A",
-        [request.sellerName || request.seller?.sellerName, request.sellerCompany]
+        [
+          request.sellerName || request.seller?.sellerName,
+          request.sellerCompany,
+        ]
           .filter(Boolean)
           .join(" / ") || "-",
         request.receivedFrom || "-",

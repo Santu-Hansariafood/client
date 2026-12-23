@@ -118,83 +118,83 @@ const AddEmployee = () => {
   return (
     <AdminPageShell title="Register Employee" icon={FaUserPlus}>
       <div className="mx-auto w-full max-w-5xl">
-      <form
-        onSubmit={handleSubmit}
-        className="lux-card lux-gold-top w-full space-y-6 p-4 sm:p-6 lg:p-8"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-6">
-          <DataInput
-            label="Full Name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
+        <form
+          onSubmit={handleSubmit}
+          className="lux-card lux-gold-top w-full space-y-6 p-4 sm:p-6 lg:p-8"
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-6">
+            <DataInput
+              label="Full Name"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
+            <DataInput
+              label="Email Address"
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+            <DataInput
+              label="Mobile Number"
+              name="mobile"
+              value={formData.mobile}
+              onChange={handleChange}
+              required
+            />
+            <DataDropdown
+              label="Sex"
+              name="sex"
+              options={sexOptions}
+              selectedOptions={sexOptions.find((o) => o.value === formData.sex)}
+              onChange={handleDropdownChange}
+              required
+            />
+            <DataInput
+              label="Login Password"
+              name="password"
+              type="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+            <DataDropdown
+              label="Status"
+              name="status"
+              options={statusOptions}
+              selectedOptions={statusOptions.find(
+                (o) => o.value === formData.status,
+              )}
+              onChange={handleDropdownChange}
+              required
+            />
+            <DataDropdown
+              label="Expense Approval Authority"
+              name="expenseApprovalAuthority"
+              options={approvalAuthorityOptions}
+              selectedOptions={approvalAuthorityOptions.find(
+                (option) => option.value === formData.expenseApprovalAuthority,
+              )}
+              onChange={handleDropdownChange}
+              required
+            />
+          </div>
+
+          <FileUpload
+            label="Profile Image"
+            accept="image/*"
+            onFileChange={handleProfileImageChange}
+            onFileRemove={handleProfileImageRemove}
+            currentUrl={formData.profileImage}
           />
-          <DataInput
-            label="Email Address"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-          <DataInput
-            label="Mobile Number"
-            name="mobile"
-            value={formData.mobile}
-            onChange={handleChange}
-            required
-          />
-          <DataDropdown
-            label="Sex"
-            name="sex"
-            options={sexOptions}
-            selectedOptions={sexOptions.find((o) => o.value === formData.sex)}
-            onChange={handleDropdownChange}
-            required
-          />
-          <DataInput
-            label="Login Password"
-            name="password"
-            type="password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-          />
-          <DataDropdown
-            label="Status"
-            name="status"
-            options={statusOptions}
-            selectedOptions={statusOptions.find(
-              (o) => o.value === formData.status,
-            )}
-            onChange={handleDropdownChange}
-            required
-          />
-          <DataDropdown
-            label="Expense Approval Authority"
-            name="expenseApprovalAuthority"
-            options={approvalAuthorityOptions}
-            selectedOptions={approvalAuthorityOptions.find(
-              (option) => option.value === formData.expenseApprovalAuthority,
-            )}
-            onChange={handleDropdownChange}
-            required
-          />
-        </div>
-        
-        <FileUpload
-          label="Profile Image"
-          accept="image/*"
-          onFileChange={handleProfileImageChange}
-          onFileRemove={handleProfileImageRemove}
-          currentUrl={formData.profileImage}
-        />
-        
-        <div className="flex flex-wrap justify-end gap-3 pt-4">
-          <Buttons type="submit" label="Register Employee" variant="primary" />
-        </div>
-      </form>
+
+          <div className="flex flex-wrap justify-end gap-3 pt-4">
+            <Buttons type="submit" label="Register Employee" variant="primary" />
+          </div>
+        </form>
       </div>
     </AdminPageShell>
   );
