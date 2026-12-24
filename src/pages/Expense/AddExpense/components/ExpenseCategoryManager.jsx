@@ -94,6 +94,7 @@ const ExpenseCategoryManager = ({
           type="submit"
           label={isSubmitting ? "Adding..." : "Add Category"}
           variant="primary"
+          size="sm"
           disabled={isSubmitting}
         />
       </form>
@@ -137,6 +138,7 @@ const ExpenseCategoryManager = ({
             type="submit"
             label={isSubmittingDescription ? "Adding..." : "Add Expense Description"}
             variant="primary"
+            size="sm"
             disabled={isSubmittingDescription}
           />
         </form>
