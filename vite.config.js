@@ -94,9 +94,16 @@ export default defineConfig({
           {
             urlPattern: ({ request, url }) =>
               url.origin === self.location.origin &&
-              ["style", "script", "worker"].includes(request.destination),
+              request.destination === "style",
             handler: "StaleWhileRevalidate",
             options: { cacheName: "assets" },
+          },
+          {
+            urlPattern: ({ request, url }) =>
+              url.origin === self.location.origin &&
+              ["script", "worker"].includes(request.destination),
+            handler: "NetworkFirst",
+            options: { cacheName: "app-scripts", networkTimeoutSeconds: 10 },
           },
           {
             urlPattern: ({ request }) => request.destination === "image",

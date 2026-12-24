@@ -90,7 +90,7 @@ axios.interceptors.response.use(
 );
 
 registerSW({
-  immediate: false,
+  immediate: true,
 });
 
 root.render(
