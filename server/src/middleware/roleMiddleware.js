@@ -36,6 +36,16 @@ const hasExpenseApprovalAuthority = (req) => {
   return req.authUser?.expenseApprovalAuthority === true;
 };
 
+const expenseApprovalAuthorityOnly = (req, res, next) => {
+  if (hasExpenseApprovalAuthority(req)) {
+    next();
+  } else {
+    res
+      .status(403)
+      .json({ message: "Expense approval authority is required." });
+  }
+};
+
 const expenseManager = (req, res, next) => {
   if (hasExpenseManagementPermission(req)) {
     next();
@@ -57,6 +67,7 @@ const expenseViewer = (req, res, next) => {
 
 export {
   adminOnly,
+  expenseApprovalAuthorityOnly,
   employeeOrAdmin,
   expenseViewer,
   expenseManager,

@@ -10,6 +10,7 @@ const ExpenseCategoryManager = ({
   refreshCategories,
   descriptions = [],
   refreshDescriptions,
+  canDelete = false,
 }) => {
   const [newCategory, setNewCategory] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -104,14 +105,16 @@ const ExpenseCategoryManager = ({
             className="group flex items-center justify-between gap-2 rounded-xl border border-[#ece4d2] bg-lux-cream px-4 py-2 transition-all hover:border-lux-gold/40"
           >
             <span className="text-sm font-medium text-lux-ink">{category.name}</span>
-            <button
-              type="button"
-              onClick={() => deleteCategory(category._id)}
-              className="text-lux-muted transition-colors group-hover:text-rose-500"
-              aria-label={`Delete ${category.name} category`}
-            >
-              <FaTrash size={12} />
-            </button>
+            {canDelete && (
+              <button
+                type="button"
+                onClick={() => deleteCategory(category._id)}
+                className="text-lux-muted transition-colors group-hover:text-rose-500"
+                aria-label={`Delete ${category.name} category`}
+              >
+                <FaTrash size={12} />
+              </button>
+            )}
           </div>
         ))}
       </div>
@@ -147,14 +150,16 @@ const ExpenseCategoryManager = ({
               <span className="text-sm font-medium text-lux-ink">
                 {description.name}
               </span>
-              <button
-                type="button"
-                onClick={() => deleteDescription(description._id)}
-                className="text-lux-muted transition-colors group-hover:text-rose-500"
-                aria-label={`Delete ${description.name} expense description`}
-              >
-                <FaTrash size={12} />
-              </button>
+              {canDelete && (
+                <button
+                  type="button"
+                  onClick={() => deleteDescription(description._id)}
+                  className="text-lux-muted transition-colors group-hover:text-rose-500"
+                  aria-label={`Delete ${description.name} expense description`}
+                >
+                  <FaTrash size={12} />
+                </button>
+              )}
             </div>
           ))}
         </div>

@@ -16,6 +16,7 @@ const RoleBasedRoute = ({
   allowedRoles,
   path,
   permissionRequired = false,
+  expenseApprovalRequired = false,
 }) => {
   const { userRole, user } = useAuth();
 
@@ -30,6 +31,14 @@ const RoleBasedRoute = ({
       Transporter: "/transporter/dashboard",
     };
     return <Navigate to={roleDashboards[userRole] || "/login"} replace />;
+  }
+
+  if (
+    expenseApprovalRequired &&
+    userRole !== "Admin" &&
+    user?.expenseApprovalAuthority !== true
+  ) {
+    return <Navigate to="/employee/dashboard" replace />;
   }
 
   if (userRole === "Employee" && permissionRequired) {
@@ -71,7 +80,8 @@ const RoleBasedRoute = ({
     });
 
     const hasExpenseApprovalView =
-      normalizedPath === "/expense/list" &&
+      (normalizedPath === "/expense/list" ||
+        (normalizedPath === "/expense/categories" && expenseApprovalRequired)) &&
       user.expenseApprovalAuthority === true;
 
     if (!hasPermission && !hasExpenseApprovalView) {
@@ -393,7 +403,8 @@ const privateRoutes = [
   {
     path: "expense/categories",
     component: LazyPages.ExpenseCategories,
-    roles: ["Admin"],
+    roles: ["Admin", "Employee"],
+    expenseApprovalRequired: true,
   },
   {
     path: "expense/approval-authority",
@@ -549,7 +560,13 @@ const AppRoutes = ({ hydrated }) => {
       <Route path="/teams" element={<LazyPages.Teams />} />
       <Route element={<PrivateRoute />}>
         {privateRoutes.map(
-          ({ path, component: Component, roles, permissionRequired }) => (
+          ({
+            path,
+            component: Component,
+            roles,
+            permissionRequired,
+            expenseApprovalRequired,
+          }) => (
             <Route
               key={path}
               path={path}
@@ -558,6 +575,7 @@ const AppRoutes = ({ hydrated }) => {
                   allowedRoles={roles}
                   path={path}
                   permissionRequired={permissionRequired}
+                  expenseApprovalRequired={expenseApprovalRequired}
                 >
                   <Component />
                 </RoleBasedRoute>

@@ -132,6 +132,10 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
                   return true;
                 }
 
+                if (action.expenseApprovalRequired) {
+                  return userRole === "Admin" || user?.expenseApprovalAuthority === true;
+                }
+
                 if (userRole === "Employee" && action.permissionRequired) {
                   return (user?.allowedPermissions || []).some((permission) => {
                     const normalizedPermission = permission.startsWith("/")

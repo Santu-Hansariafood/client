@@ -1,7 +1,10 @@
 import express from "express";
 import ExpenseDescription from "../models/ExpenseDescription.js";
 import authJwt from "../middleware/authJwt.js";
-import { adminOnly } from "../middleware/roleMiddleware.js";
+import {
+  adminOnly,
+  expenseApprovalAuthorityOnly,
+} from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -15,7 +18,7 @@ router.get("/", authJwt, async (_req, res) => {
   }
 });
 
-router.post("/", authJwt, adminOnly, async (req, res) => {
+router.post("/", authJwt, expenseApprovalAuthorityOnly, async (req, res) => {
   const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
   if (!name) {
     return res.status(400).json({ message: "Expense description is required" });

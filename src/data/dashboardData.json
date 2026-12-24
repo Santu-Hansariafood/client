@@ -426,7 +426,8 @@
           "name": "Create Expense Category",
           "link": "/expense/categories",
           "icon": "FaTags",
-          "roles": ["Admin"]
+          "roles": ["Admin", "Employee"],
+          "expenseApprovalRequired": true
         },
         {
           "name": "Expense Approval Authority",

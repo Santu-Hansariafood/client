@@ -34,6 +34,10 @@ export const useAIAgentCommands = ({
               return true;
             }
 
+            if (action.expenseApprovalRequired) {
+              return userRole === "Admin" || user?.expenseApprovalAuthority === true;
+            }
+
             if (
               userRole === "Employee" &&
               user?.allowedPermissions &&

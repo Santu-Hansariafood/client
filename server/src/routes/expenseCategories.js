@@ -1,7 +1,10 @@
 import express from "express";
 import ExpenseCategory from "../models/ExpenseCategory.js";
 import authJwt from "../middleware/authJwt.js";
-import { adminOnly } from "../middleware/roleMiddleware.js";
+import {
+  adminOnly,
+  expenseApprovalAuthorityOnly,
+} from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
@@ -16,7 +19,7 @@ router.get("/", authJwt, async (req, res) => {
   }
 });
 
-router.post("/", authJwt, adminOnly, async (req, res) => {
+router.post("/", authJwt, expenseApprovalAuthorityOnly, async (req, res) => {
   const { name } = req.body;
 
   if (!name) {

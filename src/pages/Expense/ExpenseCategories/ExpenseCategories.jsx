@@ -6,6 +6,7 @@ import useExpenseData from "../AddExpense/hooks/useExpenseData";
 
 const ExpenseCategories = () => {
   const { userRole } = useAuth();
+  const canDelete = userRole === "Admin";
   const { categories, descriptions, fetchCategories, fetchDescriptions } = useExpenseData({
     canManageExpenses: userRole === "Admin",
     page: 1,
@@ -20,6 +21,7 @@ const ExpenseCategories = () => {
         refreshCategories={fetchCategories}
         descriptions={descriptions}
         refreshDescriptions={fetchDescriptions}
+        canDelete={canDelete}
       />
     </AdminPageShell>
   );
