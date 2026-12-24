@@ -49,6 +49,7 @@ import paymentReceivedRoutes from "./routes/paymentReceived.js";
 import vendorCodeRoutes from "./routes/vendorCodes.js";
 import sellerCompanyVendorCodeRoutes from "./routes/sellerCompanyVendorCodes.js";
 import expenseCategoryRoutes from "./routes/expenseCategories.js";
+import expenseDescriptionRoutes from "./routes/expenseDescriptions.js";
 import expenseRequestRoutes from "./routes/expenseRequests.js";
 import uploadRoutes from "./routes/uploads.js";
 import dashboardRoutes from "./routes/dashboard.js";
@@ -231,6 +232,7 @@ app.use(
   sellerCompanyVendorCodeRoutes,
 );
 app.use("/api/expense-categories", authJwt, expenseCategoryRoutes);
+app.use("/api/expense-descriptions", authJwt, expenseDescriptionRoutes);
 app.use("/api/expense-requests", authJwt, expenseRequestRoutes);
 app.use("/api/uploads", authJwt, uploadRoutes);
 app.use("/api/dashboard", cache(60), authJwt, dashboardRoutes);

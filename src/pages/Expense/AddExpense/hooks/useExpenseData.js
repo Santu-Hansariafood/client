@@ -11,6 +11,7 @@ const useExpenseData = ({
   filters,
 }) => {
   const [categories, setCategories] = useState([]);
+  const [descriptions, setDescriptions] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [requests, setRequests] = useState([]);
   const [sellers, setSellers] = useState([]);
@@ -28,6 +29,21 @@ const useExpenseData = ({
       setCategories(response.data);
     } catch {
       toast.error("Failed to fetch categories");
+    }
+  }, []);
+
+  const fetchDescriptions = useCallback(async () => {
+    try {
+      const response = await api.get("/expense-descriptions");
+      if (!Array.isArray(response.data)) {
+        throw new Error("Expense descriptions response is not a list");
+      }
+      setDescriptions(response.data);
+    } catch (error) {
+      console.error("Failed to fetch expense descriptions:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to fetch expense descriptions",
+      );
     }
   }, []);
 
@@ -160,10 +176,17 @@ const useExpenseData = ({
   useEffect(() => {
     if (loadExpenseEntryOptions) {
       fetchCategories();
+      fetchDescriptions();
       fetchSellers();
       fetchConsignees();
     }
-  }, [fetchCategories, fetchConsignees, fetchSellers, loadExpenseEntryOptions]);
+  }, [
+    fetchCategories,
+    fetchConsignees,
+    fetchDescriptions,
+    fetchSellers,
+    loadExpenseEntryOptions,
+  ]);
 
   useEffect(() => {
     if (canManageExpenses) {
@@ -178,7 +201,9 @@ const useExpenseData = ({
   return {
     categories,
     consignees,
+    descriptions,
     employees,
+    fetchDescriptions,
     fetchCategories,
     fetchRequests,
     financialYears,

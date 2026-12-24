@@ -230,6 +230,7 @@ const ExpenseRequestsPanel = ({
         !expenseApprovalAuthority &&
         request.status === "pending");
     const canApprove = isAdmin || expenseApprovalAuthority;
+    const canDownloadVoucher = request.status === "approved";
     const buttonClass =
       "inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 transition-colors hover:bg-slate-100";
     return (
@@ -259,8 +260,9 @@ const ExpenseRequestsPanel = ({
         <button
           type="button"
           onClick={() => onDownloadVoucher(request)}
-          className={`${buttonClass} text-sky-700`}
-          title="Download expense voucher PDF"
+          disabled={!canDownloadVoucher}
+          className={`${buttonClass} text-sky-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-slate-50`}
+          title={canDownloadVoucher ? "Download expense voucher PDF" : "Available after approval"}
           aria-label="Download expense voucher PDF"
         >
           <FaDownload size={14} />
@@ -268,8 +270,9 @@ const ExpenseRequestsPanel = ({
         <button
           type="button"
           onClick={() => onShareVoucher(request)}
-          className={`${buttonClass} bg-emerald-50 text-emerald-700 hover:bg-emerald-100`}
-          title="Share voucher PDF on WhatsApp"
+          disabled={!canDownloadVoucher}
+          className={`${buttonClass} bg-emerald-50 text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-emerald-50`}
+          title={canDownloadVoucher ? "Share voucher PDF on WhatsApp" : "Available after approval"}
           aria-label="Share voucher PDF on WhatsApp"
         >
           <FaWhatsapp size={15} />

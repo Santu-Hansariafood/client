@@ -12,6 +12,7 @@ const ExpenseEntryForm = ({
   canManageRecoveryAmounts = false,
   user,
   categories = [],
+  descriptions = [],
   sellers = [],
   consignees = [],
   employees = [],
@@ -30,6 +31,7 @@ const ExpenseEntryForm = ({
   onRemoveLineItem,
 }) => {
   const safeCategories = Array.isArray(categories) ? categories : [];
+  const safeDescriptions = Array.isArray(descriptions) ? descriptions : [];
   const safeSellers = Array.isArray(sellers) ? sellers : [];
   const safeConsignees = Array.isArray(consignees) ? consignees : [];
   const safeEmployees = Array.isArray(employees) ? employees : [];
@@ -38,6 +40,10 @@ const ExpenseEntryForm = ({
   const categoryOptions = safeCategories.map((category) => ({
     value: category._id,
     label: category.name,
+  }));
+  const descriptionOptions = safeDescriptions.map((description) => ({
+    value: description.name,
+    label: description.name,
   }));
   const sellerOptions = safeSellers.map((seller) => ({
     value: seller._id,
@@ -172,14 +178,30 @@ const ExpenseEntryForm = ({
               </div>
               <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#eee6d4] bg-white p-3 md:grid-cols-2 lg:grid-cols-3 sm:p-4">
                 <div className="md:col-span-2 lg:col-span-3">
-                  <DataInput
-                    label="Expense Description"
-                    value={expense.description}
-                    onChange={(event) =>
-                      onExpenseChange(index, "description", event.target.value)
+                  <p className="mb-1 text-sm font-medium text-lux-ink">
+                    Expense Description <span className="text-rose-600">*</span>
+                  </p>
+                  <DataDropdown
+                    options={[
+                      ...descriptionOptions,
+                      ...(expense.description &&
+                      !descriptionOptions.some(
+                        (option) => option.value === expense.description,
+                      )
+                        ? [
+                            {
+                              value: expense.description,
+                              label: `${expense.description} (existing)`,
+                            },
+                          ]
+                        : []),
+                    ]}
+                    selectedOptions={expense.description}
+                    onChange={(option) =>
+                      onExpenseChange(index, "description", option?.value || "")
                     }
-                    placeholder="Enter a description..."
                     required
+                    placeholder="Select expense description..."
                   />
                 </div>
                 <DataDropdown

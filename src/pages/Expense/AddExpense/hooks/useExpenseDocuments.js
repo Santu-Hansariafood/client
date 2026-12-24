@@ -451,6 +451,11 @@ const createExpenseVoucherPdf = async (request) => {
 
 const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
   const downloadExpenseVoucher = useCallback(async (request) => {
+    if (request.status !== "approved") {
+      toast.error("Expense vouchers can only be downloaded after approval.");
+      return;
+    }
+
     const voucherNumber = request.voucherNumber || request._id;
     try {
       await downloadFile(
@@ -463,6 +468,11 @@ const useExpenseDocuments = ({ canManageExpenses, filters, employees }) => {
   }, []);
 
   const shareExpenseVoucher = useCallback(async (request) => {
+    if (request.status !== "approved") {
+      toast.error("Expense vouchers can only be shared after approval.");
+      return;
+    }
+
     const employee = request.employee || {};
     const phone = String(employee.mobile || employee.phone || "").replace(
       /\D/g,

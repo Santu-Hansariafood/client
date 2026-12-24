@@ -64,6 +64,7 @@ const AddExpense = () => {
   const {
     categories,
     consignees,
+    descriptions,
     employees,
     fetchRequests,
     requests,
@@ -309,6 +310,7 @@ const AddExpense = () => {
           sellers={sellers}
           employees={employees}
           requests={requests}
+          descriptions={descriptions}
           expenseItems={expenseItems}
           isSubmittingRequest={isSubmittingRequest}
           editingExpenseId={editingExpenseId}
